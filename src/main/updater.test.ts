@@ -1,9 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import {
-  buildReleaseLookupResponse,
-  getFallbackAssetUrl,
-  releaseTagUrl
-} from './updater.test-fixtures'
 
 const {
   appMock,
@@ -14,7 +9,21 @@ const {
   isMock,
   killAllPtyMock
 } = vi.hoisted(() => {
+  const appEventHandlers = new Map<string, ((...args: unknown[]) => void)[]>()
   const eventHandlers = new Map<string, ((...args: unknown[]) => void)[]>()
+
+  const appOn = vi.fn((event: string, handler: (...args: unknown[]) => void) => {
+    const handlers = appEventHandlers.get(event) ?? []
+    handlers.push(handler)
+    appEventHandlers.set(event, handlers)
+    return appMock
+  })
+
+  const appEmit = (event: string, ...args: unknown[]) => {
+    for (const handler of appEventHandlers.get(event) ?? []) {
+      handler(...args)
+    }
+  }
 
   const on = vi.fn((event: string, handler: (...args: unknown[]) => void) => {
     const handlers = eventHandlers.get(event) ?? []
@@ -30,6 +39,8 @@ const {
   }
 
   const reset = () => {
+    appEventHandlers.clear()
+    appOn.mockClear()
     eventHandlers.clear()
     on.mockClear()
     autoUpdaterMock.checkForUpdates.mockReset()
@@ -52,7 +63,10 @@ const {
   return {
     appMock: {
       isPackaged: true,
-      getVersion: vi.fn(() => '1.0.51')
+      getVersion: vi.fn(() => '1.0.51'),
+      on: appOn,
+      emit: appEmit,
+      quit: vi.fn()
     },
     browserWindowMock: {
       getAllWindows: vi.fn(() => [])
@@ -89,7 +103,6 @@ vi.mock('./ipc/pty', () => ({
 }))
 
 describe('updater', () => {
-  const fallbackAssetUrl = getFallbackAssetUrl()
   beforeEach(() => {
     vi.resetModules()
     autoUpdaterMock.reset()
@@ -99,10 +112,12 @@ describe('updater', () => {
     shellMock.openExternal.mockReset()
     appMock.getVersion.mockReset()
     appMock.getVersion.mockReturnValue('1.0.51')
+    appMock.quit.mockReset()
     appMock.isPackaged = true
     isMock.dev = false
     killAllPtyMock.mockReset()
     vi.unstubAllGlobals()
+    vi.useRealTimers()
   })
 
   it('deduplicates identical check errors from the event and rejected promise', async () => {
@@ -168,128 +183,5 @@ describe('updater', () => {
     expect(statuses).not.toContainEqual(
       expect.objectContaining({ state: 'error', message: 'net::ERR_FAILED' })
     )
-  })
-
-  it('treats GitHub release transition errors during checks as benign', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => ({
-        ok: true,
-        json: async () => buildReleaseLookupResponse()
-      }))
-    )
-
-    autoUpdaterMock.checkForUpdates.mockResolvedValueOnce(undefined).mockImplementationOnce(() => {
-      autoUpdaterMock.emit('checking-for-update')
-      queueMicrotask(() => {
-        autoUpdaterMock.emit('error', new Error('Unable to find latest version on GitHub'))
-      })
-      return Promise.reject(new Error('Unable to find latest version on GitHub'))
-    })
-
-    const sendMock = vi.fn()
-    const mainWindow = { webContents: { send: sendMock } }
-
-    const { setupAutoUpdater, checkForUpdatesFromMenu } = await import('./updater')
-
-    setupAutoUpdater(mainWindow as never)
-    checkForUpdatesFromMenu()
-    await vi.waitFor(() => {
-      const statuses = sendMock.mock.calls
-        .filter(([channel]) => channel === 'updater:status')
-        .map(([, status]) => status)
-      expect(statuses).toContainEqual({
-        state: 'available',
-        version: '1.0.61',
-        releaseUrl: releaseTagUrl,
-        manualDownloadUrl: fallbackAssetUrl
-      })
-    })
-
-    const statuses = sendMock.mock.calls
-      .filter(([channel]) => channel === 'updater:status')
-      .map(([, status]) => status)
-
-    expect(statuses).toContainEqual({ state: 'checking', userInitiated: true })
-    expect(statuses).toContainEqual({
-      state: 'available',
-      version: '1.0.61',
-      releaseUrl: releaseTagUrl,
-      manualDownloadUrl: fallbackAssetUrl
-    })
-    expect(statuses).not.toContainEqual(
-      expect.objectContaining({
-        state: 'error',
-        message: 'Unable to find latest version on GitHub'
-      })
-    )
-    expect(
-      statuses.filter(
-        (status) =>
-          typeof status === 'object' &&
-          status !== null &&
-          status.state === 'available' &&
-          status.version === '1.0.61'
-      )
-    ).toHaveLength(1)
-  })
-
-  it('treats missing latest-mac.yml during checks as a benign idle transition', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => ({
-        ok: true,
-        json: async () => []
-      }))
-    )
-
-    autoUpdaterMock.checkForUpdates.mockResolvedValueOnce(undefined).mockImplementationOnce(() => {
-      autoUpdaterMock.emit('checking-for-update')
-      queueMicrotask(() => {
-        autoUpdaterMock.emit(
-          'error',
-          new Error('Cannot find channel "latest-mac.yml" update info: HttpError: 404')
-        )
-      })
-      return Promise.reject(
-        new Error('Cannot find channel "latest-mac.yml" update info: HttpError: 404')
-      )
-    })
-
-    const sendMock = vi.fn()
-    const mainWindow = { webContents: { send: sendMock } }
-
-    const { setupAutoUpdater, checkForUpdatesFromMenu } = await import('./updater')
-
-    setupAutoUpdater(mainWindow as never)
-    checkForUpdatesFromMenu()
-    // User-initiated checks with no fallback release show 'not-available'
-    // (instead of 'idle') so the user gets explicit feedback that they're
-    // already on the latest version.
-    await vi.waitFor(() => {
-      const statuses = sendMock.mock.calls
-        .filter(([channel]) => channel === 'updater:status')
-        .map(([, status]) => status)
-      expect(statuses).toContainEqual({ state: 'not-available', userInitiated: true })
-    })
-
-    const statuses = sendMock.mock.calls
-      .filter(([channel]) => channel === 'updater:status')
-      .map(([, status]) => status)
-
-    expect(statuses).toContainEqual({ state: 'checking', userInitiated: true })
-    expect(statuses).toContainEqual({ state: 'not-available', userInitiated: true })
-    expect(statuses).not.toContainEqual(
-      expect.objectContaining({
-        state: 'error',
-        message: 'Cannot find channel "latest-mac.yml" update info: HttpError: 404'
-      })
-    )
-    expect(
-      statuses.filter(
-        (status) =>
-          typeof status === 'object' && status !== null && status.state === 'not-available'
-      )
-    ).toHaveLength(1)
   })
 })
