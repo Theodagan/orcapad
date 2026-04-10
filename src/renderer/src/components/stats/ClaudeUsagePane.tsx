@@ -102,7 +102,7 @@ export function ClaudeUsagePane(): React.JSX.Element {
           <div className="space-y-2">
             <h3 className="text-sm font-semibold text-foreground">Claude Usage Tracking</h3>
             <p className="text-sm text-muted-foreground">
-              Reads local Claude usage logs to show token, cache, model, and session stats.
+              Reads local Claude usage logs to show token, model, and session stats.
             </p>
           </div>
           <button
