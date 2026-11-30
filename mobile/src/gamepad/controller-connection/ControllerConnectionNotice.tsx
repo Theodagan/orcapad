@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { useController } from '../controller-provider'
-import { colors, radii, spacing, typography } from '../../theme/mobile-theme'
+import { radii, spacing, typography } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import {
   INITIAL_CONNECTION_HISTORY,
   observeConnection,
@@ -15,6 +16,7 @@ import {
  */
 export function ControllerConnectionNotice(): ReactNode {
   const { connected } = useController()
+  const styles = useThemedStyles(stylesSheet)
   const [history, setHistory] = useState(INITIAL_CONNECTION_HISTORY)
 
   useEffect(() => {
@@ -32,7 +34,7 @@ export function ControllerConnectionNotice(): ReactNode {
   )
 }
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   notice: {
     backgroundColor: colors.bgRaised,
     borderColor: colors.borderSubtle,
@@ -42,4 +44,4 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm
   },
   text: { color: colors.textSecondary, fontSize: typography.metaSize }
-})
+}))

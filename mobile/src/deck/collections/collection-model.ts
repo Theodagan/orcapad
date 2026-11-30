@@ -1,4 +1,4 @@
-import type { AgentDotState } from '../../worktree/agent-row-display'
+import type { AgentDotState } from '../../worktree/agent-lineage/agent-row-display'
 import { lenientEnum, lenientRecord, lenientText } from '../host/lenient-host-data'
 
 /**

@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react'
-import type { View } from 'react-native'
+import type { HostInstance } from 'react-native'
 import { useControllerBinding } from '../controller-provider'
 
 /**
@@ -10,9 +10,9 @@ import { useControllerBinding } from '../controller-provider'
  * Only the moment it turns on matters, so a re-render while it stays on does not ask again. How the
  * request reaches Android is the controller runtime's business; without one this does nothing.
  */
-export function useNativeFocus(active: boolean): RefObject<View | null> {
+export function useNativeFocus(active: boolean): RefObject<HostInstance | null> {
   const { requestNativeFocus } = useControllerBinding()
-  const ref = useRef<View | null>(null)
+  const ref = useRef<HostInstance | null>(null)
   useEffect(() => {
     if (active) {
       requestNativeFocus(ref.current)

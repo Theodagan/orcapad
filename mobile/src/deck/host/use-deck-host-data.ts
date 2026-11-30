@@ -3,22 +3,22 @@ import { useQueries, type QueryObserverResult } from '@tanstack/react-query'
 import type { AgentListInput } from '../../agents/agent-list-rows'
 import { useMobileHomeHostConnections } from '../../home/use-mobile-home-host-connections'
 import { useSharedNow } from '../../hooks/use-now'
-import { HOST_LIST_TARGET, NO_HOST_LIST_INPUT } from '../../host-screen/host-list-queries'
+import { HOST_LIST_TARGET, NO_HOST_LIST_INPUT } from '../../host-screen/catalog/host-list-queries'
 import { hostObserverOptions } from '../../query/host-query'
 import { isHostNotConnectedError } from '../../query/host-query-errors'
 import {
   selectConnectableHostProfiles,
   sortHostsByLastConnected
-} from '../../transport/hosts/host-catalog-selection'
-import { loadHostCatalog } from '../../transport/hosts/host-store'
-import type { HostCatalogEntry, HostProfile } from '../../transport/hosts/host-profile'
+} from '../../host-catalog/host-catalog-selection'
+import { loadHostCatalog } from '../../host-catalog/host-store'
+import type { HostCatalogEntry, HostProfile } from '../../host-catalog/host-profile'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import {
   homeWorktreeCountsQuery,
   type HomeWorktreeCounts
-} from '../../worktree/home-host-worktree-fetch'
-import { homeWorktreeInfo, type HostWorktreeInfo } from '../../worktree/home-worktree-info'
-import type { WorktreeCatalogSnapshot } from '../../worktree/worktree-catalog-snapshot-client'
+} from '../../worktree/catalog/home-host-worktree-fetch'
+import { homeWorktreeInfo, type HostWorktreeInfo } from '../../worktree/catalog/home-worktree-info'
+import type { WorktreeCatalogSnapshot } from '../../worktree/catalog/worktree-catalog-snapshot-client'
 
 export type DeckHostData = {
   readonly agentList: AgentListInput

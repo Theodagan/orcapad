@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { useTransientToast } from '../../components/TransientToast'
+import { useTransientToast } from '../../components/feedback/TransientToast'
 
 export type DeckNotification = {
   readonly id: string

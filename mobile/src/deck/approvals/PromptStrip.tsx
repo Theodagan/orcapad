@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Text, View } from 'react-native'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { isPlanApprovalSubject } from '../../../../src/shared/agent-session/agent-session-approval-subject'
+import { isPlanApprovalSubject } from '../../../../src/shared/agent-session/requests/prompts/agent-session-approval-subject'
 import type { MobileNativeChatController } from '../../session/native-chat/mobile-native-chat-controller-contract'
 import { FocusableOrca } from '../focus/focusable-orca'
 import { useDeckTheme } from '../theme/deck-theme'

@@ -12,7 +12,7 @@ export type ByteSource = {
   /** Bytes the file reports; a short read below it is a broken download, not a valid digest. */
   readonly size: number
   /** The next `bytes` bytes from the current offset. */
-  read(bytes: number): Uint8Array
+  read(bytes: number): Promise<Uint8Array>
   close(): void
 }
 
@@ -46,7 +46,7 @@ export async function sha256OfBytes(
   let sinceYield = 0
   try {
     while (read < source.size) {
-      const chunk = source.read(Math.min(chunkBytes, source.size - read))
+      const chunk = await source.read(Math.min(chunkBytes, source.size - read))
       if (chunk.length === 0) {
         throw new ShortReadError(read, source.size)
       }

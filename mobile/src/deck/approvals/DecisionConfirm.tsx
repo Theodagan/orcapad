@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ConfirmModal } from '../../components/ConfirmModal'
+import { ConfirmModal } from '../../components/sheets/ConfirmModal'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 
 import { canConfirmDecision, type DecisionConfirmation } from './decision-confirmation'

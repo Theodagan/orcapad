@@ -3,7 +3,7 @@ import type { MobileNativeChatController } from '../../session/native-chat/mobil
 import {
   MobileNativeChatSessionOptionPickers,
   type MobileNativeChatPickerPresentation
-} from '../../session/native-chat/input/MobileNativeChatSessionOptionPickers'
+} from '../../session/native-chat/input/session-options/MobileNativeChatSessionOptionPickers'
 
 export function AgentPanel({
   options

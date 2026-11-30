@@ -1,7 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { Animated, StyleSheet, Text, View } from 'react-native'
+import { Animated, Text, View } from 'react-native'
 import { WHEEL_TRIGGER_NAMES } from '../controller-input/wheel-trigger-steering'
-import { colors, radii, spacing, typography } from '../../theme/mobile-theme'
+import { radii, spacing, typography } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { WheelController } from './use-wheel-controller'
 import type { WheelSegment } from './wheel-segment'
 import { useWheelView } from './wheel-view-store'
@@ -58,6 +60,8 @@ export function WheelOverlay({
   readonly controller: Pick<WheelController, 'view'>
 }): ReactNode {
   const view = useWheelView(controller.view)
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
   const parent = view.state.kind === 'open' ? (view.parent ?? null) : null
   // In a menu the parent keeps its own ring and the menu takes a half circle outside it.
   const innerRadius = ringRadius((parent?.segments ?? view.segments).length)
@@ -153,6 +157,7 @@ function SegmentChip({
   readonly y: number
   readonly tone: ChipTone
 }): ReactNode {
+  const styles = useThemedStyles(stylesSheet)
   return (
     <View
       testID={`wheel-segment:${tone === 'behind' || tone === 'opened' ? 'parent:' : ''}${segment.id}`}
@@ -187,6 +192,7 @@ function TriggerCue({
   readonly tone: string
   readonly dimmed?: boolean
 }): ReactNode {
+  const styles = useThemedStyles(stylesSheet)
   return (
     <View
       pointerEvents="none"
@@ -204,7 +210,7 @@ function TriggerCue({
   )
 }
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   backdrop: {
     alignItems: 'center',
     backgroundColor: WHEEL_SCRIM,
@@ -282,4 +288,4 @@ const styles = StyleSheet.create({
     paddingVertical: 2
   },
   cueLabel: { fontSize: typography.bodySize, fontWeight: '800', textTransform: 'uppercase' }
-})
+}))

@@ -1,11 +1,11 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Text, View } from 'react-native'
 import { useRouter } from 'expo-router'
-import { NewWorktreeModalController } from '../../components/NewWorktreeModalController'
+import { NewWorktreeModalController } from '../../new-workspace/creation/modal/NewWorktreeModalController'
 import { useHostLabelById } from '../../new-workspace/use-host-label-by-id'
 import { useHostWorktreeRows } from '../../new-workspace/use-host-worktree-rows'
 import { workspaceRouteHref } from '../../navigation/workspace-execution-host'
-import { openExternalLink } from '../../platform/external-link'
+import { openExternalLink } from '../../platform/external-links/external-link'
 import { useHostClient } from '../../transport/connection/host-client-hooks'
 import { useHostStatusGates } from '../../transport/connection/host-status-gates'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
@@ -75,7 +75,7 @@ export function DeckCreateWorkspace({
         openExternalUrl={openExternalLink}
         onCreated={(worktreeId, name, warning, executionHost) => {
           setVisible(false)
-          const route = `/deck/w/${encodeURIComponent(hostId)}/${encodeURIComponent(worktreeId)}?name=${encodeURIComponent(name)}${warning ? `&warning=${encodeURIComponent(warning)}` : ''}`
+          const route = `/deck/w/${encodeURIComponent(hostId)}/${encodeURIComponent(worktreeId)}?name=${encodeURIComponent(name)}${warning?.text ? `&warning=${encodeURIComponent(warning.text)}` : ''}`
           router.replace(workspaceRouteHref(route, executionHost))
         }}
         onClose={() => setVisible(false)}

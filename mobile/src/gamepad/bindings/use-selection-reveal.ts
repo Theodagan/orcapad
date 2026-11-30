@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
-import type { ViewToken } from 'react-native'
+import type { ListViewToken } from 'react-native'
 
 /**
  * Brings the controller's selected row back on screen, centred, when it leaves the viewport (`005`
@@ -27,7 +27,7 @@ export type SelectionRevealOptions<T> = {
 
 export function useSelectionReveal<T>(options: SelectionRevealOptions<T>): {
   readonly viewabilityConfig: typeof VIEWABILITY_CONFIG
-  readonly onViewableItemsChanged: (info: { readonly changed: ViewToken<T>[] }) => void
+  readonly onViewableItemsChanged: (info: { readonly changed: ListViewToken[] }) => void
   readonly onScrollToIndexFailed: (info: {
     readonly index: number
     readonly averageItemLength: number
@@ -40,7 +40,7 @@ export function useSelectionReveal<T>(options: SelectionRevealOptions<T>): {
     latest.current = options
   })
 
-  const onViewableItemsChanged = useCallback((info: { readonly changed: ViewToken<T>[] }) => {
+  const onViewableItemsChanged = useCallback((info: { readonly changed: ListViewToken[] }) => {
     for (const token of info.changed) {
       // A section header is reported with no item index. It counts only if the list says what to call it.
       if (token.index === null) {

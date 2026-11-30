@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { ScrollView, Text, View } from 'react-native'
-import { MobileStateView } from '../../components/MobileStateView'
+import { MobileStateView } from '../../components/feedback/MobileStateView'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useDeckHostData, type DeckHostData } from '../host/use-deck-host-data'
 import { useDeckTheme } from '../theme/deck-theme'

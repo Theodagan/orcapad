@@ -1,8 +1,7 @@
 import { useEffect, useMemo, type ReactNode } from 'react'
 import { View, type LayoutChangeEvent } from 'react-native'
 import { useGlobalSearchParams, usePathname, useRouter, useSegments } from 'expo-router'
-import { colors } from '../theme/mobile-theme'
-import { themedStyleSheet } from '../theme/themed-styles'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { ControllerProvider } from './controller-provider'
 import { ControllerConnectionNotice } from './controller-connection/ControllerConnectionNotice'
 import { ControllerNoticeStack } from './ControllerNoticeStack'
@@ -23,7 +22,7 @@ import {
 import { useNativeFocusFallbackBinding } from './bindings/use-native-focus-fallback-binding'
 import { ActionRefusalNotice } from './action-refusal/ActionRefusalNotice'
 import { createActionRefusalStore, refusalMessageFor } from './action-refusal/action-refusal-store'
-import { triggerError } from '../platform/haptics'
+import { triggerError } from '../platform/haptics/haptics'
 import { useRootBackBinding } from './bindings/use-root-back-binding'
 import { useFocusModeSystemBars } from './session-chrome/use-focus-mode-system-bars'
 import type { ControllerIntent } from './controller-input/controller-intent'
@@ -193,6 +192,8 @@ export function ControllerShell({
     [deckOnly, wheel]
   )
 
+  const styles = useThemedStyles(stylesSheet)
+
   return (
     <ControllerProvider
       reader={controllerRuntime.reader}
@@ -227,7 +228,7 @@ export function ControllerShell({
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   root: {
     flex: 1,
     backgroundColor: colors.bgBase

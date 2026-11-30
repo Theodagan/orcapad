@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { PanResponder, View } from 'react-native'
-import { MobileSegmentedControl } from '../../components/MobileSegmentedControl'
+import { MobileSegmentedControl } from '../../components/controls/MobileSegmentedControl'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useControllerFocus } from '../../gamepad/focus/use-controller-focus'
 import { FocusableOrca } from '../focus/focusable-orca'

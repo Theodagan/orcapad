@@ -149,7 +149,7 @@ describe('deck boundary', () => {
       outsideDeckViolations([
         {
           path: 'src/deck/DeckShell.tsx',
-          text: "import { MobileStateView } from '../components/MobileStateView'"
+          text: "import { MobileStateView } from '../components/feedback/MobileStateView'"
         }
       ])
     ).toEqual([])
@@ -170,7 +170,10 @@ describe('deck boundary', () => {
           path: 'src/deck/c.ts',
           text: "import { z } from '../transport/mobile-web-bundle-loader'"
         },
-        { path: 'src/deck/d.ts', text: "import { ok } from '../components/MobileStateView'" }
+        {
+          path: 'src/deck/d.ts',
+          text: "import { ok } from '../components/feedback/MobileStateView'"
+        }
       ])
     ).toEqual([
       'src/deck/a.ts reaches the page shell: ../mobile-web-shell/bridge/bridge-client',

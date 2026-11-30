@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-import { StyleSheet, View } from 'react-native'
-import { colors, radii } from '../../theme/mobile-theme'
+import { View } from 'react-native'
+import { radii } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 
 // Orca's theme has no tinted accent; the deck replaces this ring.
 const FOCUS_TINT = 'rgba(59, 130, 246, 0.18)'
@@ -16,6 +17,7 @@ export function ControllerFocusRing({
 }: {
   readonly radius?: number
 }): ReactNode {
+  const styles = useThemedStyles(stylesSheet)
   return (
     <View
       accessibilityElementsHidden
@@ -29,17 +31,19 @@ export function ControllerFocusRing({
   )
 }
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   ring: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    inset: 0,
     backgroundColor: FOCUS_TINT,
     borderColor: colors.accentBlue,
     borderWidth: 3
   },
   inner: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    inset: 0,
     borderColor: colors.onAccent,
     borderWidth: 1,
     opacity: 0.9
   }
-})
+}))

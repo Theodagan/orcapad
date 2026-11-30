@@ -1,5 +1,5 @@
-import { structuredAgentSessionHostSupport } from '../../session/mobile-structured-agent-session-host-support'
-import { supportsMobileQuickCommands } from '../../terminal/quick-commands'
+import { structuredAgentSessionHostSupport } from '../../session/native-chat/agent-session/mobile-structured-agent-session-host-support'
+import { supportsMobileQuickCommands } from '../../terminal/quick-commands/quick-commands'
 import { MOBILE_AI_VAULT_CAPABILITY } from '../../agent-history/agent-history-capability'
 import type { DisabledReason } from './disabled-reason'
 
