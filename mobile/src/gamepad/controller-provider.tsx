@@ -72,6 +72,8 @@ export type ControllerContextValue = {
    * registry above, so a surface can be rendered in a test without standing a wheel up.
    */
   readonly registerWheelAction: (binding: WheelBinding) => () => void
+  /** The action a wheel id names right now, for a surface that gathers other screens' toggles. */
+  readonly lookupWheelAction: (id: string) => WheelBinding | null
   /** The mounted session's dictation, so `Y` reaches it from step 2 wherever focus is. */
   readonly registerActiveDictation: (dictation: ActiveDictation) => () => void
   /** Zones and what a press can reach, for the hint bar and the zone frames to draw. */
@@ -162,6 +164,7 @@ const INERT_CONTROLLER: ControllerContextValue = {
   activateFocusTarget: () => {},
   dispatchIntent: () => false,
   registerWheelAction: noWheelRegistration,
+  lookupWheelAction: () => null,
   registerActiveDictation: noDictationRegistration,
   focus: INERT_FOCUS,
   dictation: INERT_DICTATION,
@@ -320,6 +323,7 @@ export function ControllerProvider({
       activateFocusTarget: registry.activate,
       dispatchIntent: registry.dispatch,
       registerWheelAction: registerWheelAction ?? noWheelRegistration,
+      lookupWheelAction: lookupWheelAction ?? (() => null),
       registerActiveDictation: activeDictation?.register ?? noDictationRegistration,
       focus,
       dictation,

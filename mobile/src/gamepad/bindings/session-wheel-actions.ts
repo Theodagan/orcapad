@@ -1,4 +1,5 @@
-import type { WheelActionBinding, WheelMenuBinding } from '../wheel/wheel-registry'
+import type { WheelActionBinding, WheelBinding, WheelMenuBinding } from '../wheel/wheel-registry'
+import { gatheredMenu } from '../wheel/wheel-menu'
 import { DO_ACTION_IDS, VIEW_ACTION_IDS } from './wheel-action-ids'
 
 /**
@@ -22,8 +23,6 @@ export type SessionWheelOptions = {
   /** The text-entry strip: shown, or asked for and on its way. */
   readonly keyboardShown: boolean
   readonly onToggleKeyboard: () => void
-  readonly focusMode: boolean
-  readonly onToggleFocusMode: () => void
   readonly shortcutsHidden: boolean
   readonly onToggleShortcuts: () => void
   readonly inputVisible: boolean
@@ -74,12 +73,6 @@ export function sessionWheelActions(options: SessionWheelOptions): readonly Whee
       run: options.onToggleKeyboard
     },
     toggleAction({
-      id: VIEW_ACTION_IDS.focusMode,
-      on: options.focusMode,
-      label: 'Focus',
-      run: options.onToggleFocusMode
-    }),
-    toggleAction({
       id: VIEW_ACTION_IDS.shortcuts,
       on: !options.shortcutsHidden,
       label: 'Shortcuts',
@@ -101,27 +94,15 @@ const VIEW_MENU_IDS = [
 ] as const
 
 /**
- * `do.view`: the session's own view toggles as a second wheel. Built from the same registrations
- * the dial holds, so a toggle cannot say one thing on View ▸ and another in the wheel.
+ * `do.view`: the view toggles as a second wheel, gathered from the registry rather than from one
+ * screen's list, so Focus — which the shell registers for every screen — sits beside the session's
+ * own toggles. A toggle cannot say one thing on View ▸ and another in the wheel.
  */
-export function viewWheelMenu(actions: readonly WheelActionBinding[]): WheelMenuBinding {
-  return {
+export function viewWheelMenu(lookup: (id: string) => WheelBinding | null): WheelMenuBinding {
+  return gatheredMenu({
     id: DO_ACTION_IDS.view,
     label: 'View',
-    availability: 'available',
-    menu: () =>
-      VIEW_MENU_IDS.flatMap((id) => {
-        const binding = actions.find((action) => action.id === id)
-        return binding === undefined
-          ? []
-          : [
-              {
-                id: binding.id,
-                label: binding.label,
-                availability: binding.availability,
-                run: binding.run
-              }
-            ]
-      })
-  }
+    gathering: VIEW_MENU_IDS,
+    lookup
+  })
 }

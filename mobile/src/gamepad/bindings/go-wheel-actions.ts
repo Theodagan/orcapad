@@ -1,12 +1,13 @@
 import type { WheelActionBinding, WheelBinding, WheelMenuBinding } from '../wheel/wheel-registry'
 import { gatheredMenu } from '../wheel/wheel-menu'
 import type { WheelScreen } from '../wheel/wheel-layouts'
-import { GO_ACTION_IDS, VIEW_ACTION_IDS } from './wheel-action-ids'
+import { GO_ACTION_IDS } from './wheel-action-ids'
 
 /**
  * The GO wheel's shell-owned slots (`012`): Back, New and Settings, which need only the
  * router, and off the session Files, Changes and History of the workspace in the route. The
- * session registers its own three, and home's New is Pair desktop.
+ * session registers its own three, home's New is Pair desktop, and Focus is the shell's one
+ * registration for every screen.
  */
 
 export type WorkspacePage = 'files' | 'changes' | 'history'
@@ -52,15 +53,8 @@ export function goWheelActions(options: GoWheelOptions): readonly WheelActionBin
       run: options.onNewWorktree
     })
   }
+  // Focus mode is registered once by the shell for every screen (`useFocusModeAction`).
   if (screen !== 'session') {
-    // The session owns the real toggle; elsewhere the slot stays and says why it is dark.
-    actions.push({
-      id: VIEW_ACTION_IDS.focusMode,
-      label: 'Focus',
-      availability: 'unavailable',
-      reason: 'Focus mode needs a session',
-      run: () => {}
-    })
     for (const [page, id, label] of WORKSPACE_PAGES) {
       const here = workspace?.page === page
       actions.push({

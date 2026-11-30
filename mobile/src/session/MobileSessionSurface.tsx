@@ -38,7 +38,7 @@ export function MobileSessionSurface({ controller }: { controller: MobileSession
   const paneRequest = useSessionRouteRequest('paneKey')
   const { open: sidebarOpen, docked: sidebarDocked, close: closeSidebar } = sidebar
   const router = useRouter()
-  const { focus } = useControllerBinding()
+  const { focus, lookupWheelAction } = useControllerBinding()
   const chrome = useSessionChrome()
   const input = useInputVisibility()
   const {
@@ -86,14 +86,12 @@ export function MobileSessionSurface({ controller }: { controller: MobileSession
           controller.dismissSoftwareKeyboard()
         }
       },
-      focusMode: chrome.focusMode,
-      onToggleFocusMode: chrome.toggleFocusMode,
       shortcutsHidden: chrome.shortcutsHidden,
       onToggleShortcuts: chrome.toggleShortcuts,
       inputVisible: input.visible,
       onToggleInput: input.toggle
     })
-    return [...actions, viewWheelMenu(actions)]
+    return [...actions, viewWheelMenu(lookupWheelAction)]
   }, [
     activeSessionTab,
     chrome,
@@ -101,6 +99,7 @@ export function MobileSessionSurface({ controller }: { controller: MobileSession
     focus,
     handleCloseSessionTab,
     input,
+    lookupWheelAction,
     setShowCreateTabDrawer
   ])
   useWheelActions(sessionWheels)
