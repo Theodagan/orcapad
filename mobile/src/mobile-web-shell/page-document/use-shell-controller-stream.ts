@@ -5,7 +5,10 @@ import {
   CONTROLLER_BUTTONS,
   type ControllerSample
 } from '../../gamepad/controller-input/controller-sample'
-import type { BridgeControllerSample } from '../bridge/native-capabilities/bridge-controller'
+import type {
+  BridgeControllerDevice,
+  BridgeControllerSample
+} from '../bridge/native-capabilities/bridge-controller'
 
 /**
  * Streams the shell's controller samples to a page that claimed the pad channel.
@@ -41,6 +44,8 @@ function toBridgeSample(sample: ControllerSample): BridgeControllerSample {
 
 export type ControllerSampleSender = {
   readonly sendControllerSample: (sample: BridgeControllerSample) => boolean
+  /** The attached pads, so the page's resolver takes its dead zones from the hardware. */
+  readonly sendControllerDevices: (devices: readonly BridgeControllerDevice[]) => boolean
 }
 
 export function useShellControllerStream(args: {
@@ -101,4 +106,18 @@ export function useShellControllerStream(args: {
       unsubscribe()
     }
   }, [args.claimed, observe, reader])
+
+  // Sent on the claim and again whenever the set changes, so a pad plugged in mid-session brings
+  // its own flat zones with it. Nothing is retained: a fresh claim sends again.
+  useEffect(() => {
+    if (!args.claimed || reader.devices === undefined) {
+      return
+    }
+    const devices = reader.devices
+    const send = (next: readonly BridgeControllerDevice[]): void => {
+      sendRef.current.sendControllerDevices(next)
+    }
+    send(devices())
+    return reader.subscribeDevices?.(send)
+  }, [args.claimed, reader])
 }

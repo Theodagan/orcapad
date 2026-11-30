@@ -1,4 +1,4 @@
-import type { NativeControllerDevice, NativeControllerSample } from '../../../modules/orca-gamepad'
+import type { NativeControllerSample } from '../../../modules/orca-gamepad'
 import {
   CONTROLLER_AXES,
   CONTROLLER_BUTTONS,
@@ -53,17 +53,4 @@ export function toControllerSample(native: NativeControllerSample): ControllerSa
     axes: knownAxes(native.axes),
     sampledAt: native.sampledAt
   }
-}
-
-/** The widest flat zone any attached pad declares, so one policy covers a mixed set. */
-export function declaredFlat(
-  controllers: readonly NativeControllerDevice[],
-  axis: ControllerAxis
-): number {
-  return controllers.reduce((widest, controller) => Math.max(widest, controller.flat[axis] ?? 0), 0)
-}
-
-/** Analog only when every attached pad declares a trigger axis; one digital pad makes it digital. */
-export function triggersAreAnalog(controllers: readonly NativeControllerDevice[]): boolean {
-  return controllers.length > 0 && controllers.every((controller) => controller.hasAnalogTriggers)
 }

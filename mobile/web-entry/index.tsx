@@ -37,6 +37,9 @@ import {
   createRouteScreenPaintReporter
 } from '../src/mobile-web-shell/bridge/page-lifecycle/page-first-paint'
 import { PageFaultBoundary } from '../src/mobile-web-shell/bridge/page-lifecycle/page-fault-boundary'
+import { BRIDGE_CONTROLLER_GRANT } from '../src/mobile-web-shell/bridge/native-capabilities/bridge-controller'
+import { ControllerProvider } from '../src/gamepad/controller-provider'
+import { createPageControllerRuntime } from '../src/gamepad/controller-input/page-controller-runtime'
 import type { BridgeUiLocale } from '../src/mobile-web-shell/bridge/protocol/bridge-envelope'
 import { BRIDGE_OPEN_ROUTE_PARAM } from '../src/mobile-web-shell/bridge/page-lifecycle/bridge-route-update'
 import { activateMobileUiLocale, subscribeMobileUiLanguage } from '../src/i18n/mobile-i18n'
@@ -66,8 +69,15 @@ import { preloadBootRoutes } from './boot-route-preload'
 function createRootProviders(
   client: BridgeRpcClient,
   target: PageMountTarget,
-  queryClient: QueryClient
+  queryClient: QueryClient,
+  hasControllerGrant: boolean
 ) {
+  // One runtime for the document, like the shell's: the reader holds the claim and the resolver
+  // holds the button edges, so rebuilding either on a render would swallow presses.
+  const controller = createPageControllerRuntime({
+    granted: hasControllerGrant,
+    claim: (onSample, onDevices) => client.claimController(onSample, onDevices)
+  })
   // Wait for the second frame before dropping the shell’s cover; a React commit alone proves no paint.
   const reportRouteScreenPaint = createRouteScreenPaintReporter(
     {
@@ -86,13 +96,15 @@ function createRootProviders(
       stampPageMountState(target, 'mounted')
     }, [])
     return (
-      <RpcClientProvider client={client}>
-        <OrcaQueryProvider client={queryClient}>
-          <RouteScreenPaintProvider report={reportRouteScreenPaint}>
-            {children}
-          </RouteScreenPaintProvider>
-        </OrcaQueryProvider>
-      </RpcClientProvider>
+      <ControllerProvider reader={controller.reader} resolve={controller.resolve}>
+        <RpcClientProvider client={client}>
+          <OrcaQueryProvider client={queryClient}>
+            <RouteScreenPaintProvider report={reportRouteScreenPaint}>
+              {children}
+            </RouteScreenPaintProvider>
+          </OrcaQueryProvider>
+        </RpcClientProvider>
+      </ControllerProvider>
     )
   }
 }
@@ -251,7 +263,12 @@ bootstrapShellPage({
               context={routeContext}
               // Pass the post-init URL explicitly; ExpoRoot’s import-time location predates bridge frames and still names /.
               location={new URL(window.location.href)}
-              wrapper={createRootProviders(client, target, queryClient)}
+              wrapper={createRootProviders(
+                client,
+                target,
+                queryClient,
+                session.grants.native.includes(BRIDGE_CONTROLLER_GRANT)
+              )}
             />
           </PageFaultBoundary>
         )

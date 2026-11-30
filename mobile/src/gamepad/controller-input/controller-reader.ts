@@ -1,3 +1,4 @@
+import type { ControllerDevice } from './controller-policy'
 import { neutralSample, type ControllerSample } from './controller-sample'
 
 /** Whether this build can observe a controller at all, which is not whether one is attached. */
@@ -8,6 +9,15 @@ export type ControllerReader = {
   readonly support: () => ControllerSupport
   readonly current: () => ControllerSample
   readonly subscribe: (listener: (sample: ControllerSample) => void) => () => void
+  /**
+   * The attached pads as their hardware declares them, which is where dead zones come from.
+   * Optional: a reader with no device detail leaves the resolver on its floor policy.
+   */
+  readonly devices?: () => readonly ControllerDevice[]
+  /** Fires when the set of attached pads changes. Optional for the same reason as `devices`. */
+  readonly subscribeDevices?: (
+    listener: (devices: readonly ControllerDevice[]) => void
+  ) => () => void
 }
 
 /**

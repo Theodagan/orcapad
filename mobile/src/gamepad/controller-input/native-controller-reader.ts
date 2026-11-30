@@ -19,6 +19,13 @@ export function createNativeControllerReader(): ControllerReader {
   return multicastControllerReader({
     support: () => 'available',
     current: () => toControllerSample(native.currentSample()),
+    devices: () => native.listControllers(),
+    subscribeDevices: (listener) => {
+      const subscription = native.addListener('onControllerDevices', ({ controllers }) => {
+        listener(controllers)
+      })
+      return () => subscription.remove()
+    },
     subscribe: (listener) => {
       native.start(SAMPLE_INTERVAL_MS)
       const subscription = native.addListener('onControllerSample', (sample) => {
