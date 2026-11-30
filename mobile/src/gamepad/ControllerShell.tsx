@@ -22,7 +22,7 @@ import {
 import { useNativeFocusFallbackBinding } from './bindings/use-native-focus-fallback-binding'
 import { ActionRefusalNotice } from './action-refusal/ActionRefusalNotice'
 import { createActionRefusalStore, refusalMessageFor } from './action-refusal/action-refusal-store'
-import { triggerError } from '../platform/haptics/haptics'
+import { triggerError, triggerSelection } from '../platform/haptics/haptics'
 import { useRootBackBinding } from './bindings/use-root-back-binding'
 import { useFocusModeSystemBars } from './session-chrome/use-focus-mode-system-bars'
 import type { ControllerIntent } from './controller-input/controller-intent'
@@ -182,7 +182,9 @@ export function ControllerShell({
     registry: wheelRegistry,
     deadZone: 0.15,
     // An open wheel owns the pad: Android must not also move its own focus underneath it.
-    onOpenChange: controllerRuntime.setCaptured
+    onOpenChange: controllerRuntime.setCaptured,
+    // The detent tick: one per slot the highlight crosses, so the ring is felt before it is read.
+    onDetent: triggerSelection
   })
   // A pad that drops mid-gesture must not leave an open wheel swallowing the screen.
   useCancelWheelOnDisconnect(controllerRuntime.reader, wheel.cancel)

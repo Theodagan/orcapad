@@ -1,10 +1,11 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { Animated, Text, View } from 'react-native'
+import { Animated, Pressable, Text, View } from 'react-native'
 import { WHEEL_TRIGGER_NAMES } from '../controller-input/wheel-trigger-steering'
 import { radii, spacing, typography } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { WheelController } from './use-wheel-controller'
+import { dialEdgeShift, dialSideFor, dialSlots, indexOfSelection } from './wheel-dial'
 import type { WheelSegment } from './wheel-segment'
 import { useWheelView } from './wheel-view-store'
 
@@ -57,7 +58,7 @@ function useMenuShift(offset: number): Animated.Value {
 export function WheelOverlay({
   controller
 }: {
-  readonly controller: Pick<WheelController, 'view'>
+  readonly controller: Pick<WheelController, 'view' | 'pick' | 'commit'>
 }): ReactNode {
   const view = useWheelView(controller.view)
   const styles = useThemedStyles(stylesSheet)
@@ -67,8 +68,11 @@ export function WheelOverlay({
   const innerRadius = ringRadius((parent?.segments ?? view.segments).length)
   const outerRadius = innerRadius + MENU_RING_GAP
   const side = parent?.side ?? 'right'
+  // The dial is centred on the screen edge its stick lives on (`013` §2): GO left, DO right.
+  const wheel = view.state.kind === 'open' ? view.state.wheel : 1
+  const edgeShift = parent === null ? dialEdgeShift(innerRadius, dialSideFor(wheel)) : 0
   const shift = useMenuShift(
-    parent === null ? 0 : (side === 'right' ? -1 : 1) * outerRadius * MENU_SHIFT
+    parent === null ? edgeShift : (side === 'right' ? -1 : 1) * outerRadius * MENU_SHIFT
   )
 
   if (view.state.kind === 'closed') {
@@ -94,15 +98,26 @@ export function WheelOverlay({
         style={[styles.dial, { height: size, width: size, transform: [{ translateX: shift }] }]}
       >
         {parent === null
-          ? view.segments.map((segment) => (
-              <SegmentChip
-                key={segment.id}
-                segment={segment}
-                x={Math.sin(segment.centerAngle) * innerRadius}
-                y={-Math.cos(segment.centerAngle) * innerRadius}
-                tone={segment.id === locked ? 'locked' : 'idle'}
-              />
-            ))
+          ? dialSlots({
+              count: view.segments.length,
+              selected: indexOfSelection(view.segments, locked),
+              radius: innerRadius
+            }).map((slot) => {
+              const segment = view.segments[slot.itemIndex]
+              return segment === undefined ? null : (
+                <SegmentChip
+                  key={segment.id}
+                  segment={segment}
+                  x={slot.x}
+                  y={slot.y}
+                  tone={slot.selected ? 'locked' : 'idle'}
+                  // A tap jumps to a slot, and confirms the one already under the selector.
+                  onPress={() =>
+                    slot.selected ? controller.commit() : controller.pick(segment.id)
+                  }
+                />
+              )
+            })
           : [
               ...parent.segments.map((segment) => (
                 <SegmentChip
@@ -150,16 +165,20 @@ function SegmentChip({
   segment,
   x,
   y,
-  tone
+  tone,
+  onPress
 }: {
   readonly segment: WheelSegment
   readonly x: number
   readonly y: number
   readonly tone: ChipTone
+  readonly onPress?: () => void
 }): ReactNode {
   const styles = useThemedStyles(stylesSheet)
   return (
-    <View
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
       testID={`wheel-segment:${tone === 'behind' || tone === 'opened' ? 'parent:' : ''}${segment.id}`}
       style={[
         styles.segment,
@@ -174,7 +193,7 @@ function SegmentChip({
         {segment.label}
         {segment.opens === true ? ' ›' : ''}
       </Text>
-    </View>
+    </Pressable>
   )
 }
 

@@ -6,11 +6,14 @@ import {
   menuEntryBindingId,
   menuSegments,
   type MenuSide,
-  parseMenuKey,
-  type MenuView
+  type MenuView,
+  parseMenuKey
 } from './wheel-menu'
 import { resolveSegments, type WheelPresetDefinition } from './wheel-preset'
-import { isMenuBinding, type WheelMenuEntry, type WheelRegistry } from './wheel-registry'
+import { createDialSteering } from './dial-steering'
+import { describeWheel } from './wheel-describe'
+import { createMenuLoader } from './wheel-menu-loading'
+import { isMenuBinding, type WheelRegistry } from './wheel-registry'
 import type { WheelId, WheelSegment } from './wheel-segment'
 import {
   CLOSED_WHEEL,
@@ -20,12 +23,7 @@ import {
   type WheelPreset,
   type WheelState
 } from './wheel-state'
-import {
-  CLOSED_VIEW,
-  createWheelViewStore,
-  type WheelView,
-  type WheelViewSource
-} from './wheel-view-store'
+import { CLOSED_VIEW, createWheelViewStore, type WheelViewSource } from './wheel-view-store'
 
 export type { WheelView, WheelViewSource } from './wheel-view-store'
 
@@ -49,6 +47,10 @@ export type WheelController = {
   readonly isOpen: () => boolean
   /** Cancels an open wheel, for a controller that went away mid-gesture. */
   readonly cancel: () => void
+  /** A tap on a slot: light it without a stick. Never runs it. */
+  readonly pick: (segmentId: string | null) => void
+  /** A tap on the lit slot: the same outcome `R2` has, so touch and pad share one path. */
+  readonly commit: () => void
 }
 
 export type WheelControllerOptions = {
@@ -58,6 +60,8 @@ export type WheelControllerOptions = {
   readonly deadZone: number
   /** Called when a wheel opens or closes, so the native layer can stop forwarding keys beneath it. */
   readonly onOpenChange?: (open: boolean) => void
+  /** One tick per detent the highlight crosses: the dial's own feel, not an action's. */
+  readonly onDetent?: () => void
 }
 
 type SegmentsFor = WheelPreset['segmentsFor']
@@ -96,6 +100,8 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
   const loadTokensRef = useRef(new Map<string, number>())
   const onOpenChangeRef = useRef(options.onOpenChange)
   onOpenChangeRef.current = options.onOpenChange
+  const onDetentRef = useRef(options.onDetent)
+  onDetentRef.current = options.onDetent
   const [viewStore] = useState(createWheelViewStore)
 
   // Every page of a menu, and anything opened inside it, keeps the side of the base wheel's entry.
@@ -154,24 +160,13 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
   )
 
   const describe = useCallback(
-    (
-      next: Extract<WheelState, { kind: 'open' }>,
-      segments: readonly WheelSegment[]
-    ): Pick<WheelView, 'title' | 'message'> => {
-      const locked = segments.find((segment) => segment.id === next.locked)
-      const reason = locked?.availability === 'unavailable' ? (locked.reason ?? null) : null
-      const key = next.path.at(-1)
-      if (key === undefined) {
-        return { title: null, message: reason }
-      }
-      const { base } = parseMenuKey(key)
-      const menu = menusRef.current.get(base) ?? LOADING_MENU
-      const title = registry.lookup(base)?.label ?? null
-      return {
-        title,
-        message: menu.status === 'ready' && menu.entries.length > 0 ? reason : menu.message
-      }
-    },
+    (next: Extract<WheelState, { kind: 'open' }>, segments: readonly WheelSegment[]) =>
+      describeWheel({
+        state: next,
+        segments,
+        menuFor: (base) => menusRef.current.get(base),
+        labelFor: (bindingId) => registry.lookup(bindingId)?.label ?? null
+      }),
     [registry]
   )
 
@@ -201,55 +196,34 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
   // to re-enter the same machine so the lock follows a stick that has not moved.
   const applyRef = useRef<(event: WheelEvent) => boolean>(() => false)
 
-  const loadMenu = useCallback(
+  // Declared before the loader uses it: a menu that settles has to re-enter the same machine.
+  const onMenuSettled = useCallback(
     (key: string) => {
-      const { base, page } = parseMenuKey(key)
-      const binding = registry.lookup(base)
-      // A later page reuses what the first one loaded.
-      if (page > 1 || binding === null || !isMenuBinding(binding)) {
+      const open = stateRef.current
+      if (open.kind !== 'open' || open.path.at(-1) !== key) {
         return
       }
-      const token = (loadTokensRef.current.get(base) ?? 0) + 1
-      loadTokensRef.current.set(base, token)
-      const settle = (menu: MenuView): void => {
-        if (loadTokensRef.current.get(base) !== token) {
-          return
-        }
-        menusRef.current.set(base, menu)
-        const open = stateRef.current
-        const vector = vectorRef.current
-        if (open.kind !== 'open' || open.path.at(-1) !== key) {
-          return
-        }
-        if (vector === null) {
-          publish(segmentsFor)
-          return
-        }
-        // Re-lock from where the stick already is, or the highlight would wait for a nudge.
-        applyRef.current({ kind: 'motion', wheel: open.wheel, x: vector.x, y: vector.y })
+      const vector = vectorRef.current
+      if (vector === null) {
         publish(segmentsFor)
+        return
       }
-      const ready = (entries: readonly WheelMenuEntry[]): MenuView => ({
-        status: 'ready',
-        entries,
-        message: entries.length === 0 ? 'Nothing here' : null
-      })
-      menusRef.current.set(base, LOADING_MENU)
-      try {
-        const result = binding.menu()
-        if ('then' in result) {
-          result.then(
-            (entries) => settle(ready(entries)),
-            () => settle({ status: 'error', entries: [], message: 'Could not load' })
-          )
-        } else {
-          settle(ready(result))
-        }
-      } catch {
-        settle({ status: 'error', entries: [], message: 'Could not load' })
-      }
+      // Re-lock from where the stick already is, or the highlight would wait for a nudge.
+      applyRef.current({ kind: 'motion', wheel: open.wheel, x: vector.x, y: vector.y })
+      publish(segmentsFor)
     },
-    [registry, publish, segmentsFor]
+    [publish, segmentsFor]
+  )
+
+  const loadMenu = useMemo(
+    () =>
+      createMenuLoader({
+        lookup: registry.lookup,
+        menus: menusRef.current,
+        tokens: loadTokensRef.current,
+        onSettled: onMenuSettled
+      }),
+    [registry, onMenuSettled]
   )
 
   const apply = useCallback(
@@ -277,6 +251,10 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
           loadMenu(key)
         }
       }
+      // A turn ticks once per detent, never on the sample that keeps the same slot lit.
+      if (next.kind === 'open' && before.kind === 'open' && next.locked !== before.locked) {
+        onDetentRef.current?.()
+      }
       if ((before.kind === 'open') !== (next.kind === 'open')) {
         onOpenChangeRef.current?.(next.kind === 'open')
       }
@@ -297,6 +275,16 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
         }
       }),
     [registry, publish, segmentsFor]
+  )
+
+  const dial = useMemo(
+    () =>
+      createDialSteering({
+        current: () => (stateRef.current.kind === 'open' ? stateRef.current : null),
+        segmentsFor,
+        apply
+      }),
+    [segmentsFor, apply]
   )
 
   const intercept = useCallback(
@@ -327,10 +315,12 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
         apply({ kind: 'confirm' })
       } else if (intent.kind === 'back') {
         apply({ kind: 'back' })
+      } else {
+        dial.turn(intent)
       }
       return true
     },
-    [apply, deadZone]
+    [apply, deadZone, dial]
   )
 
   const isOpen = useCallback((): boolean => stateRef.current.kind === 'open', [])
@@ -352,7 +342,14 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
   )
 
   return useMemo(
-    () => ({ view: viewStore, intercept, isOpen, cancel }),
-    [viewStore, intercept, isOpen, cancel]
+    () => ({
+      view: viewStore,
+      intercept,
+      isOpen,
+      cancel,
+      pick: dial.pick,
+      commit: dial.commit
+    }),
+    [viewStore, intercept, isOpen, cancel, dial]
   )
 }
