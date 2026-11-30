@@ -5,8 +5,10 @@ import { radii, spacing, typography } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { WheelController } from './use-wheel-controller'
+import { WheelCard } from './wheel-card'
 import { dialEdgeShift, dialSideFor, dialSlots, indexOfSelection } from './wheel-dial'
-import type { WheelSegment } from './wheel-segment'
+import type { WheelId, WheelSegment } from './wheel-segment'
+import type { WheelItem } from './wheel-items'
 import { useWheelView } from './wheel-view-store'
 
 // Orca's theme has no scrim token; the deck replaces this wheel.
@@ -56,9 +58,12 @@ function useMenuShift(offset: number): Animated.Value {
 
 // A pad lost mid-gesture is cancelled by `useCancelWheelOnDisconnect`, not here.
 export function WheelOverlay({
-  controller
+  controller,
+  itemsFor
 }: {
   readonly controller: Pick<WheelController, 'view' | 'pick' | 'commit'>
+  /** The items this screen's wheel offers, so the card can describe the lit one. */
+  readonly itemsFor?: (wheel: WheelId) => readonly WheelItem[]
 }): ReactNode {
   const view = useWheelView(controller.view)
   const styles = useThemedStyles(stylesSheet)
@@ -84,6 +89,11 @@ export function WheelOverlay({
   const canSelect = lockedSegment !== null && lockedSegment.availability !== 'unavailable'
   const selectWord = lockedSegment?.opens === true ? 'Open' : 'Select'
   const size = (parent === null ? innerRadius : outerRadius) * 2
+  // The lit slot's own description, when the card has an item to describe.
+  const described =
+    lockedSegment === null || parent !== null || itemsFor === undefined
+      ? null
+      : (itemsFor(wheel).find((item) => item.bindingId === lockedSegment.bindingId) ?? null)
 
   return (
     <View
@@ -94,6 +104,11 @@ export function WheelOverlay({
       style={styles.backdrop}
     >
       {view.title === null ? null : <Text style={styles.title}>{view.title}</Text>}
+      {described === null ? null : (
+        <View style={styles.cardSlot}>
+          <WheelCard item={described} />
+        </View>
+      )}
       <Animated.View
         style={[styles.dial, { height: size, width: size, transform: [{ translateX: shift }] }]}
       >
@@ -274,6 +289,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
     maxWidth: LABEL_MAX_WIDTH,
     textAlign: 'center'
   },
+  cardSlot: { bottom: spacing.xl * 3, position: 'absolute' },
   title: {
     color: colors.textSecondary,
     fontSize: typography.bodySize,
