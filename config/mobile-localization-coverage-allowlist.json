@@ -312,6 +312,13 @@
   {
     "filePath": "mobile/src/gamepad/bindings/go-wheel-actions.ts",
     "kind": "object-property:label",
+    "text": "Focus",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "mobile/src/gamepad/bindings/go-wheel-actions.ts",
+    "kind": "object-property:label",
     "text": "New worktree",
     "dynamic": false,
     "count": 1
@@ -334,6 +341,55 @@
     "filePath": "mobile/src/gamepad/bindings/go-wheel-actions.ts",
     "kind": "object-property:label",
     "text": "Settings",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "mobile/src/gamepad/bindings/session-wheel-actions.ts",
+    "kind": "object-property:label",
+    "text": "Close tab",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "mobile/src/gamepad/bindings/session-wheel-actions.ts",
+    "kind": "object-property:label",
+    "text": "Focus",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "mobile/src/gamepad/bindings/session-wheel-actions.ts",
+    "kind": "object-property:label",
+    "text": "Input",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "mobile/src/gamepad/bindings/session-wheel-actions.ts",
+    "kind": "object-property:label",
+    "text": "Keys",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "mobile/src/gamepad/bindings/session-wheel-actions.ts",
+    "kind": "object-property:label",
+    "text": "Launch agent",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "mobile/src/gamepad/bindings/session-wheel-actions.ts",
+    "kind": "object-property:label",
+    "text": "Shortcuts",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "mobile/src/gamepad/bindings/session-wheel-actions.ts",
+    "kind": "object-property:label",
+    "text": "View",
     "dynamic": false,
     "count": 1
   },
@@ -579,6 +635,13 @@
     "filePath": "mobile/src/gamepad/wheel/wheel-layouts.ts",
     "kind": "object-property:label",
     "text": "Do",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "mobile/src/gamepad/wheel/wheel-layouts.ts",
+    "kind": "object-property:label",
+    "text": "Focus",
     "dynamic": false,
     "count": 1
   },

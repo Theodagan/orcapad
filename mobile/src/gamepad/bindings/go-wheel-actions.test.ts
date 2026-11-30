@@ -118,10 +118,13 @@ describe('GO wheel actions', () => {
     expect(Array.isArray(entries) ? entries[0]?.availability : null).toBe('unavailable')
   })
 
-  it('keeps the Chat/Terminal slot off the session, dark and saying why', () => {
-    const toggle = byId(goWheelActions(options({ screen: 'other' })), VIEW_ACTION_IDS.chatTerminal)
-    expect([toggle?.availability, toggle?.reason]).toEqual(['unavailable', 'Open a session first'])
-    expect(byId(goWheelActions(options()), VIEW_ACTION_IDS.chatTerminal)).toBeUndefined()
+  it('keeps the Focus slot off the session, dark and saying why', () => {
+    const toggle = byId(goWheelActions(options({ screen: 'other' })), VIEW_ACTION_IDS.focusMode)
+    expect([toggle?.availability, toggle?.reason]).toEqual([
+      'unavailable',
+      'Focus mode needs a session'
+    ])
+    expect(byId(goWheelActions(options()), VIEW_ACTION_IDS.focusMode)).toBeUndefined()
   })
 
   it('names Pair desktop in the New slot', () => {

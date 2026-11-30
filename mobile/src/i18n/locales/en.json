@@ -12,8 +12,7 @@
       "language": {
         "systemWithCurrent": "System ({{language}})",
         "heading": "Language",
-        "footer": "Permission prompts use the device language.",
-        "description": "System follows this device’s language. Permission prompts always use the device language."
+        "footer": "Permission prompts use the device language."
       },
       "usage": {
         "used": "Used",
@@ -44,9 +43,7 @@
       "lastCheckedDays_other": "Last checked {{count}}d ago",
       "updateToVersion": "Update to Orca {{version}}",
       "checkUpdatesStatus": "Check for updates, {{status}}",
-      "checkUpdates": "Check for updates",
-      "update": "Update",
-      "installedVersion": "Version {{version}}"
+      "checkUpdates": "Check for updates"
     },
     "browserSettingsScreen": {
       "askEachTime": "Ask each time",
@@ -58,12 +55,7 @@
       "openLinks": "Open links",
       "askHint": "Pick a browser or copy the link",
       "desktopHint": "Streamed from your computer",
-      "phoneHint": "Safari, Chrome or another app",
-      "desktopBrowserDescription": "Open in the streamed browser from your paired desktop.",
-      "phoneBrowserDescription": "Open in Safari, Chrome, or another browser on this phone.",
-      "linksHeading": "LINKS",
-      "linksDescription": "Choose where HTTP(S) links tapped in terminal output open.",
-      "openTerminalLinks": "Open terminal links"
+      "phoneHint": "Safari, Chrome or another app"
     },
     "menuItems": {
       "appearance": "Appearance",
@@ -75,18 +67,11 @@
       "about": "About",
       "chat": "Chat",
       "updateAvailable": "Update available",
-      "chatUi": "Chat UI",
       "interface": "Interface"
     },
     "nativeChatSettingsScreen": {
       "defaultViewFooter": "Switch one session from its long-press menu.",
-      "openInChat": "Open agent sessions in chat",
-      "title": "Chat UI",
-      "defaultViewHeading": "DEFAULT VIEW",
-      "defaultViewDescription": "Choose how supported agent sessions (Claude, Codex, and other chat-capable agents) open on this device. Terminal shows the raw CLI; Chat UI shows a chat interface like the desktop app. You can still switch any individual session from its long-press menu.",
-      "openInChatUi": "Open sessions in Chat UI",
-      "on": "On",
-      "off": "Off"
+      "openInChat": "Open agent sessions in chat"
     },
     "nativeChatText": {
       "heading": "Text",
@@ -140,8 +125,7 @@
       "noToken": "No push token is available on this phone.",
       "registrationPending": "Push registration is not ready on this desktop. Try again shortly.",
       "liveFallbackScheduled": "{{reason}} Local test scheduled. Check for the notification. Live alerts are available while Orca is running and connected.",
-      "needsNewerOrca": "Push notifications need a newer version.",
-      "unsupportedHost": "This desktop does not support push notifications. Update it to receive push."
+      "needsNewerOrca": "Push notifications need a newer version."
     },
     "notificationSettingsScreen": {
       "loadFailed": "Could not load notification settings. Try again.",
@@ -191,15 +175,7 @@
       "runsOn": "Runs on {{name}}",
       "dictationOffFooter": "Talk instead of typing in chats and terminals.",
       "swipeToDelete": "Swipe a downloaded model left to delete it.",
-      "hostUpdateFeature": "Voice settings need a newer version.",
-      "dictationHeading": "DICTATION",
-      "enableDictation": "Enable Voice Dictation",
-      "dictationDescription": "Dictate text into any focused pane on your desktop.",
-      "dictationMode": "Dictation Mode",
-      "dictationModeDescription": "Toggle: press once to start, again to stop. Hold: dictate while held.",
-      "dictationModeWithAutoDescription": "Auto: tap to start and stop; on your computer, holding the shortcut records until you let go. Hold: dictate while held. Toggle: press once to start, again to stop.",
-      "speechModelHeading": "SPEECH MODEL",
-      "speechModel": "Speech Model"
+      "hostUpdateFeature": "Voice settings need a newer version."
     },
     "voiceTranscribeOn": {
       "heading": "Transcribe on",
@@ -213,8 +189,7 @@
       "download": "Download for this phone",
       "downloadSize": "About {{size}} MB",
       "phoneChecking": "Checking…",
-      "footer": "Automatic uses this phone when it can.",
-      "description": "Speech heard on this phone stays on it. Automatic uses your computer when this phone can’t transcribe."
+      "footer": "Automatic uses this phone when it can."
     },
     "bots": {
       "slackStatus": {
@@ -248,9 +223,6 @@
       "title": "Shared links",
       "bots": "Bots",
       "description": "Links you’ve published."
-    },
-    "agents": {
-      "permissionOwnAll": "Agents' own settings"
     }
   },
   "common": {
@@ -309,17 +281,7 @@
       "editComputer": "Edit computer",
       "save": "Save",
       "removeComputer": "Remove computer",
-      "updateStepsDesktop": "On the computer, open Orca and check for updates.",
-      "missingHost": "Missing host.",
-      "hostRemoved": "This host was removed from this phone.",
-      "loadFailed": "Failed to load host.",
-      "saveFailed": "Failed to save host.",
-      "title": "Edit host",
-      "removeHost": "Remove host",
-      "saveHost": "Save host",
-      "help": "Change the display name or connection address. Leave the name empty to use the name the desktop reports. Address edits only switch where this phone connects — they do not re-pair. Use this when the same desktop is reachable at a different IP (for example home LAN vs Tailscale).",
-      "hostNamePlaceholder": "Host name",
-      "addressHint": "Accepts IP, host:port, or ws:// / wss://. A wss:// URL without a port uses 443. Bare addresses keep the current port (or 6768)."
+      "updateStepsDesktop": "On the computer, open Orca and check for updates."
     },
     "updates": {
       "cliFailedTitle": "{{product}} update failed",
@@ -401,11 +363,7 @@
       "backToHome": "Back to home",
       "pairThisComputer": "Pair with this computer?",
       "onlyYourOwn": "Only pair with a computer you trust.",
-      "pairNamedServer": "Pair with {{server}}?",
-      "connectTimedOut": "Couldn't connect within {{seconds}}s — see log below for where it stalled",
-      "title": "Pair with this desktop?",
-      "description": "You opened a pairing link from your desktop. Confirm to add it to your hosts.",
-      "pairingLog": "Pairing log"
+      "pairNamedServer": "Pair with {{server}}?"
     },
     "pairScan": {
       "invalidQrCode": "Not a valid Orca QR code",
@@ -425,21 +383,7 @@
       "allowCamera": "Allow camera",
       "pointAtCode": "Point at the code in Orca on your computer",
       "scanCode": "Scan code",
-      "downloadCodeScanned": "That’s the download code. Scan the pairing code in Settings → Mobile on your computer.",
-      "downloadQrCode": "That's the download code. Scan the pairing code in step 2 on your desktop.",
-      "connectTimedOut": "Couldn't connect within {{seconds}}s — see log below for where it stalled",
-      "title": "Pair with desktop",
-      "cameraDisabledTitle": "Camera Access Disabled",
-      "cameraPermissionDescription": "Scan the QR code from Orca on your desktop, or paste the pairing code instead.",
-      "cameraDisabledDescription": "Enable camera access in Settings, or paste the pairing code instead.",
-      "pasteInstead": "Paste code instead",
-      "openDesktopStep": "Open Orca on your computer",
-      "openMobileSettingsStep": "Go to Settings → Mobile",
-      "scanCodeStep": "Scan the QR code",
-      "pastePairingCode": "Or paste pairing code",
-      "pairingLog": "Pairing log",
-      "tryAgain": "Try Again",
-      "codeNoLongerValid": "This pairing code expired, was already used, or was replaced. Show a new code on your desktop and scan again."
+      "downloadCodeScanned": "That’s the download code. Scan the pairing code in Settings → Mobile on your computer."
     },
     "pair": {
       "missingCode": "Missing pairing code",
@@ -480,21 +424,7 @@
       "noComputers": "No computers paired yet.",
       "pinchFooter": "Pinch in a terminal to change the size.",
       "reorderKeys": "Reorder keys",
-      "doneReordering": "Done reordering",
-      "smallestText": "Smallest (50%)",
-      "smallerText": "Smaller (75%)",
-      "defaultText": "Default (100%)",
-      "largeText": "Large (125%)",
-      "largerText": "Larger (150%)",
-      "largestText": "Largest (200%)",
-      "keepPhoneSize": "Keep at phone size (default)",
-      "leaveAppDescription": "While you're using a terminal on your phone, Orca shrinks it to fit your screen. When you close the app or switch away, this controls whether it stays at phone size (so interactive CLI tools don't reflow) or resizes back to your desktop. You can always use Restore on the desktop banner to resize manually.",
-      "noPairedDesktops": "No paired desktops yet. Pair one to control terminal behavior.",
-      "textSizeHeading": "TEXT SIZE",
-      "textSizeDescription": "Scale the terminal text. Smaller sizes fit more columns with side margins; larger sizes show fewer columns — drag sideways to pan. You can also pinch to zoom in the terminal itself, which updates this setting. Per-device display only; doesn't change the desktop terminal.",
-      "textSize": "Text size",
-      "restoreHost": "Restore {{name}}",
-      "textSizePickerTitle": "Terminal text size"
+      "doneReordering": "Done reordering"
     },
     "pairing": {
       "connectTimedOut": "Your computer didn’t answer in {{seconds}} seconds.",
@@ -600,11 +530,7 @@
       "messages_other": "{{count}} messages",
       "resumeSession": "Resume agent session",
       "continueInCli": "Continue in CLI",
-      "thisWorkspace": "This workspace",
-      "currentWorktree": "current worktree",
-      "hidePreview": "Hides the recent messages.",
-      "showPreview": "Shows the recent messages.",
-      "you": "You"
+      "thisWorkspace": "This workspace"
     },
     "panel": {
       "workspace": "Workspace",
@@ -626,11 +552,7 @@
       "showDetails": "Show details",
       "loading": "Loading agent sessions…",
       "showAllAgents": "Show all agents",
-      "needsNewerOrca": "Agent history needs a newer version.",
-      "unavailable": "Agent Session History Unavailable",
-      "updateHost": "Update Orca on this host to browse agent session history.",
-      "emptyScope": "No past agent sessions in this scope.",
-      "dismissNotice": "Dismiss"
+      "needsNewerOrca": "Agent history needs a newer version."
     },
     "resumeTarget": {
       "runtimeUnavailable": "Resume from history is not available in runtime-hosted workspaces.",
@@ -707,17 +629,7 @@
       "sendHint": "Redacted: never terminal contents or credentials.",
       "connectionLog": "Connection log",
       "pickComputer": "Connection log for {{name}}, choose computer",
-      "more": "More actions",
-      "connecting": "connecting",
-      "handshaking": "handshaking",
-      "connected": "connected",
-      "disconnected": "disconnected",
-      "reconnecting": "reconnecting",
-      "authFailed": "auth-failed",
-      "title": "Network diagnostics",
-      "diagnosisHeading": "What this suggests",
-      "privacyHint": "Sends a size-limited redacted report including host name, endpoint, versions, connection state, and events—never terminal contents or credentials.",
-      "sendDiagnostics": "Send diagnostics to Orca"
+      "more": "More actions"
     },
     "mobileWebBundleProbeRow": {
       "fetchBundle": "Fetch mobile web bundle",
@@ -763,14 +675,7 @@
       "timeoutIssue": "The connection times out",
       "tailscaleIssue": "Tailscale can’t reach it",
       "vpnIssue": "Another VPN is on",
-      "firewallIssue": "Port {{port}} is blocked",
-      "notificationsTitle": "Push Notifications",
-      "wifiTitle": "Different WiFi Networks",
-      "firewallTitle": "Firewall Blocking Port {{port}}",
-      "desktopTitle": "Desktop App Not Running",
-      "timeoutTitle": "Connection Timeout",
-      "tailscaleTitle": "Tailscale Host Unreachable",
-      "vpnTitle": "Other VPN Interference"
+      "firewallIssue": "Port {{port}} is blocked"
     },
     "troubleshootView": {
       "title": "Troubleshooting",
@@ -780,11 +685,7 @@
       "problems_other": "{{count}} problems",
       "runCheck": "Run check",
       "checkAgain": "Check again",
-      "connectionLog": "Connection log",
-      "running": "Running…",
-      "runAgain": "Run again",
-      "runDiagnostics": "Run diagnostics",
-      "viewNetworkDiagnostics": "View network diagnostics"
+      "connectionLog": "Connection log"
     },
     "useTroubleshootDiagnostics": {
       "pairedHosts": "Paired hosts",
@@ -930,24 +831,13 @@
     },
     "emptyState": {
       "connectComputer": "Connect your computer",
-      "openSettingsMobile": "Open Orca on your computer, then Settings → Mobile.",
-      "openDesktopTitle": "Open Orca desktop",
-      "openDesktopDescription": "Go to Settings → Mobile and generate a pairing QR code.",
-      "scanCodeTitle": "Scan the code",
-      "connectedTitle": "You're connected",
-      "connectedDescription": "Your desktop will appear here. Everything is encrypted end-to-end.",
-      "title": "Connect your desktop",
-      "description": "Pair with Orca on your computer to check on your agents, jump into any terminal, and drive work from your phone.",
-      "pairDesktopButton": "Pair desktop",
-      "scanCodeBelowDescription": "Tap Pair desktop below, then point your camera at the QR code on your screen."
+      "openSettingsMobile": "Open Orca on your computer, then Settings → Mobile."
     },
     "listFooter": {
-      "openTasksOn": "Open Tasks on",
-      "hostPickerTitle": "Open Tasks On"
+      "openTasksOn": "Open Tasks on"
     },
     "listHeader": {
-      "computersHeading": "Computers",
-      "desktopsHeading": "Desktops"
+      "computersHeading": "Computers"
     },
     "screen": {
       "pairingCheckFailed": "Could not check pairing",
@@ -955,18 +845,13 @@
       "removeComputerFailed": "Couldn’t remove computer",
       "sameNetworkOnly": "Connects on the same Wi-Fi or Tailscale. To connect from anywhere, sign in to Orca on your computer and pair again.",
       "removeComputerTitle": "Remove computer",
-      "removeComputerMessage": "Remove “{{name}}”? You can pair it again later.",
-      "removeHostFailed": "Could not remove host",
-      "removeHostTitle": "Remove Host",
-      "removeHostMessage": "Remove \"{{name}}\"? You can re-pair later."
+      "removeComputerMessage": "Remove “{{name}}”? You can pair it again later."
     },
     "bottomBar": {
-      "newWorkspace": "New workspace",
-      "connectFirst": "Connect a desktop to start new work."
+      "newWorkspace": "New workspace"
     },
     "sections": {
-      "tasks": "Tasks",
-      "tasksSubtitle": "Browse your issues and reviews"
+      "tasks": "Tasks"
     },
     "stats": {
       "heading": "Your stats",
@@ -985,13 +870,7 @@
       "scheduled": "Scheduled",
       "toggleFailed": "Couldn’t update {{name}}",
       "pairComputer": "Pair a computer to view and run automations.",
-      "needsNewerOrca": "Automations need a newer version.",
-      "lastStatus": "Last: {{status}}",
-      "paused": "Paused",
-      "pairDesktop": "Pair a desktop to view and run automations.",
-      "updateDesktop": "Update Orca on {{desktop}} to use automations.",
-      "noAutomations": "No automations yet",
-      "createHint": "Tap + to schedule an agent."
+      "needsNewerOrca": "Automations need a newer version."
     },
     "tabs": {
       "automations": "Automations",
@@ -999,8 +878,7 @@
       "usage": "Usage",
       "agents": "Agents",
       "bots": "Bots",
-      "chooseComputer": "{{desktop}}, choose another computer",
-      "chooseDesktop": "{{desktop}}, choose another desktop"
+      "chooseComputer": "{{desktop}}, choose another computer"
     },
     "usage": {
       "refresh": "Refresh usage",
@@ -1012,10 +890,7 @@
       "emptyTitle": "No usage yet",
       "pairComputer": "Pair a computer to see agent account usage.",
       "addAccountsOnComputer": "Add accounts in Orca on your computer, in Settings → Accounts.",
-      "openComputerAccountsHint": "Opens this computer’s accounts",
-      "pairDesktop": "Pair a desktop to see agent account usage.",
-      "addAccounts": "Add accounts from desktop Settings → Accounts.",
-      "openAccountsHint": "Opens this desktop’s accounts"
+      "openComputerAccountsHint": "Opens this computer’s accounts"
     },
     "activeAgents": {
       "heading": "Active",
@@ -1043,13 +918,6 @@
     },
     "computers": {
       "pairComputer": "Pair a computer"
-    },
-    "desktops": {
-      "pairDesktop": "Pair a desktop"
-    },
-    "needsYou": {
-      "heading": "Needs you",
-      "seeAll": "See all agents"
     }
   },
   "hooks": {
@@ -1073,8 +941,7 @@
       "connect": "Connect",
       "disconnect": "Disconnect",
       "networkDiagnostics": "Network diagnostics",
-      "editComputer": "Edit computer",
-      "editHost": "Edit host"
+      "editComputer": "Edit computer"
     },
     "hostPendingCreationRow": {
       "creatingWorkspace": "Creating workspace…"
@@ -1090,8 +957,7 @@
       "moreActions": "More actions",
       "automations": "Automations",
       "sharedLinks": "Shared links",
-      "mcpServers": "MCP servers",
-      "backToHosts": "Back to hosts"
+      "mcpServers": "MCP servers"
     },
     "deleteConfirm": {
       "changes_one": "{{count}} uncommitted change",
@@ -1125,10 +991,7 @@
       "status": "Status",
       "handOff": "Hand off",
       "handOffToAgent": "To an agent",
-      "handOffToBot": "To a bot",
-      "deleteWorktree": "Delete Worktree",
-      "primaryWorktreeDeleteHint": "Primary worktree — can't be deleted. Remove the project instead.",
-      "deleteAnyway": "Delete Anyway"
+      "handOffToBot": "To a bot"
     },
     "workspaceRenameSheet": {
       "title": "Rename Workspace",
@@ -1216,23 +1079,14 @@
       "hideOtherDevicesWorkspaces": "Hide other devices’ workspaces",
       "hideNoBranch": "Hide workspaces with no branch",
       "saving": "Saving…",
-      "stillSaving": "Still saving…",
-      "hosts": "Hosts",
-      "hideAutomationCreated": "Hide automation-created",
-      "hideCliCreated": "Hide CLI-created",
-      "hideOtherClientWorkspaces": "Hide other-client workspaces",
-      "hideDetachedHead": "Hide detached HEAD",
-      "waitingForDesktop": "Still waiting for the desktop",
-      "savingToDesktop": "Saving to the desktop",
-      "syncedAcrossDevices": "Synced across your devices"
+      "stillSaving": "Still saving…"
     },
     "hostBottomBar": {
       "workspaceOptions": "Workspace options",
       "activeFilters_one": "Workspace options ({{count}} filter active)",
       "activeFilters_other": "Workspace options ({{count}} filters active)",
       "search": "Search",
-      "newWorkspace": "New workspace",
-      "searchWorkspaces": "Search workspaces"
+      "newWorkspace": "New workspace"
     },
     "identity": {
       "hostNotFound": "Host not found"
@@ -1287,8 +1141,7 @@
       "workspace": "Workspace",
       "automations": "Automations",
       "mcpServers": "MCP servers",
-      "editComputer": "Edit computer",
-      "editHost": "Edit host"
+      "editComputer": "Edit computer"
     }
   },
   "notifications": {
@@ -1299,13 +1152,7 @@
       "onlyWhenAwayFromComputer": "Only when I’m away",
       "awayHint": "Idle for 3 minutes or locked",
       "needsMeHint": "Permissions and questions only",
-      "notWhileViewing": "Not for the workspace I’m viewing",
-      "onlyWhenAway": "Only when away from desktop",
-      "onlyWhenAwayHint": "After 3 minutes without keyboard or mouse activity, or when locked.",
-      "suppressWhileFocused": "Suppress while focused",
-      "suppressWhileFocusedHint": "Skip alerts for the workspace open on this phone.",
-      "footer": "Alert types follow each paired desktop’s notification settings. Notifications pause after 7 days without using this app; open it and reconnect to resume.",
-      "onlyWhenAgentNeedsInputHint": "Permission requests and questions. Skips finished agents."
+      "notWhileViewing": "Not for the workspace I’m viewing"
     },
     "desktopChannel": {
       "silentName": "Orca silent notifications",
@@ -1323,12 +1170,7 @@
       "notNow": "Not now",
       "skipNotifications": "Skip notifications for now",
       "sessionViewLine": "You can change this any time in Settings → Chat UI.",
-      "notificationsLine": "Orca’s push service tells this phone when an agent finishes or needs you while your computer is idle.",
-      "sessionViewDescription": "Choose whether supported agent sessions open in the terminal or Chat UI on this device. Press and hold a session tab to switch its view, or change the default any time in Settings → Chat UI.",
-      "notificationsDescription": "Get a notification on this phone when an agent finishes or is waiting — even if you aren’t using the app.",
-      "notificationsDisclosure": "Delivered through Orca’s push service after your desktop has been idle for 3 minutes. Change this anytime in Settings.",
-      "openInChatUi": "Open sessions in Chat UI",
-      "enableAgentNotifications": "Enable agent notifications"
+      "notificationsLine": "Orca’s push service tells this phone when an agent finishes or needs you while your computer is idle."
     },
     "notificationOnboardingPreview": {
       "codexFinished": "Codex finished",
@@ -1360,8 +1202,7 @@
       "connectFailed": "Can't connect",
       "reconnecting": "Reconnecting…",
       "connecting": "Connecting…",
-      "labelWithHint": "{{label}} — {{hint}}",
-      "relayAccessExpired": "Relay access expired for {{host}}"
+      "labelWithHint": "{{label}} — {{hint}}"
     },
     "hostEndpoint": {
       "addressRequired": "Enter a host address.",
@@ -1422,9 +1263,7 @@
       "empty": "No workspaces",
       "reopen": "Reopen to update",
       "reopenDetail": "This host lists workspaces in a way this page does not know yet.",
-      "loading": "Loading workspaces…",
-      "noMatches": "No matching workspaces",
-      "retryingAutomatically": "Retrying automatically."
+      "loading": "Loading workspaces…"
     },
     "workspaceListSections": {
       "pinned": "Pinned",
@@ -1445,8 +1284,7 @@
     "agentLaunchNotice": {
       "statusUnreadable": "Could not read this host's status. Retrying…",
       "copyFailed": "Couldn't copy",
-      "copyPrompt": "Copy prompt",
-      "updateRequired": "Update Orca on your computer to start an agent from your phone."
+      "copyPrompt": "Copy prompt"
     },
     "agentSpinner": {
       "monitoring": "Monitoring background tasks",
@@ -1457,8 +1295,7 @@
       "unverifiable": "No recent update"
     },
     "authFailedBannerActions": {
-      "repair": "Re-pair",
-      "webNote": "Reconnect or remove this host from the Orca app."
+      "repair": "Re-pair"
     },
     "codexResetCreditAction": {
       "earnedReset": "Earned Codex rate-limit reset",
@@ -1482,19 +1319,7 @@
       "keyCombo": "Key combo",
       "text": "Text",
       "name": "Name on the key",
-      "labelPlaceholder": "e.g. Build",
-      "addShortcut": "Add Shortcut",
-      "shortcutCombo": "Shortcut Combo",
-      "pickKey": "Pick a key",
-      "textMacro": "Text Macro",
-      "shortcutComboHint": "Build Ctrl, Alt, and Shift key chords",
-      "textMacroHint": "Send custom text command",
-      "manageShortcuts": "Manage Shortcuts",
-      "manageShortcutsHint": "Show, hide, or reorder shortcut keys",
-      "modifiers": "Modifiers",
-      "moreKeys": "More keys — Tab, arrows, F1–F12…",
-      "label": "Label",
-      "command": "Command"
+      "labelPlaceholder": "e.g. Build"
     },
     "dragReorderRow": {
       "dragToReorder": "Drag to reorder",
@@ -1516,8 +1341,7 @@
       "connectTitle": "Connect your Jira account",
       "connectMessage": "Browse and start work on your assigned Jira issues directly from Tasks.",
       "connect": "Connect Jira",
-      "needsNewerOrca": "Jira needs a newer version.",
-      "updateDesktop": "Update Orca desktop"
+      "needsNewerOrca": "Jira needs a newer version."
     },
     "dictationSetupSheet": {
       "loadFailed": "Failed to load",
@@ -1595,15 +1419,7 @@
       "sendTo": "Send to",
       "agentInWorkspace": "{{agent}} in this workspace",
       "anAgentInWorkspace": "Agent in this workspace",
-      "gitHubOnPr": "GitHub, on PR #{{number}}",
-      "updateRequired": "Update Orca on your computer",
-      "addNote": "Add Note",
-      "lineNumber": "Line {{lineNumber}}",
-      "cancelNote": "Cancel note",
-      "saveLineNote": "Save note on line {{lineNumber}}",
-      "sendToAgent": "Send to {{agent}}",
-      "sendToAnAgent": "Send to agent",
-      "commentOnGitHub": "Comment on GitHub"
+      "gitHubOnPr": "GitHub, on PR #{{number}}"
     },
     "diffReviewFileSummary": {
       "changed": "Changed",
@@ -1639,8 +1455,7 @@
       "contextLineNumber": "Context line {{number}}",
       "contextLine": "Context line",
       "editNoteOnLine": "Edit note on line {{number}}",
-      "selectLine": "Select line {{number}}",
-      "addNoteOnLine": "Add note on line {{number}}"
+      "selectLine": "Select line {{number}}"
     },
     "hostCard": {
       "worktreeAccessibilitySummary": "{{summary}}, {{activeCount}} active",
@@ -1652,9 +1467,7 @@
       "needsYou_one": "{{count}} needs you",
       "needsYou_other": "{{count}} need you",
       "offlineSameWifiOnly": "Offline · same Wi-Fi only",
-      "tapToPairAgain": "Tap to pair again",
-      "sameNetworkOnlyHint": "Only connects on the same Wi-Fi or Tailscale. To connect from anywhere, sign in on your desktop and pair again",
-      "repairHint": "Tap to re-pair with your desktop"
+      "tapToPairAgain": "Tap to pair again"
     },
     "htmlPreview": {
       "previewRenderedHtml": "Preview rendered HTML",
@@ -1685,11 +1498,7 @@
       "link": "Link",
       "image": "Image",
       "inlineCode": "Inline code",
-      "codeBlock": "Code block",
-      "body": "Body",
-      "heading1": "H1",
-      "heading2": "H2",
-      "heading3": "H3"
+      "codeBlock": "Code block"
     },
     "searchField": {
       "clearSearch": "Clear search"
@@ -1710,10 +1519,7 @@
       "skip": "Skip",
       "runSetup": "Run setup",
       "startAgentAfterSetup": "Start agent after setup",
-      "waitForSetupSaveFailed": "Failed to save setup startup behavior.",
-      "hooks": "HOOKS",
-      "run": "Run",
-      "runSetupCommand": "Run setup command"
+      "waitForSetupSaveFailed": "Failed to save setup startup behavior."
     },
     "newWorkspaceSshConnectionField": {
       "label": "SSH Connection",
@@ -1735,9 +1541,7 @@
       "newWorkspace": "New workspace",
       "create": "Create",
       "branchChoiceNeedsNewerOrca": "Choosing a branch needs a newer version.",
-      "noProjectsYet": "No projects yet",
-      "createWorktree": "Create worktree",
-      "createWorkspace": "Create workspace"
+      "noProjectsYet": "No projects yet"
     },
     "newWorktreeModal": {
       "remoteRepository": "Remote repository"
@@ -1772,9 +1576,7 @@
       "getVersion": "Get Orca {{version}}",
       "refreshRecoveryNote": "If this message stays, remove this host and pair it again.",
       "updateRecoveryNote": "Already updated? Go back to Hosts and refresh the connection. If this message stays, remove this host and pair it again.",
-      "backToHosts": "Back to hosts",
-      "updateDesktopTitle": "Update Orca on your computer",
-      "desktopTooOldBody": "This paired desktop app is too old for your current Orca Mobile app. Update Orca on your computer, then try this host again."
+      "backToHosts": "Back to hosts"
     },
     "setupHookTrustDrawer": {
       "scriptChangedTitle": "{{repoName}}'s setup script changed",
@@ -1794,8 +1596,7 @@
       "alwaysTrustScope": "Always trust runs future orca.yaml changes in {{repoName}} without asking.",
       "branchDiffersTitle": "This workspace's branch has different setup commands",
       "branchDiffersDescription": "The workspace was created, but its setup didn't run: its branch's orca.yaml differs from what you approved. Run it in this workspace only if you trust this repository.",
-      "branchSetupLabel": "Branch's setup script",
-      "alwaysTrustAndRun": "Always trust and run"
+      "branchSetupLabel": "Branch's setup script"
     },
     "smartWorkspaceAdvancedFields": {
       "name": "Name",
@@ -1841,16 +1642,7 @@
       "delete": "Delete",
       "deleteKey": "Delete {{label}}",
       "yourKeys": "Your keys",
-      "resetKeys": "Reset keys",
-      "resetDefaults": "Reset Defaults",
-      "resetDescription": "Show every built-in shortcut key in the original order",
-      "customShortcuts": "CUSTOM SHORTCUTS",
-      "empty": "No custom shortcuts defined yet.",
-      "addShortcut": "Add Custom Shortcut…",
-      "addDescription": "Create key combo or text macro",
-      "moreKeysDescription": "These keys sit under ⋯ on the terminal key row. Toggle keys to show or hide them, and hold the grip to drag a key into the order you want. A key already on the row, like Esc or the arrows, is left out of ⋯.",
-      "directionPad": "DIRECTION PAD",
-      "showShortcut": "Show {{label}} shortcut"
+      "resetKeys": "Reset keys"
     },
     "voiceModelList": {
       "modelSize": "{{size}} MB",
@@ -1859,10 +1651,7 @@
       "recommended": "Recommended",
       "deleteModel": "Delete {{label}}",
       "downloadModel": "Download {{label}}",
-      "delete": "Delete",
-      "inUse": "In use",
-      "useModel": "Use {{label}}",
-      "use": "Use"
+      "delete": "Delete"
     },
     "workspaceDetailPlaceholder": {
       "title": "No workspace open",
@@ -1983,9 +1772,7 @@
         "partial": "Partial diff",
         "changed_one": "Changed {{count}} file",
         "changed_other": "Changed {{count}} files",
-        "showMoreFiles": "Show {{count}} more",
-        "changedFiles_one": "{{count}} changed file",
-        "changedFiles_other": "{{count}} changed files"
+        "showMoreFiles": "Show {{count}} more"
       },
       "composer": {
         "planMode": "Plan",
@@ -2094,12 +1881,6 @@
     },
     "diffReviewScreen": {
       "backToDiff": "Back to diff"
-    },
-    "authFailedBanner": {
-      "message": "Authentication failed — try reconnecting first; if it keeps failing, re-pair from desktop."
-    },
-    "hostDiagnosticsLink": {
-      "viewDiagnostics": "View network diagnostics"
     }
   },
   "pullRequest": {
@@ -2156,16 +1937,7 @@
       "reply": "Reply",
       "unresolve": "Unresolve",
       "resolve": "Resolve",
-      "deleteConfirmMessage": "This permanently deletes the comment on GitHub.",
-      "resolved": "resolved",
-      "openOnGitHub": "Open comment on GitHub",
-      "replyToComment": "Reply to comment",
-      "editComment": "Edit comment",
-      "deleteComment": "Delete comment",
-      "unresolveThread": "Unresolve thread",
-      "resolveThread": "Resolve thread",
-      "replyPlaceholder": "Write a reply…",
-      "deleteConfirmTitle": "Delete comment?"
+      "deleteConfirmMessage": "This permanently deletes the comment on GitHub."
     },
     "commentsSection": {
       "noComments": "No comments yet.",
@@ -2177,17 +1949,7 @@
       "comment": "Comment",
       "resolvedThreadSingle": "Resolved thread by {{author}}",
       "resolvedThreadCount": "Resolved thread by {{author}} ({{count}})",
-      "commentsLoadFailedRetry": "Could not load comments.",
-      "all": "All",
-      "humans": "Humans",
-      "bots": "Bots",
-      "noBotComments": "No bot comments.",
-      "noHumanComments": "No human comments.",
-      "commentsLoadFailed": "Could not load comments. Tap refresh to try again.",
-      "showMoreOf": "Show {{count}} more of {{remaining}}",
-      "addCommentPlaceholder": "Add a comment…",
-      "resolvedCommentSingle": "Resolved comment by {{author}}",
-      "resolvedCommentCount": "Resolved comment by {{author}} ({{count}})"
+      "commentsLoadFailedRetry": "Could not load comments."
     },
     "reviewersSection": {
       "requested": "Requested",
@@ -2344,8 +2106,7 @@
       "descriptionLabel": "Description",
       "writeWithAi": "Write with AI",
       "draft": "Create as draft",
-      "create": "Create",
-      "descriptionPlaceholder": "Optional"
+      "create": "Create"
     },
     "screens": {
       "hideLog": "Hide log",
@@ -2394,8 +2155,7 @@
       "live": "Live",
       "askToFix": "Ask {{agent}} to fix",
       "askAiToFix": "Ask AI to fix",
-      "rerunFailed": "Rerun failed checks",
-      "rerun": "Rerun"
+      "rerunFailed": "Rerun failed checks"
     },
     "reviewersSheet": {
       "approvals_one": "{{count}} approval",
@@ -2446,14 +2206,6 @@
     },
     "checkStatus": {
       "cancelled": "Cancelled"
-    },
-    "prCommentAudienceLabels": {
-      "all": "All",
-      "humans": "Humans",
-      "bots": "Bots",
-      "noBotComments": "No bot comments.",
-      "noHumanComments": "No human comments.",
-      "noComments": "No comments yet."
     }
   },
   "workspace": {
@@ -2463,8 +2215,7 @@
       "existingHint": "New commits go on this branch.",
       "newHint": "Create a new local branch",
       "newName": "New branch name",
-      "automaticName": "Automatic name",
-      "hostUpdateRequired": "Update Orca on the workspace host to reuse a branch or explicitly create a separate branch."
+      "automaticName": "Automatic name"
     },
     "activity": {
       "permission": "Needs permission"
@@ -2502,16 +2253,12 @@
       "dialogTitleWithOrigin": "{{origin}} says",
       "dialogTitleNoOrigin": "This page says",
       "stop": "Stop",
-      "reconnect": "Reconnect",
-      "dialogTitle": "Browser Dialog",
-      "keyboardPlaceholder": "Type on page…",
-      "sendText": "Send text to browser"
+      "reconnect": "Reconnect"
     },
     "useBrowserCommands": {
       "deliveryUnconfirmed": "Delivery unconfirmed — check page before retrying",
       "dialogAnswerFailed": "That answer did not reach the page.",
-      "typingFailed": "Typing didn't reach the page",
-      "sent": "Sent"
+      "typingFailed": "Typing didn't reach the page"
     },
     "stream": {
       "updateApp": "Update the Orca app to stream browser tabs here.",
@@ -2519,8 +2266,7 @@
       "checking": "Checking desktop browser streaming support.",
       "pageUnavailable": "Browser page is not available yet.",
       "timedOut": "Browser stream timed out.",
-      "stopped": "Stream stopped",
-      "updateDesktop": "Update desktop Orca to stream browser tabs on mobile."
+      "stopped": "Stream stopped"
     },
     "loadFailure": {
       "retry": "Retry",
@@ -2570,13 +2316,6 @@
       "openLink": "Open link",
       "username": "Username",
       "password": "Password"
-    },
-    "pointerModifiers": {
-      "clickModifier": "{{key}} click modifier"
-    },
-    "viewModeSwitch": {
-      "webView": "Show web website view",
-      "mobileView": "Show mobile website view"
     }
   },
   "files": {
@@ -2592,12 +2331,7 @@
       "searchPlaceholder": "Search files",
       "inFiles": "In files",
       "newEntry": "New",
-      "add": "Add",
-      "connecting": "Connecting to desktop...",
-      "waiting": "Waiting for desktop...",
-      "filterPlaceholder": "Filter files",
-      "noMatchesHint": "Only folders you have opened are searched.",
-      "clearFilter": "Clear filter"
+      "add": "Add"
     },
     "fileMarkdownPreview": {
       "viewSource": "View Markdown source",
@@ -2611,8 +2345,7 @@
       "loadFailed": "Unable to load media",
       "downloading": "Downloading {{bytes}} of {{total}}",
       "loading": "Loading media...",
-      "needsNewerOrca": "Previewing media needs a newer version.",
-      "waiting": "Waiting for desktop..."
+      "needsNewerOrca": "Previewing media needs a newer version."
     },
     "filePreviewBody": {
       "emptyFile": "Empty file",
@@ -2647,8 +2380,7 @@
       "overwrite": "Overwrite",
       "notUtf8": "This file isn't UTF-8 text, so it can't be saved here",
       "cannotOverwrite": "The file on disk can't be edited here anymore",
-      "tooLargeToSave": "Too large to save from your phone",
-      "waiting": "Waiting for desktop..."
+      "tooLargeToSave": "Too large to save from your phone"
     },
     "filePreviewSourceText": {
       "previewLabel": "File preview",
@@ -2677,12 +2409,7 @@
       "openAtLine": "Open {{name}} at line {{line}}",
       "showMore": "Show {{rows}} more",
       "loadedOfTotal": "{{loaded}} of {{total}}",
-      "ignored": "Ignored by .gitignore",
-      "unavailable": "Unavailable on mobile",
-      "searched": "Searched {{loaded}} of {{total}} in {{folder}}.",
-      "searching": "Searching {{folder}}… {{loaded}} of {{total}}",
-      "searchAll": "Search all",
-      "searchAllIn": "Search all of {{folder}}"
+      "ignored": "Ignored by .gitignore"
     },
     "fileExplorerRowActions": {
       "copyName": "Copy Name",
@@ -2767,9 +2494,7 @@
   "session": {
     "browserTabActionSheet": {
       "title": "Browser",
-      "hardReload": "Hard reload",
-      "forward": "Forward",
-      "reload": "Reload"
+      "hardReload": "Hard reload"
     },
     "terminalLiveInputStatus": {
       "listening": "Listening",
@@ -2777,10 +2502,7 @@
       "startingMic": "Starting mic",
       "releaseMicHint": "Release mic to stop",
       "preparingMic": "Preparing microphone",
-      "uploading": "Uploading…",
-      "liveInput": "Live input",
-      "uploadingImageTitle": "Uploading image",
-      "uploadingImage": "Uploading image to host"
+      "uploading": "Uploading…"
     },
     "markdownReader": {
       "readOnly": "Read only",
@@ -2788,11 +2510,7 @@
       "previewTruncated": "Preview truncated.",
       "discard": "Discard",
       "copyLoaded": "Copy loaded",
-      "loading": "Loading document…",
-      "copyLoadedSource": "Copy loaded Markdown source",
-      "copySource": "Copy Markdown source",
-      "copyPathLabel": "Copy Markdown path",
-      "copyPath": "Copy path"
+      "loading": "Loading document…"
     },
     "nativeChatCardHeaderAction": {
       "collapse": "Collapse"
@@ -2810,9 +2528,7 @@
     },
     "queuedCardText": {
       "showLessHint": "Shows less of the message",
-      "showMoreHint": "Shows the whole message",
-      "showLess": "Show less",
-      "showMore": "Show more"
+      "showMoreHint": "Shows the whole message"
     },
     "queuedMessageCardRow": {
       "images_one": "{{count}} image",
@@ -2821,12 +2537,7 @@
       "steerHint": "Submit without interrupting the model",
       "moreActions": "More actions",
       "you": "You",
-      "sendNow": "Send now",
-      "sendHint": "Send this message",
-      "steer": "Steer",
-      "send": "Send",
-      "deleteHint": "Delete this queued message",
-      "showLessHint": "Shows less of the message"
+      "sendNow": "Send now"
     },
     "queuedMessageComposer": {
       "commandsNotAllowed": "Commands can't be saved in a queued message.",
@@ -2847,12 +2558,7 @@
       "latchLocked": "Locked",
       "latchWithState": "{{key}}, {{state}}",
       "showKeyboard": "Show keyboard",
-      "pasteFromClipboard": "Paste from clipboard",
-      "dismissKeyboardHint": "Hides the software keyboard and keeps the current terminal session open.",
-      "switchToDesktopMode": "Switch to desktop mode",
-      "switchToPhoneMode": "Switch to phone mode",
-      "paste": "Paste",
-      "addCustomShortcut": "Add custom shortcut"
+      "pasteFromClipboard": "Paste from clipboard"
     },
     "activeContent": {
       "creatingTab": "Creating...",
@@ -2860,15 +2566,12 @@
       "terminalTakingLonger": "Terminal is taking longer than expected",
       "loadingTerminal": "Loading terminal",
       "noTabs": "No tabs open",
-      "noTabsStart": "Start an agent or a terminal.",
-      "createTab": "Create Tab",
-      "retryLoadingTerminal": "Retry loading terminal"
+      "noTabsStart": "Start an agent or a terminal."
     },
     "commandDock": {
       "liveInputLabel": "Live terminal input",
       "liveInputHint": "Typed text is sent directly to the active terminal",
-      "typeIntoTerminal": "Type into terminal",
-      "tapToShowKeyboard": "Tap to show keyboard"
+      "typeIntoTerminal": "Type into terminal"
     },
     "contentRow": {
       "dismissCreationWarning": "Dismiss workspace creation warning",
@@ -2905,17 +2608,12 @@
       "sourceControl": "Source control",
       "itemsNeedYou": "Items, {{count}} need you",
       "items": "Items",
-      "textSize": "Text size",
-      "workspaceDetailsHint": "Shows the full workspace name and where it is",
-      "openSourceControl": "Open source control",
-      "newTab": "New tab",
-      "fileExplorer": "File explorer"
+      "textSize": "Text size"
     },
     "headerMoreActionsSheet": {
       "agentHistory": "Agent History",
       "agentHistoryHint": "Browse and resume agent sessions",
-      "checks": "Checks",
-      "checksHint": "Open pull request checks"
+      "checks": "Checks"
     },
     "routeScreen": {
       "openingWorkspace": "Opening workspace"
@@ -2958,21 +2656,10 @@
       "terminalWithShell": "Terminal: {{shell}}",
       "more": "More",
       "linkCopied": "Link copied",
-      "copyLinkFailed": "Couldn't copy link",
-      "browserUpdateRequired": "Desktop update required for mobile browser streaming",
-      "unsavedMarkdown": "Unsaved markdown changes",
-      "draftsHint": "Copy or discard phone drafts before leaving.",
-      "copyAllAndLeave": "Copy All & Leave",
-      "copyDraftsFailed": "Couldn't copy drafts",
-      "discardAndLeave": "Discard & Leave",
-      "newBrowser": "New Browser",
-      "urlPrompt": "Enter a URL, or leave blank for a new tab."
+      "copyLinkFailed": "Couldn't copy link"
     },
     "tabStrip": {
-      "checkingCapabilities": "Checking desktop capabilities — try again in a moment",
-      "tabStatus": "{{title}}, {{status}}",
-      "newTab": "New tab",
-      "quickCommandsUpdateRequired": "Desktop update required for quick commands"
+      "checkingCapabilities": "Checking desktop capabilities — try again in a moment"
     },
     "quickCommandEditorForm": {
       "terminalCommand": "Terminal Command",
@@ -2994,10 +2681,7 @@
       "appendEnterDescription": "Submit immediately instead of only inserting text.",
       "globalScope": "Global",
       "projectScope": "Project",
-      "longerPromptsNeedNewerOrca": "Too long for this computer. Longer prompts need a newer version.",
-      "olderHostPromptTooLong": "Too long for this host. Update Orca on the host to save longer prompts.",
-      "scope": "Scope",
-      "addQuickCommand": "Add Quick Command"
+      "longerPromptsNeedNewerOrca": "Too long for this computer. Longer prompts need a newer version."
     },
     "quickCommandRow": {
       "copyFailed": "Couldn't copy",
@@ -3022,9 +2706,7 @@
       "addTitle": "Add Quick Command",
       "chooseAgentTitle": "Choose Agent",
       "title": "Quick Commands",
-      "add": "Add",
-      "deleteConfirmTitle": "Delete \"{{label}}\"?",
-      "editorDescription": "Save terminal commands or agent prompts for quick access."
+      "add": "Add"
     },
     "aiVaultResumeLaunch": {
       "createFailed": "Failed to create terminal",
@@ -3125,13 +2807,7 @@
       "titleOthers_one": "Close {{count}} other tab?",
       "titleOthers_other": "Close {{count}} other tabs?",
       "confirm_one": "Close {{count}} tab",
-      "confirm_other": "Close {{count}} tabs",
-      "titleOthers": "Close other tabs?",
-      "titleRight": "Close tabs to the right?",
-      "titleLeft": "Close tabs to the left?",
-      "titleEditors": "Close all editor tabs?",
-      "description": "The selected tabs will be closed. Pinned tabs will stay open.",
-      "confirm": "Close tabs"
+      "confirm_other": "Close {{count}} tabs"
     },
     "diffReviewLoaders": {
       "committedChangesUnavailable": "Committed changes unavailable",
@@ -3141,8 +2817,7 @@
       "committedDiffUnavailable": "Committed diff is unavailable",
       "commitLoadFailed": "Unable to load this commit",
       "commitDiffUnavailable": "Commit diff is unavailable",
-      "needsNewerOrca": "Review needs a newer version.",
-      "desktopUpdateRequired": "Update Orca desktop to review changes on mobile."
+      "needsNewerOrca": "Review needs a newer version."
     },
     "diffReviewQueue": {
       "staged": "Staged",
@@ -3170,13 +2845,10 @@
       "skills": "Skills",
       "commands": "Commands",
       "plan": "Plan first",
-      "goal": "Set a goal",
-      "fileTypes": "PDF, text, code…",
-      "availableSkills": "{{count}} available"
+      "goal": "Set a goal"
     },
     "nativeChatCliFork": {
-      "continueInTerminal": "Continue in terminal",
-      "resumeInNewCli": "Resume in New CLI"
+      "continueInTerminal": "Continue in terminal"
     },
     "nativeChatRenderData": {
       "notFoundTitle": "Can't find this conversation yet",
@@ -3184,10 +2856,7 @@
       "emptyTitle": "Start a chat with {{agent}}",
       "errorTitle": "Could not load conversation",
       "errorMessage": "The conversation couldn’t be read. The terminal view still works.",
-      "defaultAgentLabel": "the agent",
-      "notFoundSubtitle": "Send a message to start one, or open the terminal view to see what {{agent}} is doing.",
-      "emptySubtitle": "Ask {{agent}} to inspect code, explain output, or make a change.",
-      "errorSubtitle": "The transcript could not be read. Toggle back to the terminal to keep working."
+      "defaultAgentLabel": "the agent"
     },
     "nativeChatToggleAction": {
       "switchToTerminalView": "Switch to terminal",
@@ -3201,8 +2870,7 @@
       "insertFailed": "Couldn't insert dictation",
       "inserted": "Dictation inserted",
       "stoppedAtCloudLimit": "Dictation stopped at the 10-minute cloud limit.",
-      "stoppedAfterSilenceSeconds": "Stopped after {{seconds}} seconds of silence",
-      "stoppedAfterSilence": "Stopped after a minute of silence"
+      "stoppedAfterSilenceSeconds": "Stopped after {{seconds}} seconds of silence"
     },
     "quickCommandLaunch": {
       "editBeforeRunning": "Edit this quick command before running it",
@@ -3225,8 +2893,7 @@
       "inputLocked": "Terminal input is locked by another client.",
       "notesSent": "Notes sent",
       "sendNotesError": "Couldn't send notes",
-      "forkUnavailableConnected": "Open the {{agentName}} chat on a connected host and try again.",
-      "forkUnavailable": "Open the {{agentName}} chat on a connected, updated host and try again."
+      "forkUnavailableConnected": "Open the {{agentName}} chat on a connected host and try again."
     },
     "sourceControlLaunchAgent": {
       "savedAgentUnavailable": "The saved agent for this action is not available on this workspace host.",
@@ -3274,30 +2941,25 @@
       "loadFailed": "Could not load the available agents.",
       "emptyPrompt": "This action's saved prompt is empty. Update Source Control AI settings on your computer.",
       "agentStartedIn": "Agent started in {{label}}",
-      "agentStarted": "Agent started",
-      "updateRequired": "Update Orca on your computer to start an agent from your phone."
+      "agentStarted": "Agent started"
     },
     "useAttachmentInputLeaseGate": {
       "reconnecting": "Attach failed (reconnecting)"
     },
     "useDiffReviewCommentActions": {
       "saveStateFailed": "Failed to save review state",
-      "saveFailed": "Failed to save review",
-      "waitingForDesktop": "Waiting for desktop..."
+      "saveFailed": "Failed to save review"
     },
     "useDiffReviewController": {
       "missingWorktree": "Missing worktree",
       "loadFailed": "Unable to load review",
-      "commitMissing": "Update the Orca app to open commit files here.",
-      "waitingForDesktop": "Waiting for desktop..."
+      "commitMissing": "Update the Orca app to open commit files here."
     },
     "useDiffReviewDiffLoading": {
-      "loadFailed": "Unable to load diff",
-      "waitingForDesktop": "Waiting for desktop..."
+      "loadFailed": "Unable to load diff"
     },
     "useDiffReviewGitActions": {
-      "actionFailed": "Source control action failed",
-      "waitingForDesktop": "Waiting for desktop..."
+      "actionFailed": "Source control action failed"
     },
     "useDiffReviewInteractions": {
       "openFailed": "Unable to open in session"
@@ -3311,8 +2973,7 @@
       "startingAgent": "Starting an agent...",
       "promptNotSent": "The agent started, but the notes weren't sent. Use Copy Notes to paste them.",
       "notesSentWithWarning": "Review notes sent. {{warning}}",
-      "loadSessionsFailed": "Unable to load agent sessions",
-      "waitingForDesktop": "Waiting for desktop..."
+      "loadSessionsFailed": "Unable to load agent sessions"
     },
     "useImageAttachment": {
       "disconnected": "Attach failed (disconnected)",
@@ -3326,8 +2987,7 @@
       "stopNotSent": "Stop not sent"
     },
     "usePrAiTriage": {
-      "launchFailed": "Failed to launch agent",
-      "waitingForDesktop": "Waiting for desktop…"
+      "launchFailed": "Failed to launch agent"
     },
     "usePrCommentActions": {
       "actionFailed": "Comment action failed"
@@ -3350,8 +3010,7 @@
       "invalidUrl": "Enter a valid URL",
       "browserCreateFailed": "Failed to create browser",
       "browserUnavailable": "Browser page is not available yet.",
-      "browserCommandFailed": "Browser command failed",
-      "browserUpdateRequired": "Desktop update required for mobile browser streaming"
+      "browserCommandFailed": "Browser command failed"
     },
     "useDiffComments": {
       "saveNotesFailed": "Failed to save review notes",
@@ -3359,8 +3018,7 @@
       "saveNoteFailed": "Failed to save note",
       "deleteNoteFailed": "Failed to delete note",
       "notesCopied": "Notes copied",
-      "copyNotesFailed": "Couldn't copy notes",
-      "waitingForDesktop": "Waiting for desktop..."
+      "copyNotesFailed": "Couldn't copy notes"
     },
     "useMarkdownActions": {
       "copyFailed": "Couldn't copy",
@@ -3660,10 +3318,7 @@
       "deleteLine": "Delete to line start",
       "shortcuts": "Shortcuts",
       "functionKeys": "Function keys",
-      "add": "Add",
-      "sending": "Sending…",
-      "combos": "Combos",
-      "addKey": "Add key"
+      "add": "Add"
     },
     "terminalLayoutSheet": {
       "title": "Terminal layout",
@@ -3671,18 +3326,12 @@
       "auto": "Auto",
       "sideBySide": "Side by side",
       "stacked": "Stacked",
-      "needsSecondTerminal": "Open a second terminal first",
-      "selected": "Selected",
-      "autoHint": "Split to fit the available space",
-      "sideBySideHint": "Two columns, even with the sidebar open",
-      "stackedHint": "Two rows in any orientation",
-      "selectedHint": "Selected · {{hint}}"
+      "needsSecondTerminal": "Open a second terminal first"
     },
     "terminalPaneView": {
       "focusedPane": "{{title}}, focused",
       "terminal": "Terminal",
-      "tapToFocusPane": "{{title}}, tap to focus",
-      "inputPane": "{{title}} · Input"
+      "tapToFocusPane": "{{title}}, tap to focus"
     },
     "terminalSplitLayout": {
       "saveFailedTitle": "Layout could not be saved",
@@ -3714,9 +3363,7 @@
     },
     "presentation": {
       "loadingTabs": "Loading tabs",
-      "tapToRetry": "{{status}} — tap to retry",
-      "oneTab": "1 tab",
-      "tabCount": "{{tabCount}} tabs"
+      "tapToRetry": "{{status}} — tap to retry"
     },
     "documentReaders": {
       "markdownFailed": "Couldn't load markdown",
@@ -3805,10 +3452,7 @@
       "desktopOnly": "Available in the desktop app"
     },
     "terminalInputActions": {
-      "attach": "Attach a photo or file",
-      "sendingImage": "Sending image",
-      "attachPhoto": "Attach a photo",
-      "attachFileHint": "Long press to attach a file instead"
+      "attach": "Attach a photo or file"
     },
     "sidebar": {
       "backTo": "Back to {{title}}",
@@ -3827,9 +3471,6 @@
       "unavailable": "{{agent}} chats aren't available on this computer.",
       "uncheckable": "Orca couldn't check what's running in this terminal. Try again.",
       "unconfirmed": "Orca couldn't confirm the chat opened. Check your tabs before trying again."
-    },
-    "useDiffReviewGitHub": {
-      "waitingForDesktop": "Waiting for desktop..."
     }
   },
   "chat": {
@@ -3844,16 +3485,13 @@
       "sendSteer": "Steer",
       "sendSteerQueued": "Steer queued",
       "sendQueueHint": "Runs after the current turn",
-      "sendSteerHint": "Goes into what the agent is doing now",
-      "placeholder": "Ask anything, @ to mention files, / for commands"
+      "sendSteerHint": "Goes into what the agent is doing now"
     },
     "contextUsage": {
       "title": "Context",
       "left": "{{percent}}% context left",
       "used": "{{percent}}% used",
-      "compact": "Compact",
-      "label": "Context {{used}} of {{window}} tokens, {{percent}}% used",
-      "estimated": "Estimated from the last response."
+      "compact": "Compact"
     },
     "composerAttachments": {
       "file": "File",
@@ -3883,8 +3521,7 @@
       "previewPosition": "{{current}} of {{total}}",
       "chosen": "Chosen",
       "chooseThis": "Choose this",
-      "viewPreview": "View",
-      "submit": "Submit"
+      "viewPreview": "View"
     },
     "permission": {
       "reason": "Reason: ",
@@ -3911,9 +3548,7 @@
       "queuedCount_other": "{{count}} queued messages",
       "foldNeedsAttention": "{{more}}, a message needs attention",
       "foldedNextFrom": "{{summary}}, next from {{sender}}: {{message}}",
-      "foldedNext": "{{summary}}, next: {{message}}",
-      "clearAll": "Clear all",
-      "title": "Queued messages"
+      "foldedNext": "{{summary}}, next: {{message}}"
     },
     "offlineQueue": {
       "failed": "Couldn't send — tap Send to retry",
@@ -3935,10 +3570,7 @@
       "onAttach": "Applies when the chat attaches",
       "heldPickRefused": "{{picked}} isn't available in this chat. Kept {{kept}}.",
       "searchModels": "Search models",
-      "noModelsMatch": "No models match “{{query}}”",
-      "backToModels": "Back to models",
-      "agentWorking": "Agent is working",
-      "optionsSection": "Options"
+      "noModelsMatch": "No models match “{{query}}”"
     },
     "sessionOptionRows": {
       "defaultMarker": "Default",
@@ -4027,8 +3659,7 @@
     "message": {
       "copyMessage": "Copy message",
       "forkFromResponse": "Fork from this response",
-      "moreActions": "More actions",
-      "forkFromResponseHint": "A new chat with this whole response, up to the end of its turn"
+      "moreActions": "More actions"
     },
     "messageActionsSheet": {
       "copyMessage": "Copy message",
@@ -4097,9 +3728,7 @@
       "triedFetch": "Tried to fetch",
       "searchingWeb": "Searching the web",
       "searchedWeb": "Searched the web",
-      "triedSearchWeb": "Tried to search the web",
-      "durationMilliseconds": "{{milliseconds}}ms",
-      "copyCommand": "Copy command"
+      "triedSearchWeb": "Tried to search the web"
     },
     "nativeChatUserMessageFold": {
       "showLess": "Show less",
@@ -4224,8 +3853,7 @@
       "statusWontContinue": "Orca won't continue automatically"
     },
     "composerPlaceholder": {
-      "waitingForTerminal": "Waiting for terminal…",
-      "prompt": "Ask anything, @ to mention files, / for commands"
+      "waitingForTerminal": "Waiting for terminal…"
     },
     "nativeChatImageViewer": {
       "closeImage": "Close image",
@@ -4320,8 +3948,7 @@
       "byteSize": "{{size}} bytes",
       "saveUpdate": "Save will be available in a phone update.",
       "fullCopySaveUpdate": "Full Copy and Save for this attachment will be available in a phone update.",
-      "hostUpdateFeature": "Text attachments need a newer version.",
-      "hostUpdate": "This host cannot open text attachments yet. Update Orca on that host, then retry."
+      "hostUpdateFeature": "Text attachments need a newer version."
     },
     "agentMessage": {
       "open": "Open {{name}}",
@@ -4351,14 +3978,7 @@
         "followedUp": "Follow-up",
         "handedOff": "Handed off",
         "task": "Task"
-      },
-      "startedWorker": "Started worker",
-      "handedOffToAgent": "Handed off to agent",
-      "startedAgent": "Started agent",
-      "taskFromCoordinator": "Task from coordinator",
-      "messageFromCoordinator": "Message from coordinator",
-      "updateFromWorker": "Update from worker",
-      "messageFrom": "Message from"
+      }
     },
     "fork": {
       "busy": "Another chat or terminal is opening. Wait, then fork the {{agent}} chat again.",
@@ -4366,8 +3986,7 @@
       "failed": "{{agent}} couldn't fork this chat. {{detail}}",
       "mark": "Fork ·",
       "markedName": "{{mark}} {{name}}",
-      "accessibleName": "Fork: {{name}}",
-      "unsupported": "This host runs an older Orca. Update Orca on the host, then try again."
+      "accessibleName": "Fork: {{name}}"
     },
     "hostOutage": {
       "offlineAsOf": "{{host}} is offline · as of {{time}}",
@@ -4841,17 +4460,6 @@
       "always": "Always allow {{server}}",
       "deny": "Deny",
       "thisServer": "this server"
-    },
-    "question": {
-      "submitSelectedOptions": "Submit selected options",
-      "submitCount": "Submit ({{count}})",
-      "submit": "Submit",
-      "otherReplyPlaceholder": "Or type a reply…",
-      "replyPlaceholder": "Type your reply…",
-      "sendReply": "Send reply"
-    },
-    "sessionOptionSegments": {
-      "dispatchUnconfirmed": "Sent to the agent — not confirmed"
     }
   },
   "sourceControl": {
@@ -5049,12 +4657,7 @@
       "fix": "Fix",
       "hideDetails": "Hide details",
       "failedWith": "Commit failed: {{reason}}",
-      "details": "Details",
-      "summary": "Commit failed.",
-      "fixWithAi": "Fix commit failure with AI",
-      "hideFailureDetails": "Hide commit failure details",
-      "showFailureDetails": "Show commit failure details",
-      "showDetails": "Show details"
+      "details": "Details"
     },
     "gitHistoryList": {
       "loadFailed": "Failed to load history",
@@ -5062,8 +4665,7 @@
       "retryFiles": "Retry commit files",
       "noFileChanges": "No file changes",
       "noCommits": "No commits.",
-      "loading": "Loading commits…",
-      "waitingForDesktop": "Waiting for desktop..."
+      "loading": "Loading commits…"
     },
     "branchCard": {
       "completingMerge": "Completing…",
@@ -5077,10 +4679,7 @@
       "generateMessage": "Generate commit message with AI",
       "reconnectingToComputer": "Reconnecting…",
       "noChanges": "No changes",
-      "stageAllNeedsNewerOrca": "Staging all changes needs a newer version. Nothing was staged.",
-      "reconnecting": "Reconnecting to desktop...",
-      "emptyTitle": "No local changes",
-      "emptyMessage": "Working tree is clean."
+      "stageAllNeedsNewerOrca": "Staging all changes needs a newer version. Nothing was staged."
     },
     "fileRows": {
       "bothModified": "Both modified",
@@ -5117,8 +4716,7 @@
       "switchBranchTitle": "Switch branch",
       "prCreatedTitle": "Pull request created",
       "openPrWithWarning": "Open it in your browser?\n\n{{warning}}",
-      "openPrMessage": "Open it in your browser?",
-      "currentBranch": "current"
+      "openPrMessage": "Open it in your browser?"
     },
     "panel": {
       "unavailableTitle": "Source Control Unavailable",
@@ -5226,8 +4824,7 @@
       "noBranch": "No branch"
     },
     "useMobileCommitFailureRecovery": {
-      "launchFailed": "Failed to launch agent",
-      "waitingForDesktop": "Waiting for desktop..."
+      "launchFailed": "Failed to launch agent"
     },
     "useMobileCommitMessageGeneration": {
       "generateFailed": "Failed to generate commit message"
@@ -5238,12 +4835,10 @@
     "useMobileGitRequests": {
       "actionFailed": "Source control action failed",
       "commitFailed": "Commit failed",
-      "branchUnavailable": "Branch status unavailable",
-      "waitingForDesktop": "Waiting for desktop..."
+      "branchUnavailable": "Branch status unavailable"
     },
     "actionSheetRunners": {
-      "noBaseBranch": "No base branch to rebase onto",
-      "waitingForDesktop": "Waiting for desktop..."
+      "noBaseBranch": "No base branch to rebase onto"
     },
     "commitRunners": {
       "commitFailed": "Commit failed",
@@ -5251,10 +4846,7 @@
     },
     "loaders": {
       "loadFailed": "Unable to load source control",
-      "needsNewerOrca": "Source control needs a newer version.",
-      "connectingToDesktop": "Connecting to desktop...",
-      "waitingForDesktop": "Waiting for desktop...",
-      "updateDesktop": "Update Orca desktop to use Source Control on mobile."
+      "needsNewerOrca": "Source control needs a newer version."
     },
     "runners": {
       "actionFailed": "Source control action failed"
@@ -5419,14 +5011,7 @@
       "commits_other": "{{count}} commits",
       "conflictsMayRemain": "Not every file is listed, so conflicts may remain. Check on your computer.",
       "pausedToResolve": "{{operation}} · {{count}} to resolve",
-      "continueOnComputerShort": "Continue on your computer to finish.",
-      "mergeInProgress": "Merge in progress",
-      "rebaseInProgress": "Rebase in progress",
-      "cherryPickInProgress": "Cherry-pick in progress",
-      "filesNeedDecision_one": "{{count}} file needs a decision before you can finish.",
-      "filesNeedDecision_other": "{{count}} files need a decision before you can finish.",
-      "conflictsResolved": "Every conflict is resolved. Finish from the bar below.",
-      "continueOnComputer": "Every conflict is resolved. Continue on your computer to finish."
+      "continueOnComputerShort": "Continue on your computer to finish."
     },
     "fileList": {
       "stageAll": "Stage all",
@@ -5438,8 +5023,7 @@
   },
   "newWorkspace": {
     "hostPicker": {
-      "newWorkspaceOn": "New workspace on",
-      "title": "Create Workspace On"
+      "newWorkspaceOn": "New workspace on"
     },
     "loadingDrawer": {
       "loading": "Loading",
@@ -5512,17 +5096,7 @@
       "newIssue": "New issue",
       "create": "Create",
       "fileInRow": "File in",
-      "connectLinear": "Connect Linear",
-      "newIssueTitle": "New {{providerLabel}} Issue",
-      "repositorySubtitle": "Create an issue in the selected repository.",
-      "linearTeamSubtitle": "Create an issue in the selected Linear team.",
-      "issueSource": "Issue source",
-      "fileIn": "File in {{slug}}",
-      "titlePlaceholder": "Task title",
-      "descriptionPlaceholder": "Add context",
-      "createIssue": "Create Issue",
-      "connectLinearWorkspace": "Connect Linear workspace",
-      "linearConnectSubtitle": "Paste a Personal API key to browse issues from that workspace."
+      "connectLinear": "Connect Linear"
     },
     "filterPickers": {
       "switchWorkspaceFailed": "Failed to switch workspace",
@@ -5533,20 +5107,7 @@
       "linearIssue": "Linear issue",
       "loadingStates": "Loading states...",
       "noStates": "No states available",
-      "statesFailed": "Couldn't load states. Reopen to try again.",
-      "fieldsTitle": "Project Fields",
-      "fieldsSubtitle": "Choose which Project fields appear on item cards.",
-      "noFields": "This view has no extra fields to show.",
-      "fieldShown": "Shown on cards",
-      "fieldHidden": "Hidden from cards",
-      "gitlabView": "GitLab View",
-      "gitlabFilter": "GitLab Filter",
-      "linearFilter": "Linear Filter",
-      "linearWorkspace": "Linear Workspace",
-      "teamsTitle": "Linear Teams",
-      "teamsSubtitle": "Choose which teams appear in Tasks.",
-      "jiraFilter": "Jira Filter",
-      "jiraSite": "Jira Site"
+      "statesFailed": "Couldn't load states. Reopen to try again."
     },
     "githubProjectList": {
       "chooseProject": "Choose a GitHub project",
@@ -5598,10 +5159,7 @@
       "changeStatus": "Change status",
       "copyLink": "Copy link",
       "startWorkspace": "Start workspace",
-      "moreActions": "More actions",
-      "creating": "Creating...",
-      "copyLinearLink": "Copy Linear link",
-      "copyGitHubLink": "Copy GitHub link"
+      "moreActions": "More actions"
     },
     "itemDetailContent": {
       "description": "Description",
@@ -5617,22 +5175,7 @@
       "checksPassed": "All passed",
       "labels": "Labels",
       "checksCancelled": "Cancelled",
-      "checksUnresolved": "Unresolved",
-      "pipelineJobs_one": "{{count}} jobs",
-      "pipelineJobs_other": "{{count}} jobs",
-      "rerunAll": "Rerun all",
-      "noChecks": "No checks found.",
-      "pipeline": "Pipeline",
-      "none": "None",
-      "noPipelineRuns": "No pipeline runs for this MR.",
-      "noSubIssues": "No sub-issues.",
-      "subIssueTitle": "Sub-issue title",
-      "addSubIssue": "Add sub-issue",
-      "noComments": "No comments.",
-      "details": "Details",
-      "type": "Type",
-      "status": "Status",
-      "assignee": "Assignee"
+      "checksUnresolved": "Unresolved"
     },
     "itemFieldEditors": {
       "title": "Title",
@@ -5677,9 +5220,7 @@
       "connectLinearTitle": "Connect your Linear account",
       "connectLinearMessage": "Browse and start work on your assigned Linear issues directly from Tasks.",
       "connectLinearButton": "Connect Linear",
-      "needsNewerOrca": "Tasks needs a newer version.",
-      "updateDesktopTitle": "Update Orca desktop",
-      "updateDesktopMessage": "This mobile Tasks view needs a newer desktop runtime."
+      "needsNewerOrca": "Tasks needs a newer version."
     },
     "options": {
       "githubDescription": "Issues and pull requests",
@@ -5733,8 +5274,7 @@
       "updatedSortDescription": "Newest activity first",
       "repository": "Repository",
       "repositorySortDescription": "Group by repository, then newest activity",
-      "pullRequestsKind": "Pull requests",
-      "pullRequests": "PRs"
+      "pullRequestsKind": "Pull requests"
     },
     "projectComments": {
       "comments_one": "{{count}} comment",
@@ -5825,23 +5365,7 @@
     "providerPickers": {
       "allRepositories": "All repositories",
       "upstreamSource": "Upstream · {{slug}}",
-      "originSource": "Origin · {{slug}}",
-      "repos": "Repositories",
-      "repoDescription": "Choose which repositories to query.",
-      "issueSources": "GitHub Issue Sources",
-      "issueSourcesDescription": "Choose whether each repository queries and creates work from upstream or origin.",
-      "noIssueSources": "No alternate issue sources available.",
-      "queryingSource": "Querying {{source}}",
-      "upstream": "Upstream",
-      "origin": "Origin",
-      "githubView": "GitHub View",
-      "pullRequests": "Pull Requests",
-      "issues": "Issues",
-      "pages": "GitHub Pages",
-      "pageHint": "Jump to a loaded or available result page.",
-      "pageNumber": "Page {{page}}",
-      "pageLoaded": "Loaded",
-      "pageNotLoaded": "Loads older results"
+      "originSource": "Origin · {{slug}}"
     },
     "reviewerLinear": {
       "unassigned": "Unassigned",
@@ -5851,11 +5375,7 @@
       "title": "Tasks",
       "newGitHubIssue": "New GitHub issue",
       "newLinearIssue": "New Linear issue",
-      "more": "More",
-      "refreshGitHub": "Refresh GitHub work",
-      "refreshGitLab": "Refresh GitLab work items",
-      "refreshLinear": "Refresh Linear",
-      "refreshJira": "Refresh Jira issues"
+      "more": "More"
     },
     "workspaceCreateDrawer": {
       "repository": "Repository",
@@ -5871,11 +5391,7 @@
       "repositoryNotFound": "Repository not found.",
       "createWorkspace": "Create workspace",
       "nameSection": "Workspace name",
-      "connectRepositoryAction": "Connect repository",
-      "title": "Create Workspace",
-      "workspaceName": "Workspace Name",
-      "connectRepository": "Connect Repository",
-      "optionalLabel": "Optional"
+      "connectRepositoryAction": "Connect repository"
     },
     "workspaceOptionPickers": {
       "baseBranchTitle": "Start From",
@@ -5903,16 +5419,7 @@
       "creating": "Creating...",
       "runSetupAndCreate": "Run setup and create",
       "skipSetupAndCreate": "Create without setup",
-      "trustFailed": "Failed to trust setup script.",
-      "namePlaceholder": "Renderer UI",
-      "setupChangedTitle": "{{name}}'s setup script changed",
-      "runSetupTitle": "Run setup from {{name}}?",
-      "trustSubtitle": "This repository's orca.yaml runs on your machine before the workspace starts. Only run it if you trust this repository.",
-      "newSetupScript": "New setup script",
-      "setupScript": "Setup script",
-      "runHooks": "Run hooks",
-      "alwaysTrustAndRun": "Always trust and run",
-      "dontRun": "Don't run"
+      "trustFailed": "Failed to trust setup script."
     },
     "sparsePresetDraft": {
       "repoRelativeDirectoriesRequired": "Use repo-relative directories, not root, absolute paths, or parent segments.",
@@ -5968,8 +5475,7 @@
       "projects": "Projects",
       "pullRequests": "PRs",
       "issues": "Issues",
-      "chooseProject": "Choose project",
-      "defaultSubtitle": "{{subtitle}} · Default"
+      "chooseProject": "Choose project"
     },
     "workspaceCreateProjection": {
       "nameRequired": "Name is required.",
@@ -5999,20 +5505,11 @@
       "confirmGitHubRebase": "Rebase and merge PR #{{number}}?",
       "confirmGitLabMerge": "Merge merge request #{{number}}?",
       "confirmGitLabSquash": "Squash and merge merge request #{{number}}?",
-      "confirmGitLabRebase": "Rebase and merge merge request #{{number}}?",
-      "merged": "Merged",
-      "closed": "Closed",
-      "conflicts": "Conflicts",
-      "behind": "Behind",
-      "blocked": "Blocked",
-      "checksPending": "Checks pending",
-      "ableToMerge": "Able to merge",
-      "unknown": "Unknown"
+      "confirmGitLabRebase": "Rebase and merge merge request #{{number}}?"
     },
     "pagination": {
       "pageUnreachable": "Page {{page}} is beyond what GitHub search can return.",
-      "loadPageFailed": "Page {{page}} could not be loaded from GitHub.",
-      "noMoreResults": "No more results on page {{page}}."
+      "loadPageFailed": "Page {{page}} could not be loaded from GitHub."
     },
     "filterSheet": {
       "issueSource": "Issue source",
@@ -6033,17 +5530,7 @@
       "backToFilter": "Back to Filter",
       "which": "Which",
       "show": "Show",
-      "whichAfterSearch": "Which (clear the search to change)",
-      "sortBy": "Sort by",
-      "issueSourceRow": "Upstream or origin",
-      "projectView": "Project view",
-      "projectItems_one": "{{count}} item",
-      "projectItems_other": "{{count}} items",
-      "chooseView": "Choose",
-      "projectFields": "Project fields",
-      "linearWorkspace": "Linear workspace",
-      "displayProperties": "Display properties",
-      "jqlReplacesPreset": "Your JQL search replaces the Show preset. Clear the search to pick one again."
+      "whichAfterSearch": "Which (clear the search to change)"
     },
     "itemComments": {
       "noComments": "No comments yet",
@@ -6066,10 +5553,7 @@
       "pullRequestsPlaceholder": "Search pull requests",
       "issuesPlaceholder": "Search issues",
       "sourcePlaceholder": "Search {{provider}}",
-      "filter": "Filter",
-      "projectPlaceholder": "Search project view...",
-      "jiraPlaceholder": "Jira JQL, e.g. project = ABC AND statusCategory != Done",
-      "providerPlaceholder": "Search {{provider}} tasks..."
+      "filter": "Filter"
     },
     "row": {
       "draft": "Draft",
@@ -6082,15 +5566,7 @@
       "yourPullRequests": "Your pull requests",
       "needsYourReview": "Needs your review",
       "openIssues": "Open issues",
-      "todos": "To-dos",
-      "previousPage": "Previous page",
-      "selectPage": "Select page, Page {{page}}",
-      "selectPageOfTotal": "Select page, Page {{page}} of {{total}}",
-      "page": "Page {{page}}",
-      "pageOfTotal": "Page {{page}} of {{total}}",
-      "nextPage": "Next page",
-      "intoBranch": "into {{base}}",
-      "kindAndStatus": "{{kind}}, {{status}}"
+      "todos": "To-dos"
     },
     "itemDetailPage": {
       "checkPassed": "Passed",
@@ -6116,23 +5592,6 @@
     "trackerAccount": {
       "destinationChanged": "The computer saving this account changed. Reopen setup to confirm the new destination.",
       "destinationUnconfirmed": "Couldn't confirm which computer saves this account. Reconnect, then try again."
-    },
-    "itemDetailDrawer": {
-      "refreshDetails": "Refresh details"
-    },
-    "listDisplayPickers": {
-      "displayPropertiesTitle": "Display Properties"
-    },
-    "providerControls": {
-      "projectMergeRequests": "Project MRs",
-      "myTodos": "My Todos",
-      "reposLabel": "Repositories: {{repos}}",
-      "filterCount": "Filter · {{count}}",
-      "filter": "Filter",
-      "filterLabel": "Filter and display"
-    },
-    "jiraViewControls": {
-      "jqlSearch": "JQL search"
     }
   },
   "terminal": {
@@ -6167,8 +5626,7 @@
       "code": "code {{code}}",
       "rendererCrashed": "renderer crashed",
       "title": "Terminal failed to load",
-      "message": "The session on your computer is still running.",
-      "reload": "Reload"
+      "message": "The session on your computer is still running."
     },
     "webviewNotificationDispatch": {
       "unknownError": "Unknown terminal error"
@@ -8828,57 +8286,7 @@
       "done": "Done",
       "noMatchingRuns": "No matching runs",
       "needsNewerOrca": "Needed to run automations here",
-      "agentVerificationNeedsNewerOrca": "Checking this project’s agents needs a newer version.",
-      "baseBranchOptional": "Base branch (optional)",
-      "workspaceSetupScript": "Workspace setup script",
-      "useProjectSettings": "Use project settings",
-      "runSetupScript": "Run setup script",
-      "skipSetupScript": "Skip setup script",
-      "extraAgentArguments": "Extra agent arguments",
-      "precheckCommandOptional": "Precheck command (optional)",
-      "precheckTimeoutSeconds": "Precheck timeout (seconds)",
-      "missedRunGraceMinutes": "Missed-run grace (minutes)",
-      "choose": "Choose…",
-      "nextRun": "Next run",
-      "newWorkspacePerRun": "New workspace per run",
-      "viewAllRuns": "View all runs",
-      "savedAgent": "{{agent}} (saved)",
-      "editorStep": "{{step}} of 3 · {{section}}",
-      "retryProjectLoading": "Retry project loading",
-      "loadingProjects": "Loading projects…",
-      "projectAndHostSetup": "Project and host setup",
-      "useAnExistingWorkspace": "Use an existing workspace",
-      "existingWorkspace": "Existing workspace",
-      "thisHostSWorkspaceInventoryIsIncompleteRefreshOrLoadMoreWorkspaces": "This host’s workspace inventory is incomplete. Refresh or load more workspaces.",
-      "agentDetecting": "Agent · detecting…",
-      "hideAdvancedOptions": "Hide advanced options",
-      "advancedOptions": "Advanced options",
-      "chooseAnAgent": "Choose an agent",
-      "continue": "Continue",
-      "saveChanges": "Save changes",
-      "createAutomation": "Create automation",
-      "letYourAgentsWorkOnASchedule": "Let your agents work on a schedule",
-      "createAnAutomationToRunATaskOnThisHost": "Create an automation to run a task on this host.",
-      "nextDate": "Next: {{date}}",
-      "lastResult": "Last: {{status}} · {{date}}",
-      "latestResultNotReported": "Latest result not reported",
-      "sshTarget": " · SSH {{target}}",
-      "reconnectToThisHostToRefreshOrMakeChangesSavedInformationRemainsAvailableBelow": "Reconnect to this host to refresh or make changes. Saved information remains available below.",
-      "deleteAutomationTitle": "Delete automation?",
-      "thisRunIsNoLongerInTheHostSRetainedHistoryLastSavedInformationRemainsBelow": "This run is no longer in the host’s retained history. Last saved information remains below.",
-      "notCreated": "Not created",
-      "projectHost": "Project host",
-      "notRecorded": "Not recorded",
-      "run": "Run",
-      "theOriginalAgentPaneIsUnavailableSavedOutputRemainsHere": "The original agent pane is unavailable. Saved output remains here.",
-      "noMatchingRunsYet": "No matching runs yet.",
-      "cronOrRRULE": "Cron or RRULE",
-      "minuteFromHHMM": "Minute (from HH:MM)",
-      "timeHHMM24Hour": "Time (HH:MM, 24 hour)",
-      "useATimeSuchAs0900": "Use a time such as 09:00.",
-      "runsOnTheSelectedHostKeepThatHostAvailableAtTheScheduledTime": "Runs on the selected host. Keep that host available at the scheduled time.",
-      "task": "Task",
-      "review": "Review"
+      "agentVerificationNeedsNewerOrca": "Checking this project’s agents needs a newer version."
     },
     "orphanIssues": {
       "hostReselection": "Edit this automation and reselect its host before running it.",
@@ -9214,10 +8622,7 @@
       "showWorkers": "Show {{workers}}",
       "pairComputer": "Pair a computer to see its agents here.",
       "noComputerTitle": "No computer connected",
-      "noComputerBody": "Agents show up here once a computer connects.",
-      "pairDesktop": "Pair a desktop to see its agents here.",
-      "noDesktopTitle": "No desktop connected",
-      "noDesktopBody": "Agents show up here once a desktop connects."
+      "noComputerBody": "Agents show up here once a computer connects."
     },
     "actions": {
       "offlineHint": "Its desktop is offline.",
@@ -9235,8 +8640,7 @@
       "workspace": "Workspace",
       "project": "Project",
       "agent": "Agent",
-      "computer": "Computer",
-      "desktop": "Desktop"
+      "computer": "Computer"
     },
     "options": {
       "groupBy": "Group by",
@@ -9244,12 +8648,10 @@
       "unreadOnly": "Unread only",
       "markAllRead": "Mark all read",
       "clearFinished": "Clear finished",
-      "more": "More",
-      "open": "Agent list options"
+      "more": "More"
     },
     "search": {
-      "placeholder": "Search agents",
-      "toggle": "Search agents"
+      "placeholder": "Search agents"
     },
     "sections": {
       "needsYou": "Needs you",
@@ -9280,15 +8682,6 @@
       "allComputers": "All computers",
       "show": "Show",
       "workers": "Workers"
-    },
-    "desktops": {
-      "pickerTitle": "Show agents on",
-      "agents_one": "{{count}} agent",
-      "agents_other": "{{count}} agents",
-      "all": "All desktops",
-      "offline": "Offline",
-      "needsYou_one": "{{count}} needs you",
-      "needsYou_other": "{{count}} need you"
     }
   },
   "sidebar": {

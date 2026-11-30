@@ -90,8 +90,7 @@
         "android.permission.USE_FINGERPRINT"
       ],
       "package": "com.theodagan.orcapad",
-      "versionCode": 36,
-      "googleServicesFile": "./google-services.json"
+      "versionCode": 36
     },
     "plugins": [
       "expo-router",

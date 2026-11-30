@@ -70,9 +70,10 @@ function segmentOf(slot: Slot, count: number): WheelPresetSegment {
 const GO_SLOTS: readonly Slot[] = [
   {
     index: 0,
-    id: 'chat-terminal',
-    label: 'Chat ⇄ Terminal',
-    bindingId: VIEW_ACTION_IDS.chatTerminal
+    id: 'focus',
+    label: 'Focus',
+    bindingId: VIEW_ACTION_IDS.focusMode,
+    reason: 'Focus mode needs a session'
   },
   { index: 1, id: 'pages', label: 'Pages', bindingId: GO_ACTION_IDS.pages },
   { index: 2, id: 'new', label: 'New worktree', bindingId: GO_ACTION_IDS.new },

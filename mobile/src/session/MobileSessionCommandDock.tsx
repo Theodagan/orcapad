@@ -29,6 +29,8 @@ import { MobileDictationLiveContext } from '../dictation/mobile-dictation-live-c
 import { getResponsiveLayoutMetrics } from '../layout/responsive-layout-metrics'
 import { useTerminalInInstalledApp } from '../terminal/session/accessory-keys/terminal-in-installed-app'
 import { usePhoneDockExpansion } from '../terminal/session/accessory-keys/use-phone-dock-expansion'
+import { useSessionChrome } from '../gamepad/session-chrome/use-session-chrome'
+import { useInputVisibility } from '../gamepad/input-visibility/use-input-visibility'
 
 // Native iOS reports the lift as the keyboard starts its 250 ms move; Android and the page (even on an iPhone) report it once it has landed.
 const IOS_KEYBOARD_MOTION_MS = 250
@@ -49,6 +51,18 @@ export function MobileSessionCommandDock({
   const rail = useSessionTerminalKeyRail(controller)
   const live = useContext(MobileDictationLiveContext)
   const keyboardLift = useMobileSessionKeyboardLift(controller.dockBottomInset)
+  const chrome = useSessionChrome()
+  const inputVisibility = useInputVisibility()
+  // Focus mode and a hidden shortcut row both put the key row away; touch users see neither flag.
+  const keysHidden = chrome.focusMode || chrome.shortcutsHidden
+  // The pad asks for the keyboard through the same store that decides whether the strip is up.
+  const { liveInputRef } = controller
+  const wantsKeyboard = inputVisibility.typing
+  useEffect(() => {
+    if (wantsKeyboard) {
+      liveInputRef.current?.focus()
+    }
+  }, [wantsKeyboard, liveInputRef])
   // Ride the keyboard's curve instead of jumping to where it will stop.
   const lift = useSharedValue(keyboardLift)
   useEffect(() => {
@@ -120,7 +134,7 @@ export function MobileSessionCommandDock({
           onClose={phoneDock ? expansion.collapse : rail.closeMoreKeys}
         />
       )}
-      {rail.keysInRail ? null : (
+      {rail.keysInRail || keysHidden ? null : (
         <MobileSessionAccessoryKeys
           controller={controller}
           variant={phoneBar ? 'phoneBar' : 'row'}
@@ -129,50 +143,52 @@ export function MobileSessionCommandDock({
           onCollapseDock={expansion.collapse}
         />
       )}
-      <View ref={keepsKeyboard} style={dockStyles.inputBar}>
-        <MobileTerminalLeadingButton
-          canSend={canSend && !isAttachmentBusy}
-          isAttaching={isAttaching}
-          keyboardUp={keyboardLift > 0}
-          dictating={
-            dictation.isStarting ||
-            dictation.isRecording ||
-            dictation.isProcessing ||
-            live?.failureReason != null
-          }
-          buttonStyle={inputStyles.controlButton}
-          disabledButtonStyle={inputStyles.disabled}
-          onAttachImage={() => void attachImage('library')}
-          onAttachFile={() => void attachImage('files')}
-          onDismissKeyboard={controller.dismissSoftwareKeyboard}
-        />
-        <LiveInputField
-          controller={controller}
-          onFocus={expansion.cancelAwait}
-          trailing={
-            <MobileTerminalLiveInputStatus
-              dictation={dictation}
-              cancelRef={dictationCancelRef}
-              dictationMode={dictationMode}
-              heard={liveDictationText}
-              isAttaching={isAttaching}
-            />
-          }
-        />
-        <MobileTerminalInputActions
-          canSend={canSend}
-          dictation={dictation}
-          dictationMode={dictationMode}
-          dictationEnabled={dictationEnabled}
-          buttonStyle={inputStyles.controlButton}
-          dictationCancelRef={dictationCancelRef}
-          disabledButtonStyle={inputStyles.disabled}
-          onDictationToggle={handleDictationToggle}
-          onDictationPressIn={handleDictationPressIn}
-          onDictationPressOut={handleDictationPressOut}
-          onDictationCancel={cancelDictation}
-        />
-      </View>
+      {inputVisibility.visible ? (
+        <View ref={keepsKeyboard} style={dockStyles.inputBar}>
+          <MobileTerminalLeadingButton
+            canSend={canSend && !isAttachmentBusy}
+            isAttaching={isAttaching}
+            keyboardUp={keyboardLift > 0}
+            dictating={
+              dictation.isStarting ||
+              dictation.isRecording ||
+              dictation.isProcessing ||
+              live?.failureReason != null
+            }
+            buttonStyle={inputStyles.controlButton}
+            disabledButtonStyle={inputStyles.disabled}
+            onAttachImage={() => void attachImage('library')}
+            onAttachFile={() => void attachImage('files')}
+            onDismissKeyboard={controller.dismissSoftwareKeyboard}
+          />
+          <LiveInputField
+            controller={controller}
+            onFocus={expansion.cancelAwait}
+            trailing={
+              <MobileTerminalLiveInputStatus
+                dictation={dictation}
+                cancelRef={dictationCancelRef}
+                dictationMode={dictationMode}
+                heard={liveDictationText}
+                isAttaching={isAttaching}
+              />
+            }
+          />
+          <MobileTerminalInputActions
+            canSend={canSend}
+            dictation={dictation}
+            dictationMode={dictationMode}
+            dictationEnabled={dictationEnabled}
+            buttonStyle={inputStyles.controlButton}
+            dictationCancelRef={dictationCancelRef}
+            disabledButtonStyle={inputStyles.disabled}
+            onDictationToggle={handleDictationToggle}
+            onDictationPressIn={handleDictationPressIn}
+            onDictationPressOut={handleDictationPressOut}
+            onDictationCancel={cancelDictation}
+          />
+        </View>
+      ) : null}
     </Animated.View>
   )
 }
