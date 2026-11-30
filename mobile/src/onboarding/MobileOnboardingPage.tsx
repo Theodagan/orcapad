@@ -43,6 +43,11 @@ export function MobileOnboardingPage({
       style={[styles.page, { width }]}
       contentContainerStyle={styles.pageContent}
       showsVerticalScrollIndicator={false}
+      // The carousel is an animated track, not a scroll view: on Android the page's own scroll
+      // needs this to receive the drag at all, and the axis stays vertical while the track is
+      // horizontal, so a gesture can never be taken for a page change.
+      nestedScrollEnabled
+      directionalLockEnabled
       accessibilityElementsHidden={!active}
       importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}
     >
