@@ -34,6 +34,7 @@ import type { HostScreenController } from '../use-host-screen-controller'
 import { isWorktreePinned } from '../../worktree/workspace-list/workspace-list-sections'
 import { folderIdOfSelector } from '../../../../src/shared/workspace/identity/workspace-scope'
 import { useThemedStyles } from '../../theme/themed-styles'
+import { useWorkspaceControllerBinding } from '../../gamepad/bindings/use-workspace-controller-binding'
 
 export function HostWorkspaceList({
   controller,
@@ -139,6 +140,25 @@ export function HostWorkspaceList({
   const { setActionTarget } = state
   const { openWorktreeSession, openNewWorktreeModal, setWorktreeUnread, togglePin } = actions
   const canCreate = connState === 'connected' && !isReadOnly
+  // The pad walks the same sections the list draws, so a collapsed one contributes nothing.
+  const scrollOffset = useRef(0)
+  const scrollBy = useCallback(
+    (delta: number) => {
+      scrollOffset.current = Math.max(0, scrollOffset.current + delta)
+      activeWorktreeScroll.sectionListRef.current
+        ?.getScrollResponder()
+        ?.scrollTo({ y: scrollOffset.current, animated: false })
+    },
+    [activeWorktreeScroll.sectionListRef]
+  )
+  useWorkspaceControllerBinding({
+    sections,
+    idOf: ({ row, view }) => view.sectionListKey ?? getWorktreeRowIdentity(row),
+    onOpen: (item) => openWorktreeSession(item.row),
+    onToggleSection: toggleCollapsed,
+    onBack: () => router.back(),
+    scrollBy
+  })
   const { pinnedIds } = state
   // The writes change identity with every catalog read; rows keep one callback so a poll that
   // leaves a row alone doesn't re-render it.
@@ -288,7 +308,10 @@ export function HostWorkspaceList({
           ref={activeWorktreeScroll.sectionListRef}
           ListHeaderComponent={pageTitle?.element}
           ListFooterComponent={listState ?? undefined}
-          onScroll={pageTitle?.collapsing.onScroll}
+          onScroll={(event) => {
+            scrollOffset.current = event.nativeEvent.contentOffset.y
+            pageTitle?.collapsing.onScroll?.(event)
+          }}
           {...pageTitle?.collapsing.touchHandlers}
           scrollEventThrottle={16}
           sections={sections}
