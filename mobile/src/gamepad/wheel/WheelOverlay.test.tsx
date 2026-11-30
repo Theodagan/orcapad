@@ -391,4 +391,40 @@ describe('WheelOverlay', () => {
     press('east')
     expect(east).toHaveBeenCalledTimes(1)
   })
+
+  it('describes the lit slot in the card, and only while a wheel is up', () => {
+    let controller: WheelController | null = null
+    mount(createWheelRegistry(), (c) => (controller = c))
+
+    const card = () => renderer?.root.findAll((node) => node.props.testID === 'wheel-card') ?? []
+    expect(card()).toHaveLength(0)
+
+    const cardHarness = createElement(WheelOverlay, {
+      controller: controller!,
+      itemsFor: () => [
+        {
+          id: 'north',
+          bindingId: 'noop.one',
+          label: 'North',
+          kind: 'action' as const,
+          glyph: '◆',
+          availability: 'available' as const
+        }
+      ]
+    })
+    act(() => {
+      renderer = create(cardHarness)
+    })
+    expect(card()).toHaveLength(0)
+
+    act(() => {
+      controller?.intercept(up)
+    })
+    expect(card()).toHaveLength(1)
+    const texts = (card()[0]?.findAll((node) => String(node.type) === 'Text') ?? []).map((node) =>
+      node.children.join('')
+    )
+    expect(texts).toContain('North')
+    expect(texts).toContain('Action')
+  })
 })

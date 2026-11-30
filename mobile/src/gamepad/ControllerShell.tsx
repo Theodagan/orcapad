@@ -13,6 +13,7 @@ import { useWheelController } from './wheel/use-wheel-controller'
 import { createWheelRegistry, type WheelBinding, type WheelRegistry } from './wheel/wheel-registry'
 import { createActiveDictationRegistry } from './bindings/active-dictation'
 import { wheelLayoutsFor, wheelScreenFor, type WheelScreen } from './wheel/wheel-layouts'
+import { wheelItemsFor } from './wheel/wheel-items'
 import {
   goWheelActions,
   pagesWheelMenu,
@@ -190,8 +191,14 @@ export function ControllerShell({
   useCancelWheelOnDisconnect(controllerRuntime.reader, wheel.cancel)
   useGoWheelActions(wheelRegistry, screen, segments, pathname)
   const overlay = useMemo(
-    () => (deckOnly ? null : <WheelOverlay controller={wheel} />),
-    [deckOnly, wheel]
+    () =>
+      deckOnly ? null : (
+        <WheelOverlay
+          controller={wheel}
+          itemsFor={(id) => wheelItemsFor({ screen, wheel: id, lookup: wheelRegistry.lookup })}
+        />
+      ),
+    [deckOnly, wheel, screen]
   )
 
   const styles = useThemedStyles(stylesSheet)
