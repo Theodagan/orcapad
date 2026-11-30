@@ -54,6 +54,9 @@ export const mobileOnboardingStylesSheet = themedStyleSheet((colors) => ({
   },
   content: {
     flexGrow: 1,
+    // Landscape on a 360 dpi phone is shorter than the copy: the block keeps its height so the
+    // footer is pushed below it and the page scrolls, instead of squeezing the buttons off.
+    flexShrink: 0,
     alignItems: 'center',
     justifyContent: 'center',
     paddingTop: spacing.lg,
@@ -93,7 +96,9 @@ export const mobileOnboardingStylesSheet = themedStyleSheet((colors) => ({
     maxWidth: 420,
     alignSelf: 'center',
     gap: spacing.sm,
-    paddingBottom: spacing.lg
+    // Room after the buttons, so the last one is not flush with the system bar when it scrolls in.
+    paddingBottom: spacing.lg,
+    paddingTop: spacing.sm
   },
   error: {
     color: colors.statusRed,
