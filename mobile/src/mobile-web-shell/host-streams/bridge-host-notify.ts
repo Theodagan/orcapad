@@ -19,6 +19,7 @@ import { BRIDGE_SWAP_SAFE_NOTIFY } from '../bridge/page-lifecycle/bridge-app-res
 import { BRIDGE_PAGE_PAINTED } from '../bridge/page-lifecycle/bridge-page-painted'
 import { BRIDGE_ROUTE_PARAM_CLEAR } from '../bridge/page-lifecycle/bridge-route-update'
 import { BRIDGE_TERMINAL_KEY_RAIL_CLAIM_NOTIFY } from '../bridge/native-capabilities/bridge-terminal-key'
+import { BRIDGE_CONTROLLER_CLAIM_NOTIFY } from '../bridge/native-capabilities/bridge-controller'
 import type { BridgeHostOptions } from '../host-bridge/bridge-host-contract'
 import { pageMayWriteStorageKey } from '../page-storage/page-storage-keys'
 
@@ -36,6 +37,7 @@ export function createBridgeNotifyForwarder(args: {
     inputOwner?: string,
     toolbar?: BridgeTerminalToolbar
   ) => void
+  onControllerClaim: (claimed: boolean) => void
 }): (message: NotifyMessage) => void {
   const { options, granted } = args
   const { client, host } = options
@@ -65,6 +67,10 @@ export function createBridgeNotifyForwarder(args: {
     }
     if (message.name === BRIDGE_TERMINAL_KEY_RAIL_CLAIM_NOTIFY) {
       args.onTerminalKeyRailClaim(message.claimed, message.inputOwner, message.toolbar)
+      return
+    }
+    if (message.name === BRIDGE_CONTROLLER_CLAIM_NOTIFY) {
+      args.onControllerClaim(message.claimed)
       return
     }
     if (message.name === 'foreground') {

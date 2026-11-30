@@ -1,14 +1,15 @@
 import { utf8ByteLength } from '../protocol/bridge-caps'
 import type { BridgeTerminalKeyId } from '../native-capabilities/bridge-terminal-key'
+import type {
+  BridgeControllerDevice,
+  BridgeControllerSample
+} from '../native-capabilities/bridge-controller'
 import { BridgeReplyRefusedError } from './bridge-client-errors'
 import type { BridgeRpcClientDiagnostic } from './bridge-client-diagnostics'
 import type { BridgeClientRequests } from './bridge-client-requests'
 import type { BridgeClientSubscriptions } from './bridge-client-subscriptions'
-import {
-  readBridgeHostMessage,
-  readRefusedBridgeFrameId,
-  type BridgeHostMessage
-} from '../protocol/bridge-envelope'
+import type { BridgeHostMessage } from '../protocol/bridge-envelope'
+import { readBridgeHostMessage, readRefusedBridgeFrameId } from '../protocol/bridge-frame-readers'
 import type { BridgeConnectionSnapshot } from '../protocol/bridge-connection-snapshot'
 import { reconstructBridgeError } from '../protocol/bridge-error-capture'
 import { BRIDGE_APP_INACTIVE_FRAME } from '../page-lifecycle/bridge-app-inactive'
@@ -26,6 +27,8 @@ export type BridgeInboundFramePort = {
   acceptAppInactive: () => void
   acceptAppResumed: (round: number, reloading: boolean) => void
   acceptTerminalKey: (key: BridgeTerminalKeyId, inputOwner?: string) => void
+  acceptControllerSample: (sample: BridgeControllerSample) => void
+  acceptControllerDevices: (devices: readonly BridgeControllerDevice[]) => void
 }
 
 function describeStreamFailure(error: unknown): string {
@@ -82,6 +85,12 @@ export function createBridgeInboundFrameReader(
         return
       case 'terminalKey':
         port.acceptTerminalKey(message.key, message.inputOwner)
+        return
+      case 'controllerSample':
+        port.acceptControllerSample(message.sample)
+        return
+      case 'controllerDevices':
+        port.acceptControllerDevices(message.devices)
         return
       case 'reply':
         if (!requests.has(message.id)) {

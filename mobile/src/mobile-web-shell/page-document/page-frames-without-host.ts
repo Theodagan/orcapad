@@ -1,4 +1,4 @@
-import { readBridgeClientMessage } from '../bridge/protocol/bridge-envelope'
+import { readBridgeClientMessage } from '../bridge/protocol/bridge-frame-readers'
 import { frameWithoutHostLine } from '../diagnostics/shell-bridge-log-lines'
 import { recordShellLifecycleLine } from '../diagnostics/shell-lifecycle-line-recorder'
 

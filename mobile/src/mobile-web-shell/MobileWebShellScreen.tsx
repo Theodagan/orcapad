@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Alert, Linking, View } from 'react-native'
+import { Linking, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation, useNavigationContainerRef, useRouter } from 'expo-router'
 import { OrcaMobileWebShellView } from '../../modules/orca-mobile-web-shell/src/index'
@@ -7,9 +7,8 @@ import { parseMobileWebShellLoadState } from '../../modules/orca-mobile-web-shel
 import { HostRouteNoticeBanner } from '../components/host-connection/HostRouteNoticeBanner'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileTranslation, useMobileUiLocale } from '../i18n/use-mobile-translation'
-import { botLinkUpdateNeededLine } from '../bots/bot-link-copy'
 import { getUiIntlLocale } from '../i18n/ui-intl-locale'
-import { reportPageRouteRefusal } from './routing/page-route-refusal'
+import { alertRouteRefusalUpdateNeeded, reportPageRouteRefusal } from './routing/page-route-refusal'
 import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
 import type { BridgeInitRoute } from './bridge/protocol/bridge-init-route'
 import type { BridgeClearableRouteParam } from './bridge/page-lifecycle/bridge-route-update'
@@ -56,6 +55,7 @@ import {
 } from './page-geometry/page-safe-area-insets'
 import { usePageFoldDivision, usePublishedFoldDivision } from './page-geometry/page-fold-division'
 import { usePublishedShellKeyRail, useShellKeyRail } from './terminal-controls/use-shell-key-rail'
+import { useShellControllerStream } from './page-document/use-shell-controller-stream'
 import { hostProfileUnreadableLine, pageFaultLine } from './diagnostics/shell-lifecycle-log'
 import { recordShellLifecycleLine } from './diagnostics/shell-lifecycle-line-recorder'
 
@@ -154,6 +154,8 @@ export function MobileWebShellScreen({
   })
   const readySessionId = state.kind === 'ready' ? state.sessionId : null
   const keyRail = useShellKeyRail({ sessionId: readySessionId, overlay, routeGrants })
+  // The page claims the pad channel while it wants it; the claim also gates the sample stream below.
+  const [controllerClaimed, setControllerClaimed] = useState(false)
   const {
     snapshot,
     unreadable,
@@ -290,21 +292,18 @@ export function MobileWebShellScreen({
     // A newer build swaps in only on a resume where the page has nothing to lose (no draft, upload or open sheet).
     onPageSwapSafe: reportSwapSafe,
     onTerminalKeyRailClaim: keyRail.reportClaim,
+    onControllerClaim: setControllerClaimed,
     onRouteParamClear: openTarget.onRouteParamClear,
     onRouteRefused: (issue) => {
       console.warn('[web-shell] refused to open this screen', issue)
       reportPageRouteRefusal(issue, {
         route: pageRoute,
         clear: openTarget.onRouteParamClear,
-        updateNeeded: () =>
-          Alert.alert(
-            t('bots.link.openFailed', 'Couldn’t open this link'),
-            botLinkUpdateNeededLine(
-              t,
-              [snapshot?.host.name ?? t('bots.link.computer', 'your computer')],
-              getUiIntlLocale()
-            )
-          ),
+        updateNeeded: alertRouteRefusalUpdateNeeded({
+          t,
+          computerName: snapshot?.host.name ?? t('bots.link.computer', 'your computer'),
+          uiLocale: getUiIntlLocale()
+        }),
         documentFailed: () => reportShellFailure('document-load-failed')
       })
     },
@@ -318,6 +317,9 @@ export function MobileWebShellScreen({
     // The stream survives dropped frames; keep a count because diagnostics print only once per host.
     onBinaryFramesDropped: reportDroppedBinaryFrames
   })
+
+  // Samples flow only while the page holds the claim, so an uninterested page pays nothing.
+  useShellControllerStream({ claimed: controllerClaimed, send: bridge })
 
   // paneKey changes keep the session mounted; the host deduplicates routes and preserves in-flight frames.
   useShellPageStorageRefresh(refreshStorage, bridge.publishStorage)

@@ -10,6 +10,7 @@ import {
   BRIDGE_TERMINAL_KEY_RAIL_CLAIM_NOTIFY,
   BridgeTerminalToolbarSchema
 } from '../native-capabilities/bridge-terminal-key'
+import { BRIDGE_CONTROLLER_CLAIM_NOTIFY } from '../native-capabilities/bridge-controller'
 import {
   BRIDGE_CLEARABLE_ROUTE_PARAMS,
   BRIDGE_ROUTE_PARAM_CLEAR
@@ -134,6 +135,13 @@ export const BridgeNotifySchema = z.discriminatedUnion('name', [
     claimed: z.boolean(),
     inputOwner: z.string().min(1).max(128).optional(),
     toolbar: BridgeTerminalToolbarSchema.optional()
+  }),
+  // Behind the `controller` grant: this document wants the pad stream while it holds focus.
+  z.object({
+    v: versionSchema,
+    type: z.literal('notify'),
+    name: z.literal(BRIDGE_CONTROLLER_CLAIM_NOTIFY),
+    claimed: z.boolean()
   })
 ])
 

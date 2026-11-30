@@ -4,6 +4,10 @@ import type {
   BridgeTerminalKeyId,
   BridgeTerminalKeyRail
 } from '../bridge/native-capabilities/bridge-terminal-key'
+import type {
+  BridgeControllerDevice,
+  BridgeControllerSample
+} from '../bridge/native-capabilities/bridge-controller'
 import type { BridgePageGeometry } from '../bridge/page-geometry/bridge-page-geometry'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type {
@@ -68,7 +72,9 @@ export type MobileWebShellBridgeView = {
   readonly publishTerminalKeyRail: (keys: BridgeTerminalKeyRail) => void
   /** Hands the page one rail press. False with no host, or a page not granted the rail. */
   readonly sendTerminalKey: (key: BridgeTerminalKeyId, inputOwner?: string) => boolean
-  /**
+  /** One paced controller sample to a page that claimed the channel; the device set on change. */
+  readonly sendControllerSample: (sample: BridgeControllerSample) => boolean
+  readonly sendControllerDevices: (devices: readonly BridgeControllerDevice[]) => boolean /**
    * Hands the mounted host one Back press. False when there is no host, or when the document it
    * serves never said it takes one — the caller then leaves the key to the navigator.
    */
@@ -120,7 +126,10 @@ export type MobileWebShellBridgeArgs = {
     inputOwner?: string,
     toolbar?: BridgeTerminalToolbar
   ) => void
-  /** The page applied a one-shot route param and asks for it to be erased (ruling 34). */
+  /** The page wants the pad stream while it holds focus; false again on each new document. */
+  onControllerClaim: (
+    claimed: boolean
+  ) => void /** The page applied a one-shot route param and asks for it to be erased (ruling 34). */
   onRouteParamClear: (param: BridgeClearableRouteParam, value: string) => void
   onRouteRefused: (issue: string) => void
   onBinaryFramesDropped: (total: number) => void
@@ -286,6 +295,18 @@ export function useMobileWebShellBridge(args: MobileWebShellBridgeArgs): MobileW
             mounted.sessionId === sessionId &&
             mounted.host.sendTerminalKey(key, inputOwner)
           )
+        },
+        sendControllerSample: (sample: BridgeControllerSample) => {
+          const mounted = hostRef.current
+          return mounted?.sessionId === sessionId
+            ? mounted.host.sendControllerSample(sample)
+            : false
+        },
+        sendControllerDevices: (devices: readonly BridgeControllerDevice[]) => {
+          const mounted = hostRef.current
+          return mounted?.sessionId === sessionId
+            ? mounted.host.sendControllerDevices(devices)
+            : false
         }
       })),
     [buildId, client, sessionId, snapshot]

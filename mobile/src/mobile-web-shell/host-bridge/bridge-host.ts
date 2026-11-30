@@ -1,19 +1,13 @@
 import type { ConnectionState } from '../../transport/connection/connection-state'
 import { BridgePageReaders } from './bridge-page-readers'
 
-import { BridgeCapExceededError } from './bridge-host-errors'
-import { createNativeVerbServer } from '../native-capabilities/bridge-host-native-verbs'
-import { BridgeHostRequests } from './bridge-host-requests'
 import { BridgeHostSubscriptions } from '../host-streams/bridge-host-subscriptions'
-import { createBridgeHostStreamFrames } from '../host-streams/bridge-host-stream-frames'
 import {
   BRIDGE_PROTOCOL_VERSION,
   BRIDGE_SHELL_GRANTS
 } from '../bridge/protocol/bridge-frame-fields'
-import {
-  readBridgeClientMessage,
-  type BridgeClientMessage
-} from '../bridge/protocol/bridge-envelope'
+import type { BridgeClientMessage } from '../bridge/protocol/bridge-envelope'
+import { readBridgeClientMessage } from '../bridge/protocol/bridge-frame-readers'
 import { BridgePageRouteGrantsSchema } from '../bridge/protocol/bridge-page-route-grants'
 import { createBridgeInitFrame } from '../bridge/protocol/bridge-init-frame'
 import { createBridgeHostReplySender } from './bridge-host-reply-sender'
@@ -23,6 +17,9 @@ import { createBridgeNotifyForwarder } from '../host-streams/bridge-host-notify'
 import { createBridgeHostRoute } from './bridge-host-route'
 import { pageStorageForReader } from '../page-storage/page-storage-keys'
 import { BRIDGE_TERMINAL_KEY_FRAME } from '../bridge/native-capabilities/bridge-terminal-key'
+import { createBridgeHostControllerChannel } from './bridge-host-controller'
+import { createBridgeHostExchanges } from './bridge-host-exchanges'
+import { BridgeCapExceededError } from './bridge-host-errors'
 import { createBridgeVerdictHold, isDesktopBound } from './bridge-host-verdict-hold'
 import type { BridgeHost, BridgeHostOptions } from './bridge-host-contract'
 
@@ -149,26 +146,15 @@ export function createBridgeHost(options: BridgeHostOptions): BridgeHost {
 
   const sendReply = createBridgeHostReplySender(sendJson, sendError)
 
-  const requests = new BridgeHostRequests({
+  const { requests, streamFrames } = createBridgeHostExchanges({
     client,
-    isIdTaken: (id) => subscriptions.has(id),
+    granted,
     sendReply,
     sendError,
-    capExceeded: (message) => new BridgeCapExceededError(message),
-    readClientIdentity: () => options.readClientIdentity(),
-    serveNative: createNativeVerbServer({
-      granted,
-      serveVerb: (verb, params) => options.serveNativeVerb(verb, params)
-    })
-  })
-
-  const streamFrames = createBridgeHostStreamFrames({
-    requests,
     subscriptions,
-    sendError,
-    granted,
     readClientIdentity: () => options.readClientIdentity(),
-    report: (diagnostic) => options.onDiagnostic?.(diagnostic)
+    serveNativeVerb: (verb, params) => options.serveNativeVerb(verb, params),
+    onDiagnostic: (diagnostic) => options.onDiagnostic?.(diagnostic)
   })
 
   // Check the outbound gates before consuming native Back; returning true for an unsent frame would swallow the key.
@@ -189,13 +175,21 @@ export function createBridgeHost(options: BridgeHostOptions): BridgeHost {
     railOwner = claimed ? inputOwner : undefined
     options.onTerminalKeyRailClaim?.(claimed, inputOwner, toolbar)
   }
+  // No retention on purpose: the page claims again on the `init` that follows a rebuild, the way
+  // it does for the rail.
+  const controller = createBridgeHostControllerChannel({
+    send,
+    isOpen: () => deliverable(),
+    onClaim: (claimed) => options.onControllerClaim?.(claimed)
+  })
   const forwardNotify = createBridgeNotifyForwarder({
     options,
     granted,
     initSent: () => initSent,
     route: () => routes.current(),
     onBackClaim: back.readClaim,
-    onTerminalKeyRailClaim: reportRailClaim
+    onTerminalKeyRailClaim: reportRailClaim,
+    onControllerClaim: controller.reportClaim
   })
 
   function settleAll(notify: boolean): void {
@@ -222,6 +216,8 @@ export function createBridgeHost(options: BridgeHostOptions): BridgeHost {
       back.readReady()
       // Dropped like the Back claim: a page still showing a terminal claims again on this `init`.
       reportRailClaim(false)
+      // Same for the pad channel: a stale claim must not stream into the next document.
+      controller.reportClaim(false)
       // Every time it is asked, not once: the page re-asks on a backoff, and each ask is answered
       // with the route the shell holds now. That is the whole repair path for a frame that never
       // arrived (ruling 34) — nothing here waits on one, and nothing retries one.
@@ -269,6 +265,7 @@ export function createBridgeHost(options: BridgeHostOptions): BridgeHost {
         serving = false
         back.drop()
         reportRailClaim(false)
+        controller.reportClaim(false)
         return
     }
   }
@@ -328,6 +325,8 @@ export function createBridgeHost(options: BridgeHostOptions): BridgeHost {
       })
       return true
     },
+    sendControllerSample: controller.sendSample,
+    sendControllerDevices: controller.sendDevices,
     publishColorScheme: (next) => {
       routes.publishColorScheme(next, deliverable())
     },

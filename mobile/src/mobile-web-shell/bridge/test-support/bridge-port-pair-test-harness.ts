@@ -8,7 +8,7 @@ import type {
 import { BRIDGE_MAX_PENDING_REQUESTS } from '../protocol/bridge-caps'
 import type { BridgeHapticsKind } from '../native-capabilities/bridge-haptics-notify'
 import { MOBILE_WEB_SHELL_GRANTS } from '../../routing/page-route-policy'
-import { readBridgeClientMessage, readBridgeHostMessage } from '../protocol/bridge-envelope'
+import { readBridgeClientMessage, readBridgeHostMessage } from '../protocol/bridge-frame-readers'
 import type { BridgeErrorCapture } from '../protocol/bridge-error-capture'
 import { createBridgeRpcClient } from '../bridge-rpc-client'
 import type { BridgeRpcClient } from '../client-state/bridge-rpc-client-contract'

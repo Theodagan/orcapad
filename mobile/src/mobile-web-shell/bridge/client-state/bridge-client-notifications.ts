@@ -24,6 +24,10 @@ import {
   BRIDGE_TERMINAL_KEY_RAIL_CLAIM_NOTIFY,
   BRIDGE_TERMINAL_KEY_RAIL_GRANT
 } from '../native-capabilities/bridge-terminal-key'
+import {
+  BRIDGE_CONTROLLER_CLAIM_NOTIFY,
+  BRIDGE_CONTROLLER_GRANT
+} from '../native-capabilities/bridge-controller'
 
 // Ungated calls before init expose mount-order bugs; calls after close stay inert for teardown compatibility. Gated calls return false when no session/grant exists.
 // Fault reporting must never throw from its error-boundary caller; it reads the session without requiring one.
@@ -56,6 +60,7 @@ export type BridgeClientNotifications = {
     inputOwner?: string,
     toolbar?: BridgeTerminalToolbar
   ) => void
+  notifyControllerClaim: (claimed: boolean) => void
 }
 
 export function createBridgeClientNotifications(
@@ -165,6 +170,17 @@ export function createBridgeClientNotifications(
           name: BRIDGE_TERMINAL_KEY_RAIL_CLAIM_NOTIFY,
           ...(inputOwner === undefined ? {} : { inputOwner }),
           ...(toolbar === undefined ? {} : { toolbar }),
+          claimed
+        })
+      }
+    },
+    // Only to a shell that granted the pad channel; every other refuses the name.
+    notifyControllerClaim: (claimed) => {
+      if (deps.hasGrant(BRIDGE_CONTROLLER_GRANT)) {
+        post({
+          v: BRIDGE_PROTOCOL_VERSION,
+          type: 'notify',
+          name: BRIDGE_CONTROLLER_CLAIM_NOTIFY,
           claimed
         })
       }
