@@ -28,6 +28,9 @@ export function multicastControllerReader(reader: ControllerReader): ControllerR
   return {
     support: reader.support,
     current: reader.current,
+    // Device truth is not paced or started, so it forwards rather than joining the one pump.
+    devices: reader.devices,
+    subscribeDevices: reader.subscribeDevices,
     subscribe: (listener) => {
       // A wrapper per call, so the same function subscribed twice is two subscriptions.
       const entry = (sample: ControllerSample): void => listener(sample)

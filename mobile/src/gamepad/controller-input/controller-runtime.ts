@@ -1,18 +1,12 @@
 import { AppState, findNodeHandle, Platform, type HostInstance } from 'react-native'
 import { orcaGamepad } from '../../../modules/orca-gamepad'
 import type { ControllerReader } from './controller-reader'
-import {
-  createControllerIntentResolver,
-  DEFAULT_CONTROLLER_POLICY,
-  type ControllerPolicy,
-  type ControllerResolver
-} from './controller-resolver'
+import { createControllerIntentResolver, type ControllerResolver } from './controller-resolver'
 import { withHeldInputRepeat } from './held-input-repeat'
 import type { ControllerSample } from './controller-sample'
 import { multicastControllerReader } from './multicast-controller-reader'
 import { createNativeControllerReader } from './native-controller-reader'
-import { declaredFlat, triggersAreAnalog } from './native-controller-sample'
-import type { NativeControllerDevice } from '../../../modules/orca-gamepad'
+import { policyForControllers, sameControllerPolicy } from './controller-policy'
 
 /**
  * Assembles what the shell mounts: a reader, and a resolver whose dead zones come from the
@@ -96,35 +90,8 @@ function nativeFocusRequester(
   }
 }
 
-/** The device's own figure when it states one; the floor only covers a pad that declares none. */
-export function policyForControllers(
-  controllers: readonly NativeControllerDevice[]
-): ControllerPolicy {
-  const stick = Math.max(
-    declaredFlat(controllers, 'left-x'),
-    declaredFlat(controllers, 'left-y'),
-    declaredFlat(controllers, 'right-x'),
-    declaredFlat(controllers, 'right-y')
-  )
-  const trigger = Math.max(declaredFlat(controllers, 'l2'), declaredFlat(controllers, 'r2'))
-  return {
-    ...DEFAULT_CONTROLLER_POLICY,
-    stickDeadZone: stick > 0 ? stick : DEFAULT_CONTROLLER_POLICY.stickDeadZone,
-    triggerDeadZone: trigger > 0 ? trigger : DEFAULT_CONTROLLER_POLICY.triggerDeadZone,
-    triggersAnalog: controllers.length === 0 || triggersAreAnalog(controllers)
-  }
-}
-
-function samePolicy(a: ControllerPolicy, b: ControllerPolicy): boolean {
-  return (
-    a.stickDeadZone === b.stickDeadZone &&
-    a.triggerDeadZone === b.triggerDeadZone &&
-    a.triggersAnalog === b.triggersAnalog &&
-    a.dpadNavigation === b.dpadNavigation &&
-    a.dpadRepeatDelayMs === b.dpadRepeatDelayMs &&
-    a.dpadRepeatIntervalMs === b.dpadRepeatIntervalMs
-  )
-}
+/** Kept as the runtime's public surface; the policy itself is pure and lives beside its tests. */
+export { policyForControllers } from './controller-policy'
 
 export function createControllerRuntime(): ControllerRuntime {
   const native = createNativeControllerReader()
@@ -147,7 +114,7 @@ export function createControllerRuntime(): ControllerRuntime {
   // button already down as a fresh press, so only a real policy change rebuilds, from the last sample.
   module.addListener('onControllerDevices', ({ controllers }) => {
     const next = policyForControllers(controllers)
-    if (samePolicy(next, policy)) {
+    if (sameControllerPolicy(next, policy)) {
       return
     }
     policy = next

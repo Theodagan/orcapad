@@ -57,6 +57,8 @@ export function withHeldInputRepeat(
   return {
     support: reader.support,
     current: reader.current,
+    devices: reader.devices,
+    subscribeDevices: reader.subscribeDevices,
     subscribe: (listener) => {
       let timer: ReturnType<typeof setTimeout> | null = null
       let last: ControllerSample | null = null
