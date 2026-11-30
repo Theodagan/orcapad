@@ -53,6 +53,11 @@ export type WheelEvent =
   | { readonly kind: 'confirm' }
   /** `L2` while a wheel is open (decision 007). */
   | { readonly kind: 'back' }
+  /**
+   * A D-pad step or a tap on a slot: which item is lit, chosen without a stick. A lock, never a
+   * commit — turning and tapping a slot never activate (WHEEL-R2).
+   */
+  | { readonly kind: 'pick'; readonly segmentId: WheelSegmentId | null }
   | { readonly kind: 'disconnect' }
 
 export type WheelOutcome =
@@ -208,6 +213,11 @@ export function reduceWheel(
   }
   if (event.kind === 'disconnect') {
     return { kind: 'cancel', spent: NONE_SPENT }
+  }
+  if (event.kind === 'pick') {
+    return event.segmentId === state.locked
+      ? keeping(state)
+      : keeping({ ...state, locked: event.segmentId })
   }
   const spentHere = spentWith(state.spent, state.wheel, true)
   if (event.kind === 'back') {

@@ -74,14 +74,16 @@ const entry = (id: string, run = vi.fn()): WheelMenuEntry => ({
 function Harness({
   registry,
   onController,
-  onOpenChange
+  onOpenChange,
+  onDetent
 }: {
   readonly registry: WheelRegistry
   readonly onController: (controller: WheelController) => void
   readonly onOpenChange?: (open: boolean) => void
+  readonly onDetent?: () => void
 }): ReactNode {
   onController(
-    useWheelController({ presets: { 1: preset }, registry, deadZone: 0.2, onOpenChange })
+    useWheelController({ presets: { 1: preset }, registry, deadZone: 0.2, onOpenChange, onDetent })
   )
   return null
 }
@@ -93,13 +95,18 @@ describe('wheel controller', () => {
     renderer = null
   })
 
-  function mount(registry: WheelRegistry, onOpenChange?: (open: boolean) => void) {
+  function mount(
+    registry: WheelRegistry,
+    onOpenChange?: (open: boolean) => void,
+    onDetent?: () => void
+  ) {
     let current: WheelController | null = null
     act(() => {
       renderer = create(
         createElement(Harness, {
           registry,
           onOpenChange,
+          onDetent,
           onController: (controller) => (current = controller)
         })
       )
@@ -518,6 +525,75 @@ describe('wheel controller', () => {
 
       expect(run).toHaveBeenCalledTimes(1)
       expect(decoy).not.toHaveBeenCalled()
+    })
+  })
+  describe('the dial (013 §2)', () => {
+    const DOWN: ControllerIntent = { kind: 'move-selection', direction: 'down' }
+    const UP_INTENT: ControllerIntent = { kind: 'move-selection', direction: 'up' }
+    const RIGHT_INTENT: ControllerIntent = { kind: 'move-horizontal', direction: 'right' }
+
+    const lit = (wheel: WheelController): string | null => {
+      const view = wheel.view.read()
+      return view.state.kind === 'open' ? view.state.locked : null
+    }
+
+    it('turns on the D-pad, forwards on down and backwards on up, and loops', () => {
+      const { wheel, send } = mount(createWheelRegistry())
+      send(UP)
+      expect(lit(wheel)).toBe('menu')
+      send(DOWN)
+      expect(lit(wheel)).toBe('act')
+      // Past the last item comes the first: the ring has no end.
+      send(DOWN)
+      expect(lit(wheel)).toBe('menu')
+      send(UP_INTENT)
+      expect(lit(wheel)).toBe('act')
+    })
+
+    it('turns sideways too, so either axis drives the ring', () => {
+      const { wheel, send } = mount(createWheelRegistry())
+      send(UP)
+      send(RIGHT_INTENT)
+      expect(lit(wheel)).toBe('act')
+    })
+
+    it('ticks once per detent, and never on the press that keeps the same slot lit', () => {
+      const onDetent = vi.fn()
+      const { send } = mount(createWheelRegistry(), undefined, onDetent)
+      send(UP)
+      expect(onDetent).not.toHaveBeenCalled()
+      send(DOWN)
+      expect(onDetent).toHaveBeenCalledTimes(1)
+      // A sample that keeps the same slot lit is the same detent, not a new one.
+      send({ kind: 'wheel-motion', wheel: 1, x: 1, y: 0 })
+      expect(onDetent).toHaveBeenCalledTimes(1)
+      send(UP_INTENT)
+      expect(onDetent).toHaveBeenCalledTimes(2)
+    })
+
+    it('lets a tap light a slot without running it, and runs only on the second tap', () => {
+      const registry = createWheelRegistry()
+      const run = vi.fn()
+      registry.register({ id: 'test.act', label: 'Act', availability: 'available', run })
+      const { wheel, send } = mount(registry)
+      send(UP)
+
+      act(() => wheel.pick('act'))
+      expect(lit(wheel)).toBe('act')
+      expect(run).not.toHaveBeenCalled()
+
+      act(() => wheel.commit())
+      expect(run).toHaveBeenCalledTimes(1)
+      // Committing closes the wheel, so the ring is gone.
+      expect(wheel.view.read().state.kind).toBe('closed')
+    })
+
+    it('ignores a tap or a step while no wheel is open', () => {
+      const { wheel, send } = mount(createWheelRegistry())
+      act(() => wheel.pick('act'))
+      act(() => wheel.commit())
+      send(DOWN)
+      expect(wheel.view.read().state.kind).toBe('closed')
     })
   })
 })

@@ -19,6 +19,7 @@ vi.mock('react-native', () => ({
     View: 'View'
   },
   StyleSheet: { create: <T,>(styles: T) => styles, absoluteFill: {} },
+  Pressable: 'Pressable',
   Text: 'Text',
   View: 'View'
 }))
@@ -116,7 +117,7 @@ describe('WheelOverlay', () => {
     const segments =
       renderer?.root.findAll(
         (node) =>
-          String(node.type) === 'View' &&
+          String(node.type) !== 'Text' &&
           String(node.props.testID ?? '').startsWith('wheel-segment:')
       ) ?? []
     return segments.flatMap((node) => {
@@ -342,7 +343,7 @@ describe('WheelOverlay', () => {
 
     const faded = renderer?.root.findAll(
       (node) =>
-        String(node.type) === 'View' &&
+        String(node.type) !== 'Text' &&
         String(node.props.testID ?? '').startsWith('wheel-segment:') &&
         node.props.style?.some?.(
           (s: unknown) => s !== null && typeof s === 'object' && 'opacity' in s
@@ -361,5 +362,33 @@ describe('WheelOverlay', () => {
 
     // Disconnected is a resting state, not an event: the wheel stays as it was put.
     expect(labels()).toEqual(['North', 'East'])
+  })
+
+  it('taps a slot to light it, and the lit slot to commit it', () => {
+    const registry = createWheelRegistry()
+    const north = vi.fn()
+    const east = vi.fn()
+    registry.register({ id: 'noop.one', label: 'North', availability: 'available', run: north })
+    registry.register({ id: 'noop.two', label: 'East', availability: 'available', run: east })
+    let controller: WheelController | null = null
+    mount(registry, (c) => (controller = c))
+    act(() => {
+      controller?.intercept(up)
+    })
+
+    const press = (id: string) =>
+      act(() => {
+        renderer?.root
+          .findAll((node) => node.props.testID === `wheel-segment:${id}`)[0]
+          ?.props.onPress?.()
+      })
+
+    // A tap jumps: it lights the slot and runs nothing.
+    press('east')
+    expect(east).not.toHaveBeenCalled()
+    expect(north).not.toHaveBeenCalled()
+    // A tap on the lit slot confirms, exactly as the select trigger does.
+    press('east')
+    expect(east).toHaveBeenCalledTimes(1)
   })
 })
