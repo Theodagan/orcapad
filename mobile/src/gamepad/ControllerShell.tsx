@@ -14,6 +14,7 @@ import { createWheelRegistry, type WheelBinding, type WheelRegistry } from './wh
 import { createActiveDictationRegistry } from './bindings/active-dictation'
 import { wheelLayoutsFor, wheelScreenFor, type WheelScreen } from './wheel/wheel-layouts'
 import { wheelItemsFor } from './wheel/wheel-items'
+import { FocusModeAction } from './bindings/use-focus-mode-action'
 import {
   goWheelActions,
   pagesWheelMenu,
@@ -222,6 +223,7 @@ export function ControllerShell({
       {deckOnly ? null : <RootBackBinding />}
       {deckOnly ? null : <NativeFocusFallback />}
       <FocusModeSystemBars />
+      <FocusModeAction />
       {deckOnly ? null : (
         <ActionHintBar
           wheel={wheel.view}

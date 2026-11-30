@@ -118,13 +118,10 @@ describe('GO wheel actions', () => {
     expect(Array.isArray(entries) ? entries[0]?.availability : null).toBe('unavailable')
   })
 
-  it('keeps the Focus slot off the session, dark and saying why', () => {
-    const toggle = byId(goWheelActions(options({ screen: 'other' })), VIEW_ACTION_IDS.focusMode)
-    expect([toggle?.availability, toggle?.reason]).toEqual([
-      'unavailable',
-      'Focus mode needs a session'
-    ])
-    expect(byId(goWheelActions(options()), VIEW_ACTION_IDS.focusMode)).toBeUndefined()
+  it('leaves Focus to the shell, which registers it once for every screen', () => {
+    for (const screen of ['home', 'host', 'session', 'other'] as const) {
+      expect(byId(goWheelActions(options({ screen })), VIEW_ACTION_IDS.focusMode)).toBeUndefined()
+    }
   })
 
   it('names Pair desktop in the New slot', () => {
