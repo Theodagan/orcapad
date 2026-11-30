@@ -85,8 +85,8 @@ describe('item description', () => {
   it('shows a preview only when one is given', () => {
     const item = itemOf('back')
     expect(describeItem({ item }).preview).toEqual({ kind: 'none' })
-    expect(describeItem({ item, preview: countPreview([{ label: 'x', value: 1 }]) }).preview).toEqual(
-      { kind: 'counts', rows: [{ label: 'x', value: 1 }] }
-    )
+    expect(
+      describeItem({ item, preview: countPreview([{ label: 'x', value: 1 }]) }).preview
+    ).toEqual({ kind: 'counts', rows: [{ label: 'x', value: 1 }] })
   })
 })
