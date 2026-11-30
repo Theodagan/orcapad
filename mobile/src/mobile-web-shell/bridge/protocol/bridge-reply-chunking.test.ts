@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  readBridgeHostMessage,
-  type BridgeReplyMessage,
-  type BridgeReplyPayload
-} from './bridge-envelope'
+import type { BridgeReplyMessage, BridgeReplyPayload } from './bridge-envelope'
+import { readBridgeHostMessage } from './bridge-frame-readers'
 import {
   BridgeReplyAssembler,
   splitBridgeReply,

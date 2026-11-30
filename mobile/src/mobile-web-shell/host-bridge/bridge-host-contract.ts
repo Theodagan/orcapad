@@ -5,6 +5,10 @@ import type {
   BridgeTerminalToolbar,
   BridgeTerminalKeyRail
 } from '../bridge/native-capabilities/bridge-terminal-key'
+import type {
+  BridgeControllerDevice,
+  BridgeControllerSample
+} from '../bridge/native-capabilities/bridge-controller'
 import type { BridgePageGeometry } from '../bridge/page-geometry/bridge-page-geometry'
 import type {
   TerminalBacklogEnd,
@@ -133,6 +137,8 @@ export type BridgeHostOptions = {
     inputOwner?: string,
     toolbar?: BridgeTerminalToolbar
   ) => void
+  /** The page wants the pad stream while it holds focus; false also arrives on each new document. */
+  onControllerClaim?: (claimed: boolean) => void
   /**
    * The page applied a one-shot route param and is asking for it to be erased (ruling 34), naming
    * the value it applied. The holder of that param compares before it clears: a tap that has moved
@@ -169,6 +175,14 @@ export type BridgeHost = {
    * which is every page older than it, or when no document holds the view.
    */
   sendTerminalKey: (key: BridgeTerminalKeyId, inputOwner?: string) => boolean
+  /**
+   * Streams one paced controller sample to a page that claimed the channel. False when this
+   * session was not granted the controller channel, which is every page older than it, or when
+   * no document holds the view.
+   */
+  sendControllerSample: (sample: BridgeControllerSample) => boolean
+  /** Streams the attached controller set; sent on change only, to the same claim. */
+  sendControllerDevices: (devices: readonly BridgeControllerDevice[]) => boolean
   /**
    * Hands the page one Back press. False when this document never said it takes one, which is
    * every page older than the frame; the caller then leaves the key to the navigator.

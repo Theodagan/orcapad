@@ -2,8 +2,6 @@ import * as z from 'zod'
 import { BRIDGE_APP_INACTIVE_FRAME } from '../page-lifecycle/bridge-app-inactive'
 import { BRIDGE_APP_RESUMED_FRAME } from '../page-lifecycle/bridge-app-resumed'
 import { salvagedOptional } from '../../../../../src/shared/validation/zod-salvage'
-import { SUPPORTED_UI_LOCALES } from '../../../../../src/shared/i18n/ui-locale'
-import { NODE_PLATFORM_NAMES } from '../../../transport/connection/mobile-runtime-host-platform'
 import { RpcEnvelopeFieldsSchema } from '../../../transport/rpc/rpc-envelope-fields'
 import { isRpcResponse } from '../../../transport/rpc/rpc-response-shape'
 import type { RpcResponse } from '../../../transport/rpc/rpc-wire-types'
@@ -22,82 +20,49 @@ import {
   BridgeTerminalKeyIdSchema,
   BridgeTerminalKeyRailSchema
 } from '../native-capabilities/bridge-terminal-key'
-import { BRIDGE_ID_PATTERN, idSchema, methodSchema, versionSchema } from './bridge-frame-fields'
+import {
+  BRIDGE_CONTROLLER_DEVICES_FRAME,
+  BRIDGE_CONTROLLER_SAMPLE_FRAME,
+  BridgeControllerDeviceSchema,
+  BridgeControllerSampleSchema
+} from '../native-capabilities/bridge-controller'
+import { idSchema, methodSchema, versionSchema } from './bridge-frame-fields'
+import {
+  BridgeColorSchemeSchema,
+  BridgeGrantsSchema,
+  BridgeInitHostSchema,
+  BridgeInitStorageSchema,
+  BridgeSendRequestOptionsSchema,
+  BridgeUiLocaleSchema
+} from './bridge-frame-parts'
 
 import {
   isPageStorageKey,
   PAGE_STORAGE_MAX_ENTRIES,
-  PAGE_STORAGE_MAX_KEY_CHARS,
-  PAGE_STORAGE_MAX_VALUE_CHARS
+  PAGE_STORAGE_MAX_KEY_CHARS
 } from '../../page-storage/page-storage-keys'
 import {
   BRIDGE_MAX_PAGE_ROUTES,
   BRIDGE_MAX_REPLY_PARTS,
-  BRIDGE_MAX_ROUTE_PATHNAME_CHARS,
-  BRIDGE_MAX_HOST_FIELD_CHARS,
-  parseBridgeMessage,
-  type BridgeDirection,
-  type BridgeRead
+  BRIDGE_MAX_ROUTE_PATHNAME_CHARS
 } from './bridge-caps'
 
 export const BRIDGE_BINARY_FORMATS = ['jpeg', 'png'] as const
 
-export const BridgeGrantsSchema = z.object({
-  rpc: z.object({
-    maxPendingRequests: z.number().int().positive(),
-    maxSubscriptions: z.number().int().positive()
-  }),
-  native: z.array(z.string().min(1).max(64))
-})
-
-export type BridgeGrants = z.infer<typeof BridgeGrantsSchema>
-
-// Forward only nonsecret host profile fields: web SecureStore is empty, but the bridge already owns credentials/RPC and the page needs host labels to render.
-export const BridgeInitHostSchema = z.object({
-  id: z.string().min(1).max(BRIDGE_MAX_HOST_FIELD_CHARS),
-  name: z.string().min(1).max(BRIDGE_MAX_HOST_FIELD_CHARS),
-  // Optional name metadata distinguishes phone overrides from desktop names; salvage unknown platform values so newer shells cannot invalidate the whole init.
-  // The outer optional keeps the key optional, rather than requiring a T|undefined property.
-  personalName: salvagedOptional(
-    'personalName',
-    z.string().min(1).max(BRIDGE_MAX_HOST_FIELD_CHARS)
-  ).optional(),
-  lastKnownMachineName: salvagedOptional(
-    'lastKnownMachineName',
-    z.string().min(1).max(BRIDGE_MAX_HOST_FIELD_CHARS)
-  ).optional(),
-  lastKnownHostPlatform: salvagedOptional(
-    'lastKnownHostPlatform',
-    z.enum(NODE_PLATFORM_NAMES)
-  ).optional(),
-  endpoint: z.string().min(1).max(BRIDGE_MAX_HOST_FIELD_CHARS),
-  lastConnected: z.number().finite()
-})
-
-export type BridgeInitHost = z.infer<typeof BridgeInitHostSchema>
-
-// The app's resolved light/dark scheme, so the page paints the same palette as the native chrome around it.
-export const BridgeColorSchemeSchema = z.enum(['light', 'dark'])
-
-export type BridgeColorScheme = z.infer<typeof BridgeColorSchemeSchema>
-
-// The app's resolved UI language, so page chrome matches the native chrome and the in-app override.
-export const BridgeUiLocaleSchema = z.enum(SUPPORTED_UI_LOCALES)
-
-export type BridgeUiLocale = z.infer<typeof BridgeUiLocaleSchema>
-
-export const BridgeInitStorageSchema = z
-  .record(
-    z.string().min(1).max(PAGE_STORAGE_MAX_KEY_CHARS).refine(isPageStorageKey),
-    z.string().max(PAGE_STORAGE_MAX_VALUE_CHARS)
-  )
-  .refine((entries) => Object.keys(entries).length <= PAGE_STORAGE_MAX_ENTRIES)
-
-export const BridgeSendRequestOptionsSchema = z.object({
-  timeoutMs: z.number().int().positive().optional(),
-  budgetSpansConnect: z.boolean().optional(),
-  failWhenDisconnected: z.boolean().optional()
-})
+export {
+  BridgeColorSchemeSchema,
+  BridgeGrantsSchema,
+  BridgeInitHostSchema,
+  BridgeInitStorageSchema,
+  BridgeSendRequestOptionsSchema,
+  BridgeUiLocaleSchema
+} from './bridge-frame-parts'
+export type {
+  BridgeColorScheme,
+  BridgeGrants,
+  BridgeInitHost,
+  BridgeUiLocale
+} from './bridge-frame-parts'
 
 // Reuse native isRpcResponse and preserve failures as data, including _meta/error.data and new fields; a narrower bridge reader would reject replies native clients and golden recorders accept.
 export const BridgeReplyPayloadSchema = z.custom<RpcResponse>(isRpcResponse)
@@ -124,7 +89,7 @@ const replyPartSchema = z.object({
   of: z.number().int().positive().max(BRIDGE_MAX_REPLY_PARTS)
 })
 
-const BridgeClientMessageSchema = z.discriminatedUnion('type', [
+export const BridgeClientMessageSchema = z.discriminatedUnion('type', [
   z.object({
     v: versionSchema,
     type: z.literal('ready'),
@@ -180,7 +145,7 @@ const BridgeClientMessageSchema = z.discriminatedUnion('type', [
 export type BridgeClientMessage = z.infer<typeof BridgeClientMessageSchema>
 
 // reply/event each have multiple shapes under type, so use a union rather than a discriminator; try hot frames first.
-const BridgeHostMessageSchema = z.union([
+export const BridgeHostMessageSchema = z.union([
   z.object({
     v: versionSchema,
     type: z.literal('event'),
@@ -245,6 +210,17 @@ const BridgeHostMessageSchema = z.union([
     type: z.literal(BRIDGE_TERMINAL_KEY_FRAME),
     key: BridgeTerminalKeyIdSchema,
     inputOwner: z.string().min(1).max(128).optional()
+  }),
+  // The pad stream, to a page that claimed the channel: one paced sample, and the device set on change.
+  z.object({
+    v: versionSchema,
+    type: z.literal(BRIDGE_CONTROLLER_SAMPLE_FRAME),
+    sample: BridgeControllerSampleSchema
+  }),
+  z.object({
+    v: versionSchema,
+    type: z.literal(BRIDGE_CONTROLLER_DEVICES_FRAME),
+    devices: z.array(BridgeControllerDeviceSchema)
   }),
   z.object({
     v: versionSchema,
@@ -314,41 +290,3 @@ const BridgeHostMessageSchema = z.union([
 export type BridgeHostMessage = z.infer<typeof BridgeHostMessageSchema>
 export type BridgeReplyMessage = Extract<BridgeHostMessage, { type: 'reply' }>
 export type BridgeReplyPayload = z.infer<typeof BridgeReplyPayloadSchema>
-
-// Salvage a refused frame’s id through the same caps to settle only an existing exchange; silently dropping replies would strand requests.
-// Raw oversize and malformed JSON yield no id, so only close/replacement settles their exchanges; conforming hosts instead chunk or send bounded errors.
-export function readRefusedBridgeFrameId(raw: string): string | null {
-  const framed = parseBridgeMessage(raw, 'shell-to-page')
-  if (!framed.ok) {
-    return null
-  }
-  const frame = framed.message
-  if (typeof frame !== 'object' || frame === null || !('id' in frame)) {
-    return null
-  }
-  const { id } = frame
-  return typeof id === 'string' && BRIDGE_ID_PATTERN.test(id) ? id : null
-}
-
-export function readBridgeClientMessage(raw: string): BridgeRead<BridgeClientMessage> {
-  return readMessage(raw, BridgeClientMessageSchema, 'page-to-shell')
-}
-
-export function readBridgeHostMessage(raw: string): BridgeRead<BridgeHostMessage> {
-  return readMessage(raw, BridgeHostMessageSchema, 'shell-to-page')
-}
-
-function readMessage<TMessage>(
-  raw: string,
-  schema: z.ZodType<TMessage>,
-  direction: BridgeDirection
-): BridgeRead<TMessage> {
-  const framed = parseBridgeMessage(raw, direction)
-  if (!framed.ok) {
-    return framed
-  }
-  const parsed = schema.safeParse(framed.message)
-  return parsed.success
-    ? { ok: true, message: parsed.data }
-    : { ok: false, refusal: 'unrecognised-message' }
-}

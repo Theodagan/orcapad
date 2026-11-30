@@ -9,6 +9,7 @@ import type { BridgeNativeVerb } from '../native-capabilities/bridge-native-verb
 import type { PageBackConsumer } from '../page-lifecycle/page-back-consumers'
 import type { BridgeClearableRouteParam } from '../page-lifecycle/bridge-route-update'
 import type { createBridgeClientTerminalKeys } from './bridge-client-terminal-keys'
+import type { createBridgeClientControllerChannel } from './bridge-client-controller'
 
 export type BridgeRpcClientOptions = {
   send: (json: string) => void
@@ -25,6 +26,12 @@ export type BridgeRpcClient = RpcClient &
      * dispose is called; `listener` takes each press. Nothing is sent to a shell without the grant.
      */
     claimTerminalKeyRail: ReturnType<typeof createBridgeClientTerminalKeys>['claim']
+    /**
+     * Claims the pad channel until dispose: `listener` takes each paced sample (devices through the
+     * second listener). Nothing is sent to a shell without the grant, and a fresh `init` re-asserts
+     * a live claim, so a host rebuilt under a mounted page keeps streaming.
+     */
+    claimController: ReturnType<typeof createBridgeClientControllerChannel>['claim']
     getShellSession: () => BridgeShellSession | null
     // False without navigate lets tap handlers fall back safely instead of throwing into uncaught UI callbacks.
     notifyNavigate: (href: string, replace?: boolean) => boolean
