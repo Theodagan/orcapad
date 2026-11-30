@@ -1,6 +1,6 @@
 import { Settings } from 'lucide-react-native'
-import { useState } from 'react'
-import { RefreshControl, ScrollView } from 'react-native'
+import { useCallback, useRef, useState } from 'react'
+import { RefreshControl, ScrollView, type ScrollViewInstance } from 'react-native'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useResponsiveLayout } from '../../layout/responsive-layout'
 import { spacing } from '../../theme/mobile-theme'
@@ -18,6 +18,7 @@ import { MobileHomeTasksSection } from '../MobileHomeTasksSection'
 import type { MobileHomeData } from '../use-mobile-home-data'
 import { MobileHomeTabHeader, MobileHomeTabHeaderButton } from './MobileHomeTabHeader'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
+import { useHomeControllerBinding } from '../../gamepad/bindings/use-home-controller-binding'
 
 /** Home's first tab: bots, agents that need you or are working, the computers, and Tasks. */
 export function MobileHomeFeedTab(props: {
@@ -40,6 +41,19 @@ export function MobileHomeFeedTab(props: {
   const { isWideLayout, contentMaxWidth } = useResponsiveLayout()
   const { data } = props
   const [refreshing, setRefreshing] = useState(false)
+  // The pad moves this list from where it really is, not from a remembered offset.
+  const scrollRef = useRef<ScrollViewInstance | null>(null)
+  const scrollOffset = useRef(0)
+  const scrollBy = useCallback((delta: number) => {
+    scrollOffset.current = Math.max(0, scrollOffset.current + delta)
+    scrollRef.current?.scrollTo({ y: scrollOffset.current, animated: false })
+  }, [])
+  useHomeControllerBinding({
+    hosts: data.sortedHostCatalog,
+    onOpen: props.onOpenHost,
+    onPairDesktop: props.onPairDesktop,
+    scrollBy
+  })
   // Settings lives here only, so it shows on every Feed state, pairing and loading included.
   const title = (
     <MobileHomeTabHeader
@@ -81,6 +95,10 @@ export function MobileHomeFeedTab(props: {
     <>
       {title}
       <ScrollView
+        ref={scrollRef}
+        onScroll={(event) => {
+          scrollOffset.current = event.nativeEvent.contentOffset.y
+        }}
         contentContainerStyle={[
           styles.content,
           { paddingBottom: props.bottomInset },
