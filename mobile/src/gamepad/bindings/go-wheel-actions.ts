@@ -1,9 +1,5 @@
-import {
-  isMenuBinding,
-  type WheelActionBinding,
-  type WheelBinding,
-  type WheelMenuBinding
-} from '../wheel/wheel-registry'
+import type { WheelActionBinding, WheelBinding, WheelMenuBinding } from '../wheel/wheel-registry'
+import { gatheredMenu } from '../wheel/wheel-menu'
 import type { WheelScreen } from '../wheel/wheel-layouts'
 import { GO_ACTION_IDS, VIEW_ACTION_IDS } from './wheel-action-ids'
 
@@ -98,25 +94,12 @@ const PAGE_ACTION_IDS = [
  * or the shell) when the menu opens, so a page and its menu entry can never disagree.
  */
 export function pagesWheelMenu(lookup: (id: string) => WheelBinding | null): WheelMenuBinding {
-  return {
+  return gatheredMenu({
     id: GO_ACTION_IDS.pages,
     label: 'Pages',
-    availability: 'available',
-    menu: () =>
-      PAGE_ACTION_IDS.flatMap((id) => {
-        const binding = lookup(id)
-        return binding === null || isMenuBinding(binding)
-          ? []
-          : [
-              {
-                id: binding.id,
-                label: binding.label,
-                availability: binding.availability,
-                run: binding.run
-              }
-            ]
-      })
-  }
+    gathering: PAGE_ACTION_IDS,
+    lookup
+  })
 }
 
 /** Home's New: pairing a desktop is how the first host arrives. */

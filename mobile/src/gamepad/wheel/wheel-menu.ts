@@ -1,4 +1,9 @@
-import type { WheelMenuEntry } from './wheel-registry'
+import {
+  isMenuBinding,
+  type WheelBinding,
+  type WheelMenuBinding,
+  type WheelMenuEntry
+} from './wheel-registry'
 import type { WheelSegment } from './wheel-segment'
 import { slotHalfWidth } from './wheel-layouts'
 
@@ -108,4 +113,36 @@ export function menuSegments(
     })
   }
   return segments
+}
+
+/**
+ * A menu gathered from whatever registered the ids it names: the entries are read when the wheel
+ * opens, so a page and its entry can never disagree. This is the shape every `opens` wheel uses —
+ * Pages today, Launch agent and the panels next — so a surface only says which ids it gathers.
+ */
+export function gatheredMenu(args: {
+  readonly id: string
+  readonly label: string
+  readonly gathering: readonly string[]
+  readonly lookup: (bindingId: string) => WheelBinding | null
+}): WheelMenuBinding {
+  return {
+    id: args.id,
+    label: args.label,
+    availability: 'available',
+    menu: () =>
+      args.gathering.flatMap((id) => {
+        const binding = args.lookup(id)
+        return binding === null || isMenuBinding(binding)
+          ? []
+          : [
+              {
+                id: binding.id,
+                label: binding.label,
+                availability: binding.availability,
+                run: binding.run
+              }
+            ]
+      })
+  }
 }
