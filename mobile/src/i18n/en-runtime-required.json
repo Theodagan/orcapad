@@ -28,12 +28,6 @@
     "list": {
       "workers_one": "{{count}} worker",
       "workers_other": "{{count}} workers"
-    },
-    "desktops": {
-      "agents_one": "{{count}} agent",
-      "agents_other": "{{count}} agents",
-      "needsYou_one": "{{count}} needs you",
-      "needsYou_other": "{{count}} need you"
     }
   },
   "app": {
@@ -1088,9 +1082,7 @@
       },
       "turnDiff": {
         "changed_one": "Changed {{count}} file",
-        "changed_other": "Changed {{count}} files",
-        "changedFiles_one": "{{count}} changed file",
-        "changedFiles_other": "{{count}} changed files"
+        "changed_other": "Changed {{count}} files"
       },
       "workerDock": {
         "taskCount_one": "{{count}} task",
@@ -1108,6 +1100,77 @@
     "worktreeListRow": {
       "children_one": "{{count}} child",
       "children_other": "{{count}} children"
+    }
+  },
+  "deck": {
+    "chord": {
+      "armAllow": "Allow once…",
+      "armDeny": "Deny…",
+      "back": "Back",
+      "confirm": "Select",
+      "dictation": "Dictate",
+      "dismiss": "Dismiss",
+      "focusLeftPanel": "Open left panel",
+      "focusRightPanel": "Open right panel",
+      "itemPrevious": "Previous item",
+      "keys": "Keys",
+      "move": "Move",
+      "nextHunk": "Next hunk",
+      "previousHunk": "Previous hunk",
+      "resizeNarrower": "Narrow panel",
+      "resizeWider": "Widen panel",
+      "scrollDown": "Scroll down",
+      "scrollUp": "Scroll up",
+      "stage": "Stage",
+      "toggleBothPanels": "Toggle both panels",
+      "toggleLeftPanel": "Toggle left panel",
+      "toggleRightPanel": "Toggle right panel",
+      "tuiEnter": "Enter",
+      "tuiEscape": "Esc",
+      "unstage": "Unstage",
+      "wheels": "Key wheels"
+    },
+    "crumb": {
+      "host": "Host",
+      "project": "Project",
+      "session": "Session",
+      "workspace": "Workspace"
+    },
+    "destination": {
+      "approvals": "Approvals",
+      "overview": "Overview",
+      "ports": "Ports",
+      "projects": "Projects",
+      "sessions": "Sessions",
+      "settings": "Settings"
+    },
+    "feature": {
+      "agentHistory": "Agent history",
+      "agentSession": "Agent sessions",
+      "quickCommands": "Quick commands"
+    },
+    "layout": {
+      "cards": "Cards",
+      "grid": "Grid",
+      "kanban": "Kanban",
+      "list": "List"
+    },
+    "reason": {
+      "notConnected": "This desktop is not connected.",
+      "notDeclared": "This desktop does not provide it.",
+      "unknownHost": "This desktop has not said what it supports yet.",
+      "unsupportedHost": "This desktop is too old for it."
+    },
+    "status": {
+      "done": "Done",
+      "idle": "Idle",
+      "needs-you": "Needs you",
+      "running": "Running",
+      "unknown": "Unknown"
+    },
+    "view": {
+      "chat": "Chat UI",
+      "tui": "TUI"
     }
   },
   "diagnostics": {
@@ -1346,9 +1409,7 @@
     },
     "changesHeader": {
       "commits_one": "{{count}} commit",
-      "commits_other": "{{count}} commits",
-      "filesNeedDecision_one": "{{count}} file needs a decision before you can finish.",
-      "filesNeedDecision_other": "{{count}} files need a decision before you can finish."
+      "commits_other": "{{count}} commits"
     },
     "commitDetail": {
       "files_one": "{{count}} file",
@@ -1412,9 +1473,7 @@
     },
     "filterSheet": {
       "done": "Done",
-      "title": "Filter & display",
-      "projectItems_one": "{{count}} item",
-      "projectItems_other": "{{count}} items"
+      "title": "Filter & display"
     },
     "githubProjectList": {
       "moreFields_one": "+{{count}} field",
@@ -1437,10 +1496,6 @@
     "workspaceTrustDrawers": {
       "directories_one": "{{count}} directory",
       "directories_other": "{{count}} directories"
-    },
-    "itemDetailContent": {
-      "pipelineJobs_one": "{{count}} jobs",
-      "pipelineJobs_other": "{{count}} jobs"
     }
   },
   "worktree": {
@@ -1451,215 +1506,6 @@
       "hours_other": "{{count}}h",
       "minutes_one": "{{count}}m",
       "minutes_other": "{{count}}m"
-    }
-  },
-  "deck": {
-    "chord": {
-      "armAllow": "Allow once…",
-      "armDeny": "Deny…",
-      "back": "Back",
-      "confirm": "Select",
-      "dictation": "Dictate",
-      "dismiss": "Dismiss",
-      "focusLeftPanel": "Open left panel",
-      "focusRightPanel": "Open right panel",
-      "itemNext": "Next item",
-      "itemPrevious": "Previous item",
-      "keys": "Keys",
-      "move": "Move",
-      "nextHunk": "Next hunk",
-      "previousHunk": "Previous hunk",
-      "resizeNarrower": "Narrow panel",
-      "resizeWider": "Widen panel",
-      "scrollDown": "Scroll down",
-      "scrollUp": "Scroll up",
-      "stage": "Stage",
-      "toggleBothPanels": "Toggle both panels",
-      "toggleLeftPanel": "Toggle left panel",
-      "toggleRightPanel": "Toggle right panel",
-      "tuiEnter": "Enter",
-      "tuiEscape": "Esc",
-      "unstage": "Unstage",
-      "wheels": "Key wheels"
-    },
-    "destination": {
-      "approvals": "Approvals",
-      "overview": "Overview",
-      "ports": "Ports",
-      "projects": "Projects",
-      "sessions": "Sessions",
-      "settings": "Settings"
-    },
-    "feature": {
-      "agentHistory": "Agent history",
-      "agentSession": "Agent sessions",
-      "quickCommands": "Quick commands"
-    },
-    "reason": {
-      "notConnected": "This desktop is not connected.",
-      "notDeclared": "This desktop does not provide it.",
-      "unknownHost": "This desktop has not said what it supports yet.",
-      "unsupportedHost": "This desktop is too old for it."
-    },
-    "panel": {
-      "allOpen": {
-        "empty": "Nothing open yet. Open a workspace or a session to list it here."
-      }
-    },
-    "crumb": {
-      "host": "Host",
-      "project": "Project",
-      "workspace": "Workspace",
-      "session": "Session"
-    },
-    "view": {
-      "chat": "Chat UI",
-      "tui": "TUI"
-    },
-    "layout": {
-      "cards": "Cards",
-      "kanban": "Kanban",
-      "list": "List",
-      "grid": "Grid"
-    },
-    "status": {
-      "needs-you": "Needs you",
-      "running": "Running",
-      "idle": "Idle",
-      "done": "Done",
-      "unknown": "Unknown"
-    },
-    "wheels": {
-      "latency": {
-        "title": "Stick to frame",
-        "none": "No turns measured yet",
-        "line": "p50 {{p50}} ms · p95 {{p95}} ms"
-      }
-    },
-    "sessions": {
-      "error": "Couldn’t load sessions",
-      "loading": "Loading sessions…",
-      "empty": {
-        "title": "No live sessions",
-        "body": "Start an agent on a paired desktop to see it here."
-      }
-    },
-    "projects": {
-      "error": "Couldn’t load projects",
-      "loading": "Loading projects…",
-      "empty": {
-        "title": "No paired desktops",
-        "body": "Pair a desktop in Orca to see its projects here."
-      },
-      "hostEmpty": "No projects reported by this desktop.",
-      "create": "Create workspace"
-    },
-    "workspace": {
-      "loading": "Loading workspace…",
-      "empty": {
-        "title": "No workspace items",
-        "body": "Start an agent or open a browser tab or file on the paired desktop."
-      },
-      "openSession": "Open session"
-    },
-    "overview": {
-      "error": "Couldn’t load overview",
-      "loading": "Loading overview…",
-      "device": "This device",
-      "network": "Network",
-      "battery": "Battery",
-      "offline": "Offline",
-      "unknown": "Unknown",
-      "needsYou": "Needs you",
-      "accountUsage": "Account usage",
-      "noUsage": "No account usage reported.",
-      "hostMetrics": "Host CPU / RAM / bandwidth",
-      "hostMetricsReason": "Unavailable: the desktop does not publish these metrics to mobile.",
-      "noAgents": "No live agents reported by this desktop.",
-      "latestTools": "Latest tool calls",
-      "empty": {
-        "title": "No paired desktops",
-        "body": "Pair a desktop in Orca to see live agents here."
-      }
-    },
-    "ports": {
-      "error": "Couldn’t scan ports",
-      "loading": "Scanning ports…",
-      "empty": {
-        "title": "No listening ports",
-        "body": "Start a development server in a workspace to see it here."
-      },
-      "noHosts": {
-        "title": "No paired desktops",
-        "body": "Pair a desktop in Orca to scan its workspaces."
-      }
-    },
-    "session": {
-      "loading": "Loading session…",
-      "empty": {
-        "title": "No session items",
-        "body": "Start an agent in this workspace to open its session here."
-      }
-    },
-    "transcript": {
-      "error": "Couldn’t load chat",
-      "loading": "Loading chat…",
-      "empty": {
-        "title": "No messages yet",
-        "body": "Send a prompt below to start this session."
-      }
-    },
-    "terminal": {
-      "empty": {
-        "title": "No terminal attached",
-        "body": "Open an agent or terminal item in this workspace."
-      }
-    },
-    "composer": {
-      "placeholder": "Message this agent",
-      "send": "Send",
-      "sending": "Sending…",
-      "unconfirmed": "The message was not accepted. Check chat before retrying."
-    },
-    "prompt": {
-      "needsYou": "Needs you"
-    },
-    "decision": {
-      "title": "Confirm decision",
-      "request": "Request",
-      "operation": "Operation",
-      "effect": "Effect",
-      "requestId": "Request ID",
-      "unbound": "This request has no stable identity, so decisions are disabled."
-    },
-    "denyFeedback": {
-      "placeholder": "Tell the agent what to change",
-      "action": "Deny with feedback"
-    },
-    "keys": {
-      "backspace": "Backspace",
-      "space": "Space"
-    },
-    "dictation": {
-      "idle": "Dictate",
-      "starting": "Starting microphone…",
-      "recording": "Listening…",
-      "processing": "Transcribing…",
-      "stop": "Stop"
-    },
-    "notifications": {
-      "title": "Notifications",
-      "empty": "No agent notifications or requests need attention."
-    },
-    "approvals": {
-      "error": "Couldn’t load approvals",
-      "loading": "Loading approvals…",
-      "empty": {
-        "title": "No approvals need you",
-        "body": "Permission requests and questions from live agents will appear here."
-      },
-      "documentation": "Request documentation",
-      "documentationReason": "Unavailable: Orca provides no documentation fields for prompts."
     }
   }
 }

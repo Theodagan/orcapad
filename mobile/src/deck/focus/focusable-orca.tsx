@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { Pressable, View } from 'react-native'
 import type { FocusZone } from '../../gamepad/focus/focus-zones'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
 import { ControllerFocusRing } from '../../gamepad/focus/ControllerFocusRing'
 import { ZoneItem } from '../../gamepad/zones/ZoneItem'
 import { useDeckTheme } from '../theme/deck-theme'
@@ -29,7 +28,6 @@ export function FocusableOrca({
   accessibilityLabel?: string
   children: ReactNode
 }): ReactNode {
-  useMobileColorScheme()
   const theme = useDeckTheme()
   return (
     <ZoneItem

@@ -25,7 +25,6 @@ export const DO_ACTION_IDS = {
 } as const
 
 export const VIEW_ACTION_IDS = {
-  chatTerminal: 'view.chat-terminal',
   focusMode: 'view.focus-mode',
   shortcuts: 'view.shortcuts',
   input: 'view.input',

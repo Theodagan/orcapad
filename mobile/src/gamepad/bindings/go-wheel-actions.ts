@@ -59,10 +59,10 @@ export function goWheelActions(options: GoWheelOptions): readonly WheelActionBin
   if (screen !== 'session') {
     // The session owns the real toggle; elsewhere the slot stays and says why it is dark.
     actions.push({
-      id: VIEW_ACTION_IDS.chatTerminal,
-      label: 'Chat ⇄ Terminal',
+      id: VIEW_ACTION_IDS.focusMode,
+      label: 'Focus',
       availability: 'unavailable',
-      reason: 'Open a session first',
+      reason: 'Focus mode needs a session',
       run: () => {}
     })
     for (const [page, id, label] of WORKSPACE_PAGES) {

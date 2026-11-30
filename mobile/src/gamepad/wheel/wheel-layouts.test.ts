@@ -33,7 +33,7 @@ describe('wheel layouts', () => {
       }
     }
     const QUARTER = Math.PI / 2
-    expect(angles.get(VIEW_ACTION_IDS.chatTerminal)).toBe(0)
+    expect(angles.get(VIEW_ACTION_IDS.focusMode)).toBe(0)
     expect(angles.get(GO_ACTION_IDS.pages)).toBeCloseTo(QUARTER)
     expect(angles.get(GO_ACTION_IDS.new)).toBeCloseTo(2 * QUARTER)
     expect(angles.get(GO_ACTION_IDS.back)).toBeCloseTo(3 * QUARTER)
@@ -45,7 +45,7 @@ describe('wheel layouts', () => {
 
     for (const screen of SCREENS) {
       expect(goIds(screen), screen).toEqual([
-        VIEW_ACTION_IDS.chatTerminal,
+        VIEW_ACTION_IDS.focusMode,
         GO_ACTION_IDS.pages,
         GO_ACTION_IDS.new,
         GO_ACTION_IDS.back

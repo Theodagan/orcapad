@@ -16,6 +16,13 @@ import { useMobileSessionSidebar } from './tabs/use-mobile-session-sidebar'
 import { SidebarPageDragContext } from './tabs/sidebar-page-drag'
 import { useMobileSessionTabSummaryChannel } from './tabs/use-mobile-session-tab-summaries'
 import { useSessionRouteRequest } from './use-session-route-request'
+import { useRouter } from 'expo-router'
+import { useControllerBinding } from '../gamepad/controller-provider'
+import { useSessionControllerBinding } from '../gamepad/bindings/use-session-controller-binding'
+import { useWheelActions } from '../gamepad/bindings/use-wheel-actions'
+import { sessionWheelActions, viewWheelMenu } from '../gamepad/bindings/session-wheel-actions'
+import { useSessionChrome } from '../gamepad/session-chrome/use-session-chrome'
+import { useInputVisibility } from '../gamepad/input-visibility/use-input-visibility'
 
 export function MobileSessionSurface({ controller }: { controller: MobileSessionController }) {
   const styles = useThemedStyles(stylesSheet)
@@ -30,6 +37,84 @@ export function MobileSessionSurface({ controller }: { controller: MobileSession
   // A notification naming a tab here lands on that tab, not behind the sidebar.
   const paneRequest = useSessionRouteRequest('paneKey')
   const { open: sidebarOpen, docked: sidebarDocked, close: closeSidebar } = sidebar
+  const router = useRouter()
+  const { focus } = useControllerBinding()
+  const chrome = useSessionChrome()
+  const input = useInputVisibility()
+  const {
+    sessionTabs: tabs,
+    activeSessionTabId: activeTabId,
+    activeSessionTab,
+    handleCloseSessionTab,
+    setShowCreateTabDrawer,
+    worktreeId: sessionId
+  } = controller
+
+  useSessionControllerBinding({
+    sessionId,
+    tabs,
+    idOf: (tab) => tab.id,
+    activeTabId,
+    onSwitchTab: switchSessionTab,
+    onBack: () => router.back()
+  })
+
+  const sessionWheels = useMemo(() => {
+    const actions = sessionWheelActions({
+      canLaunchAgent: true,
+      onLaunchAgent: () => setShowCreateTabDrawer(true),
+      canCloseTab: activeSessionTab !== null,
+      // The app's own close path: it hands the terminal subscription over before the tab goes.
+      onCloseTab: () => {
+        if (activeSessionTab !== null) {
+          void handleCloseSessionTab(activeSessionTab)
+        }
+      },
+      canShowKeys: activeSessionTab?.type === 'terminal',
+      onShowKeys: () => {
+        if (chrome.shortcutsHidden) {
+          chrome.toggleShortcuts()
+        }
+        focus.focusZone('shortcuts')
+      },
+      keyboardShown: input.visible,
+      onToggleKeyboard: () => {
+        input.toggle()
+        if (!input.visible) {
+          input.beginTyping()
+        } else {
+          controller.dismissSoftwareKeyboard()
+        }
+      },
+      focusMode: chrome.focusMode,
+      onToggleFocusMode: chrome.toggleFocusMode,
+      shortcutsHidden: chrome.shortcutsHidden,
+      onToggleShortcuts: chrome.toggleShortcuts,
+      inputVisible: input.visible,
+      onToggleInput: input.toggle
+    })
+    return [...actions, viewWheelMenu(actions)]
+  }, [
+    activeSessionTab,
+    chrome,
+    controller.dismissSoftwareKeyboard,
+    focus,
+    handleCloseSessionTab,
+    input,
+    setShowCreateTabDrawer
+  ])
+  useWheelActions(sessionWheels)
+
+  // Focus mode and a hidden shortcut row belong to the session that set them.
+  const { reset: resetChrome } = chrome
+  const { reset: resetInput } = input
+  useEffect(
+    () => () => {
+      resetChrome()
+      resetInput()
+    },
+    [resetChrome, resetInput]
+  )
   useEffect(() => {
     if (paneRequest && sidebarOpen && !sidebarDocked) {
       closeSidebar()
