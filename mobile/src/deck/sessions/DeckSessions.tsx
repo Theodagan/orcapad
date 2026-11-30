@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useRouter } from 'expo-router'
-import { MobileStateView } from '../../components/MobileStateView'
+import { MobileStateView } from '../../components/feedback/MobileStateView'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { CarouselShell } from '../collections/CarouselShell'
 import { CardsLayout } from '../collections/layouts/CardsLayout'

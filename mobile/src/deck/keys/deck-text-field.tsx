@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from 'react'
-import { TextInput, type TextInput as TextInputHandle, type TextInputProps } from 'react-native'
+import { TextInput, type TextInputInstance, type TextInputProps } from 'react-native'
 import { useDeckTheme } from '../theme/deck-theme'
 
 /**
@@ -29,7 +29,7 @@ export function DeckTextField({
   editable?: boolean
   multiline?: boolean
   onSelectionChange?: TextInputProps['onSelectionChange']
-  forwardedRef?: RefObject<TextInputHandle | null>
+  forwardedRef?: RefObject<TextInputInstance | null>
 }): ReactNode {
   const theme = useDeckTheme()
   return (

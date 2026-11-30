@@ -52,7 +52,13 @@ const upstreamRoots = [srcRoot, join(mobileRoot, 'app')]
 const UPSTREAM_RAW_CONTROL_ALLOWANCES: readonly { readonly file: string; readonly name: string }[] =
   [
     // Ruby's file extension, in a list of source-file extensions.
-    { file: join(srcRoot, 'components', 'markdown-file-path-detection.ts'), name: 'rb' }
+    {
+      file: join(srcRoot, 'components', 'markdown', 'links', 'markdown-file-path-detection.ts'),
+      name: 'rb'
+    },
+    // Upstream's bot mascot art is named L2/R3 (its Zig models), not the controller's triggers.
+    { file: join(srcRoot, 'bots', 'mobile-bot-mascot-assets.ts'), name: 'l2' },
+    { file: join(srcRoot, 'bots', 'mobile-bot-mascot-assets.ts'), name: 'r3' }
   ]
 
 /** This file is the rule table, so it names every vocabulary the rules forbid elsewhere. */
@@ -593,7 +599,7 @@ describe('Controller boundary', () => {
     expect(
       mappingSetViolations(
         inputTestProbe,
-        `import { ${PRD_SET} } from './a'\nimport { ${PROVISIONAL_SET} } from './b'`
+        `import { ${PRD_SET} } from './action-refusal'\nimport { ${PROVISIONAL_SET} } from './bindings'`
       )
     ).toEqual([`a test may reach one of them, not both — ${MAPPING_SET_RULE}`])
     expect(

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import { TERMINAL_ACCESSORY_KEY_DEFINITIONS } from '../../terminal/terminal-key-definitions'
+import { TERMINAL_ACCESSORY_KEY_DEFINITIONS } from '../../terminal/key-input/terminal-key-definitions'
 import { FOCUS_PRIORITY } from '../focus/focus-zones'
 import { DO_ACTION_IDS } from './wheel-action-ids'
 import type { WheelActionBinding } from '../wheel/wheel-registry'

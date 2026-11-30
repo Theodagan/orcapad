@@ -1,8 +1,9 @@
 import { useSyncExternalStore, type ReactNode } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { View } from 'react-native'
 import { useControllerBinding } from '../controller-provider'
 import type { FocusZone } from '../focus/focus-zones'
-import { colors, radii } from '../../theme/mobile-theme'
+import { radii } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 
 /**
  * The border that says which zone the pad is pointed at (`005` USE-R4). One accent for every zone,
@@ -23,6 +24,8 @@ export function ZoneFrame({ zone }: { readonly zone: FocusZone }): ReactNode {
     () => false
   )
 
+  const styles = useThemedStyles(stylesSheet)
+
   if (!connected || !framed) {
     return null
   }
@@ -37,11 +40,12 @@ export function ZoneFrame({ zone }: { readonly zone: FocusZone }): ReactNode {
   )
 }
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   frame: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    inset: 0,
     borderColor: colors.accentBlue,
     borderRadius: radii.control,
     borderWidth: 2
   }
-})
+}))

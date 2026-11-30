@@ -1,13 +1,15 @@
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
-import { MobileStateView } from '../../components/MobileStateView'
+import { MobileStateView } from '../../components/feedback/MobileStateView'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { saveTerminalTextScale } from '../../storage/preferences'
-import { TerminalPaneView } from '../../terminal/session/TerminalPaneView'
+import { TerminalPaneView } from '../../terminal/session/pane-layout/TerminalPaneView'
 import type { MobileSessionController } from '../../session/use-mobile-session-controller'
+import { useMobileTerminalLinkOpen } from '../../terminal/session/links/use-mobile-terminal-link-open'
 
 export function DeckTerminal({ controller }: { controller: MobileSessionController }): ReactNode {
   const t = useMobileTranslation()
+  const terminalLinks = useMobileTerminalLinkOpen(controller, undefined)
   const activeTab = controller.activeSessionTab
   const handle =
     controller.activeHandle ?? (activeTab?.type === 'terminal' ? activeTab.terminal : null)
@@ -31,7 +33,9 @@ export function DeckTerminal({ controller }: { controller: MobileSessionControll
         title={terminal.title}
         onFrame={controller.notifyTerminalPaneFrame}
         terminalTheme={terminal.terminalTheme}
+        hostSettings={controller.terminalHostSettings}
         textScale={controller.terminalTextScale}
+        fontStyle={controller.terminalFontStyle}
         onTextScaleChange={(scale) => {
           controller.terminalTextScaleRevisionRef.current += 1
           controller.setTerminalTextScale(scale)
@@ -53,8 +57,9 @@ export function DeckTerminal({ controller }: { controller: MobileSessionControll
         onTerminalInteraction={controller.handleTerminalInteraction}
         onTerminalTap={controller.handleTerminalTap}
         onFileTap={controller.handleFileTap}
-        onOpenUrl={controller.handleTerminalOpenUrl}
+        onOpenUrl={terminalLinks.handleTerminalOpenUrl}
       />
+      {terminalLinks.terminalLinkSheet}
     </View>
   )
 }

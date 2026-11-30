@@ -1,5 +1,5 @@
 import { setImmediate } from 'node:timers/promises'
-import { waitForPromiseWithSignal } from '../../../../shared/abort-signal-reason'
+import { waitForPromiseWithSignal } from '../../../../shared/concurrency/abort-signal-reason'
 import type { CodexAppServerConnection } from '../../app-server/codex-app-server-connection-types'
 import { CODEX_RESTORE_MAX_OPERATIONS } from '../journal/codex-structured-journal-translation-restore'
 import {
@@ -113,7 +113,10 @@ export async function discoverCodexHistory(
         turn.items.some((item) => readCodexJournalRecord(item).type === 'agentMessage')
       if (
         !selectCodexHistoryTurn(turn, anchor) ||
-        (anchor.known.has(id) && anchor.terminal?.has(id) && !missingAnswer)
+        (anchor.known.has(id) &&
+          anchor.terminal?.has(id) &&
+          !missingAnswer &&
+          !anchor.openTools?.has(id))
       ) {
         continue
       }

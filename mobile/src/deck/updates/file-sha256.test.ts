@@ -17,7 +17,7 @@ function source(bytes: Uint8Array, reportedSize = bytes.length): ByteSource {
   let offset = 0
   return {
     size: reportedSize,
-    read(count) {
+    async read(count) {
       const chunk = bytes.subarray(offset, offset + count)
       offset += chunk.length
       return chunk

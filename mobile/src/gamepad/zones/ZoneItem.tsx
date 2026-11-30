@@ -6,7 +6,7 @@ import {
   type ReactNode,
   type RefObject
 } from 'react'
-import type { View } from 'react-native'
+import type { HostInstance } from 'react-native'
 import { useControllerBinding } from '../controller-provider'
 import { useNativeFocus } from '../focus/native-focus'
 import { useControllerScreenActive } from '../focus/screen-focus-gate'
@@ -37,7 +37,7 @@ export type ZoneItemProps = {
   readonly onReveal?: () => void
   readonly children: (state: {
     readonly focused: boolean
-    readonly focusRef: RefObject<View | null>
+    readonly focusRef: RefObject<HostInstance | null>
   }) => ReactNode
 }
 

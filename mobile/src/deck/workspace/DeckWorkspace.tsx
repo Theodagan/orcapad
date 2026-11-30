@@ -1,9 +1,9 @@
 import { useMemo, type ReactNode } from 'react'
 import { Text, View, useWindowDimensions } from 'react-native'
 import { useLocalSearchParams, usePathname, useRouter } from 'expo-router'
-import { MobileStateView } from '../../components/MobileStateView'
+import { MobileStateView } from '../../components/feedback/MobileStateView'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { getMobileSessionTabTitle } from '../../terminal/session/mobile-terminal-tab-agent'
+import { getMobileSessionTabTitle } from '../../session/tabs/mobile-terminal-tab-agent'
 import type { MobileSessionTab } from '../../session/tabs/mobile-session-tabs'
 import { useMobileSessionController } from '../../session/use-mobile-session-controller'
 import { DeckShell } from '../DeckShell'
@@ -92,7 +92,7 @@ export function DeckWorkspace(): ReactNode {
               id={`workspace-item:${tab.id}`}
               order={index}
               onActivate={() => selectItem(tab.id)}
-              accessibilityLabel={getMobileSessionTabTitle(tab)}
+              accessibilityLabel={getMobileSessionTabTitle(tab, t)}
             >
               <Text
                 style={{
@@ -100,7 +100,7 @@ export function DeckWorkspace(): ReactNode {
                   fontSize: theme.text.body
                 }}
               >
-                {getMobileSessionTabTitle(tab)}
+                {getMobileSessionTabTitle(tab, t)}
               </Text>
             </FocusableOrca>
           ))}
@@ -122,7 +122,7 @@ export function DeckWorkspace(): ReactNode {
         items={items.map((tab) => ({
           id: tab.id,
           titleKey: 'deck.panel.items',
-          title: getMobileSessionTabTitle(tab)
+          title: getMobileSessionTabTitle(tab, t)
         }))}
         selectedItemId={active?.id ?? null}
         onSelectItem={selectItem}
@@ -146,7 +146,7 @@ export function DeckWorkspace(): ReactNode {
         ) : (
           <View style={{ flex: 1 }}>
             <MobileStateView
-              title={getMobileSessionTabTitle(active)}
+              title={getMobileSessionTabTitle(active, t)}
               message={itemDetail(active, controller.worktreeName)}
             />
             {(active.type === 'terminal' || active.type === 'agent-session') && (

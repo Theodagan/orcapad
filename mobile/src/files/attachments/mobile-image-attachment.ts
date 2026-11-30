@@ -1,9 +1,12 @@
-import { separateImagePasteFromFollowingText } from '../../../../src/shared/image-paste-following-text'
+import { separateImagePasteFromFollowingText } from '../../../../src/shared/terminal/input/image-paste-following-text'
 import {
   buildMobileTerminalImagePastePayload,
   saveMobileClipboardImageAsTempFile
 } from './mobile-clipboard-image'
-import type { MobileImageSource, PickedMobileImage } from '../../platform/media-picker-contract'
+import type {
+  MobileImageSource,
+  PickedMobileImage
+} from '../../platform/media-picking/media-picker-contract'
 import { nativeChatTerminalWrite } from '../../terminal/session/mobile-session-terminal-operations'
 import type { MobileClipboardImageRpcSender } from './mobile-clipboard-image-operations'
 
@@ -17,7 +20,9 @@ export type AttachMobileImageDeps = {
   readonly pickImage: (source: MobileImageSource) => Promise<PickedMobileImage | null>
   // Start spinner only after selection; the OS picker may remain open a long time.
   readonly onUploadStart?: () => void
+  readonly fitImage?: (image: PickedMobileImage) => Promise<PickedMobileImage>
   readonly beforeTerminalSend?: (terminal: string) => Promise<boolean>
+  readonly isCurrent?: () => boolean
 }
 
 export async function attachMobileImageToTerminal(
@@ -30,15 +35,21 @@ export async function attachMobileImageToTerminal(
     getConnectionId,
     pickImage,
     onUploadStart,
-    beforeTerminalSend
+    fitImage,
+    beforeTerminalSend,
+    isCurrent = () => true
   }: AttachMobileImageDeps
 ): Promise<boolean> {
-  const picked = await pickImage(source)
-  if (!picked) {
+  const pickedImage = await pickImage(source)
+  if (!pickedImage || !isCurrent()) {
     return false
   }
   onUploadStart?.()
+  const picked = fitImage ? await fitImage(pickedImage) : pickedImage
   const connectionId = await getConnectionId()
+  if (!isCurrent()) {
+    return false
+  }
   const imagePath = await saveMobileClipboardImageAsTempFile(client, picked.base64, {
     connectionId,
     fileName: picked.fileName
@@ -48,7 +59,11 @@ export async function attachMobileImageToTerminal(
     buildMobileTerminalImagePastePayload(imagePath, agent),
     true
   )
-  if (beforeTerminalSend && !(await beforeTerminalSend(terminal))) {
+  if (
+    !isCurrent() ||
+    (beforeTerminalSend && !(await beforeTerminalSend(terminal))) ||
+    !isCurrent()
+  ) {
     return false
   }
   const response = await nativeChatTerminalWrite.request(client, {

@@ -13,7 +13,8 @@ import { isRunnableAction, type WheelRegistry } from './wheel/wheel-registry'
 import { useSessionChrome } from './session-chrome/use-session-chrome'
 import type { FocusZone } from './focus/focus-zones'
 import { useWheelOpen, type WheelViewSource } from './wheel/wheel-view-store'
-import { colors, radii, spacing, typography } from '../theme/mobile-theme'
+import { radii, spacing, typography } from '../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 
 /**
  * What the buttons do on whatever has focus. The pad has no labels on it, and a controller-first
@@ -79,6 +80,7 @@ export function ActionHintBar({
   const { reachable, labels, focusedZone, zones } = useFocusSnapshot()
   const dictation = useActiveDictation()
   const insets = useSafeAreaInsets()
+  const styles = useThemedStyles(stylesSheet)
 
   // Dictation is the session's, not a surface's: offered whenever it could start (words have
   // somewhere to land) or must be able to stop (the microphone is live).
@@ -131,7 +133,7 @@ export function ActionHintBar({
   )
 }
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   bar: {
     alignItems: 'center',
     backgroundColor: colors.bgPanel,
@@ -167,4 +169,4 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textTransform: 'uppercase'
   }
-})
+}))

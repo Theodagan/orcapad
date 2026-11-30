@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react'
-import type { View } from 'react-native'
+import type { HostInstance } from 'react-native'
 import { useControllerBinding } from '../controller-provider'
 
 /**
@@ -19,9 +19,9 @@ import { useControllerBinding } from '../controller-provider'
  */
 const SHEET_SETTLE_MS = 150
 
-export function useModalNativeFocus(active: boolean): RefObject<View | null> {
+export function useModalNativeFocus(active: boolean): RefObject<HostInstance | null> {
   const { connected, requestNativeFocus } = useControllerBinding()
-  const ref = useRef<View | null>(null)
+  const ref = useRef<HostInstance | null>(null)
   useEffect(() => {
     if (!active || !connected) {
       return

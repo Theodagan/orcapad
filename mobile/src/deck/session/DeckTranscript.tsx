@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, type ReactNode } from 'react'
-import { ScrollView } from 'react-native'
-import { MobileStateView } from '../../components/MobileStateView'
+import { ScrollView, type ScrollViewInstance } from 'react-native'
+import { MobileStateView } from '../../components/feedback/MobileStateView'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import type { MobileNativeChatController } from '../../session/native-chat/mobile-native-chat-controller-contract'
-import { MobileNativeChatMessage } from '../../session/native-chat/transcript/MobileNativeChatMessage'
+import { MobileNativeChatMessage } from '../../session/native-chat/transcript/messages/MobileNativeChatMessage'
 import { useDeckScrollRegistration } from '../controller/deck-scroll-registration'
 import { useDeckTheme } from '../theme/deck-theme'
 
@@ -14,7 +14,7 @@ export function DeckTranscript({
 }): ReactNode {
   const t = useMobileTranslation()
   const theme = useDeckTheme()
-  const scroll = useRef<ScrollView>(null)
+  const scroll = useRef<ScrollViewInstance | null>(null)
   const offset = useRef(0)
   const session = controller.nativeChatSession
   useDeckScrollRegistration(

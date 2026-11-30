@@ -1,9 +1,9 @@
 import { useEffect, type ReactNode } from 'react'
 import { useWindowDimensions, View } from 'react-native'
 import { useLocalSearchParams, usePathname, useRouter } from 'expo-router'
-import { MobileStateView } from '../../components/MobileStateView'
+import { MobileStateView } from '../../components/feedback/MobileStateView'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { getMobileSessionTabTitle } from '../../terminal/session/mobile-terminal-tab-agent'
+import { getMobileSessionTabTitle } from '../../session/tabs/mobile-terminal-tab-agent'
 import { useMobileSessionController } from '../../session/use-mobile-session-controller'
 import { DeckTranscript } from './DeckTranscript'
 import { DeckTerminal } from './DeckTerminal'
@@ -58,7 +58,7 @@ export function DeckSession(): ReactNode {
           {
             id: active.id,
             titleKey: 'deck.panel.sessionLog',
-            title: getMobileSessionTabTitle(active),
+            title: getMobileSessionTabTitle(active, t),
             route: sessionRoute
           }
         ]
@@ -87,12 +87,12 @@ export function DeckSession(): ReactNode {
           host: controller.hostId,
           project: context.projectId,
           workspace: controller.worktreeName,
-          session: active ? getMobileSessionTabTitle(active) : null
+          session: active ? getMobileSessionTabTitle(active, t) : null
         }}
         items={items.map((tab) => ({
           id: tab.id,
           titleKey: 'deck.panel.items',
-          title: getMobileSessionTabTitle(tab)
+          title: getMobileSessionTabTitle(tab, t)
         }))}
         selectedItemId={active?.id ?? null}
         onSelectItem={(id) => {

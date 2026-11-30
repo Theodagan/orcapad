@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore, type ReactNode } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
-import { colors, radii, spacing, typography } from '../../theme/mobile-theme'
+import { Text, View } from 'react-native'
+import { radii, spacing, typography } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import type { ActionRefusalStore } from './action-refusal-store'
 
 const VISIBLE_MS = 1800
@@ -8,6 +9,7 @@ const VISIBLE_MS = 1800
 /** A short line for a refused button press. Takes no touches and clears itself. */
 export function ActionRefusalNotice({ store }: { readonly store: ActionRefusalStore }): ReactNode {
   const refusal = useSyncExternalStore(store.subscribe, store.current)
+  const styles = useThemedStyles(stylesSheet)
 
   useEffect(() => {
     if (refusal === null) {
@@ -27,7 +29,7 @@ export function ActionRefusalNotice({ store }: { readonly store: ActionRefusalSt
   )
 }
 
-const styles = StyleSheet.create({
+const stylesSheet = themedStyleSheet((colors) => ({
   notice: {
     backgroundColor: colors.bgRaised,
     borderColor: colors.borderSubtle,
@@ -37,4 +39,4 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm
   },
   text: { color: colors.textSecondary, fontSize: typography.metaSize }
-})
+}))

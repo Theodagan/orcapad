@@ -12,9 +12,10 @@ import {
   selectAgentsNeedingYou,
   type AgentStatusGroup
 } from '../../agents/agent-list-rows'
-import { getActiveProviderRateLimits, type AccountsSnapshot } from '../../components/AccountUsage'
-import { MobileStateView } from '../../components/MobileStateView'
-import { WorktreeAgentList } from '../../components/WorktreeAgentList'
+import { getActiveProviderRateLimits } from '../../accounts/usage/usage-selectors'
+import type { AccountsSnapshot } from '../../accounts/accounts-snapshot'
+import { MobileStateView } from '../../components/feedback/MobileStateView'
+import { WorktreeAgentList } from '../../worktree/agent-lineage/presentation/WorktreeAgentList'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { FocusableOrca } from '../focus/focusable-orca'
 import { useDeckHostData, type DeckHostData } from '../host/use-deck-host-data'

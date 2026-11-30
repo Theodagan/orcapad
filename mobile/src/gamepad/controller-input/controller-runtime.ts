@@ -1,4 +1,4 @@
-import { AppState, findNodeHandle, Platform, type View } from 'react-native'
+import { AppState, findNodeHandle, Platform, type HostInstance } from 'react-native'
 import { orcaGamepad } from '../../../modules/orca-gamepad'
 import type { ControllerReader } from './controller-reader'
 import {
@@ -34,7 +34,7 @@ export type ControllerRuntime = {
    * scroll-into-view follow the pad's cursor. Best effort, and inert without the native call.
    * `within` focuses the first control inside the view instead, which is how a sheet is entered.
    */
-  readonly requestNativeFocus: (node: View | null, within?: boolean) => void
+  readonly requestNativeFocus: (node: HostInstance | null, within?: boolean) => void
   /** Hides or restores Android system bars (status and gesture/navigation bars). Inert without native module. */
   readonly setImmersive: (enabled: boolean) => void
   /** Android's own focus, for screens no surface binds: one D-pad step, or a press on it. */
@@ -90,7 +90,7 @@ function nativeFocusRequester(
       return
     }
     const tag = findNodeHandle(node)
-    if (tag !== null) {
+    if (tag != null) {
       request(tag).catch(() => {})
     }
   }

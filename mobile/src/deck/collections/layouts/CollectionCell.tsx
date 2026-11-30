@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Text, View } from 'react-native'
-import { AgentStateDot } from '../../../components/AgentStateDot'
+import { AgentStateDot } from '../../../agents/presentation/AgentStateDot'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { FocusableOrca } from '../../focus/focusable-orca'
 import { useDeckTheme } from '../../theme/deck-theme'

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { compareAppVersions } from '../../../src/shared/app-version'
+import { compareAppVersions } from '../../../src/shared/app-lifecycle/identity/app-version'
 import {
   isNewerReleaseVersion,
   type AppUpdateCheckResult,

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Text, View } from 'react-native'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { MobileSegmentedControl } from '../../components/MobileSegmentedControl'
+import { MobileSegmentedControl } from '../../components/controls/MobileSegmentedControl'
 import type { DeckContext } from '../context/deck-context'
 import { FocusableOrca } from '../focus/focusable-orca'
 import { useDeckTheme } from '../theme/deck-theme'

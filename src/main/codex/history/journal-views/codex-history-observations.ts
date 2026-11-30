@@ -8,7 +8,7 @@ import {
   agentJournalSubmissionKey
 } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import type { AgentJournalItemIdentity } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
-import type { StructuredAgentSessionTransitionJournal } from '../../../native-chat/agent-session-wire/journal-ingress/structured-agent-session-transition'
+import type { JournalHistoryItems } from '../../../native-chat/agent-session-journal/journal-history-items'
 import {
   codexNonMessageIdentity,
   isCodexMessageItemType,
@@ -33,7 +33,7 @@ import { readCodexJournalRecord } from '../../structured/journal/codex-structure
 export function createCodexHistoryObservations(input: {
   sessionId: string
   threadId: string
-  journal: StructuredAgentSessionTransitionJournal
+  journal: JournalHistoryItems
   nativePromptKeys: Pick<ReadonlySet<string>, 'has'>
   check: () => void
   retainedHelperBytes: () => number
@@ -89,6 +89,8 @@ export function createCodexHistoryObservations(input: {
           .filter((key) => turn[key] != null)
           .map((key) => [key, turn[key]])
       )
+      // A saved start is Orca's receipt time, which rarely equals Codex's: its status still counts.
+      target.reported = next.status ?? target.reported
       const constraints = { ...target.source, ...savedTurnFacts(target.saved) }
       const validTurn =
         compatibleHistoryStatus(constraints.status, next.status) &&

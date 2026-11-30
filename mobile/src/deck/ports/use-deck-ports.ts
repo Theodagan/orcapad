@@ -1,4 +1,4 @@
-import { HOST_LIST_TARGET, NO_HOST_LIST_INPUT } from '../../host-screen/host-list-queries'
+import { HOST_LIST_TARGET, NO_HOST_LIST_INPUT } from '../../host-screen/catalog/host-list-queries'
 import { defineHostQuery, useHostQuery } from '../../query/host-query'
 import { lenientList, lenientNumber, lenientRecord, lenientText } from '../host/lenient-host-data'
 import type { DeckHostData } from '../host/use-deck-host-data'

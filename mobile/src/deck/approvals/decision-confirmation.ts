@@ -1,4 +1,4 @@
-import type { MobileChatPermission } from '../../session/native-chat/input/mobile-native-chat-permission'
+import type { MobileChatPermission } from '../../session/native-chat/input/prompts/mobile-native-chat-permission'
 
 export type DecisionOption = MobileChatPermission['options'][number]
 export type DecisionConfirmation = {

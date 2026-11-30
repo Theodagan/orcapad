@@ -1,6 +1,6 @@
 import { act, create } from 'react-test-renderer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { ViewToken } from 'react-native'
+import type { ListViewToken } from 'react-native'
 import { useSelectionReveal } from './use-selection-reveal'
 
 vi.mock('react-native', () => ({}))
@@ -43,7 +43,7 @@ function mount(initialSelected: string | null) {
       act(() => {
         renderer?.unmount()
       }),
-    report: (...tokens: ViewToken<Row>[]) =>
+    report: (...tokens: ListViewToken[]) =>
       act(() => {
         reveal?.onViewableItemsChanged({ changed: tokens })
       }),

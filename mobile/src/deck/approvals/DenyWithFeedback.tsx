@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Text, View } from 'react-native'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import type { MobileChatPermission } from '../../session/native-chat/input/mobile-native-chat-permission'
+import type { MobileChatPermission } from '../../session/native-chat/input/prompts/mobile-native-chat-permission'
 import { FocusableOrca } from '../focus/focusable-orca'
 import { DeckTextField } from '../keys/deck-text-field'
 import { useDeckTheme } from '../theme/deck-theme'

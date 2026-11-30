@@ -42,14 +42,14 @@ function controllerSources(): { path: string; source: string }[] {
 /** Everything that owns a notification concern, by the module path a reimplementation would copy. */
 const NOTIFICATION_OWNERS = [
   'notifications/push-registration',
-  'notifications/push-background-dismissal',
-  'notifications/push-receive',
-  'notifications/notification-routing',
-  'notifications/desktop-notification-channel',
-  'notifications/android-foreground-push',
-  'notifications/native-notification-data',
-  'notifications/notification-viewing-policy',
-  'notifications/use-open-notification-route'
+  'notifications/dismissal/push-background-dismissal',
+  'notifications/foreground-delivery/push-receive',
+  'notifications/navigation/notification-routing',
+  'notifications/foreground-delivery/desktop-notification-channel',
+  'notifications/foreground-delivery/android-foreground-push',
+  'notifications/payload-identity/native-notification-data',
+  'notifications/delivery-policy/notification-viewing-policy',
+  'notifications/navigation/use-open-notification-route'
 ]
 
 describe('the controller layer leaves notifications alone', () => {
