@@ -87,11 +87,6 @@ describe('buttons', () => {
     ])
   })
 
-  it('leaves both stick clicks inert (CTRL-R1, 005)', () => {
-    expect(resolve(idle, sample({ l3: 1 }))).toEqual([])
-    expect(resolve(idle, sample({ r3: 1 }))).toEqual([])
-  })
-
   it('publishes nothing at all while disconnected', () => {
     expect(resolve(idle, sample({ a: 1 }, {}, false))).toEqual([])
   })
@@ -369,14 +364,6 @@ describe('Y: a tap that toggles dictation, and the workspace chord (005 USE-R7)'
     resolver(down(0, {}))
     resolver(down(10, { y: 1 }), { captured: false })
     expect(resolver(down(60, {}), { captured: true })).toEqual([])
-  })
-
-  it('leaves R3 inert, not an alias for the tap', () => {
-    const resolver = createControllerIntentResolver()
-
-    resolver(down(0, {}))
-    expect(resolver(down(10, { r3: 1 }))).toEqual([])
-    expect(resolver(down(40, {}))).toEqual([])
   })
 })
 

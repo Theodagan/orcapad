@@ -61,6 +61,17 @@ export function WheelCard({
   )
 }
 
+function keyedPreviewValues<T extends string | number>(
+  values: readonly T[]
+): { id: string; value: T }[] {
+  const occurrences = new Map<T, number>()
+  return values.map((value) => {
+    const occurrence = occurrences.get(value) ?? 0
+    occurrences.set(value, occurrence + 1)
+    return { id: `${value}:${occurrence}`, value }
+  })
+}
+
 function PreviewBlock({ preview }: { readonly preview: WheelItemPreview }): ReactNode {
   const styles = useThemedStyles(stylesSheet)
   switch (preview.kind) {
@@ -87,9 +98,9 @@ function PreviewBlock({ preview }: { readonly preview: WheelItemPreview }): Reac
     case 'letters':
       return (
         <View style={[styles.preview, styles.letters]}>
-          {preview.letters.map((letter, index) => (
-            <Text key={`${letter}:${index}`} style={styles.letter}>
-              {letter}
+          {keyedPreviewValues(preview.letters).map((letter) => (
+            <Text key={letter.id} style={styles.letter}>
+              {letter.value}
             </Text>
           ))}
         </View>
@@ -97,10 +108,10 @@ function PreviewBlock({ preview }: { readonly preview: WheelItemPreview }): Reac
     case 'sparkline':
       return (
         <View testID="wheel-card:sparkline" style={[styles.preview, styles.sparkline]}>
-          {preview.points.map((point, index) => (
+          {keyedPreviewValues(preview.points).map((point) => (
             <View
-              key={index}
-              style={[styles.sparkBar, { height: Math.max(2, Math.round(point * 24)) }]}
+              key={point.id}
+              style={[styles.sparkBar, { height: Math.max(2, Math.round(point.value * 24)) }]}
             />
           ))}
         </View>

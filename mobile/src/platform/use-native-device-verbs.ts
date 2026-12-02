@@ -1,4 +1,10 @@
 import { useEffect, useMemo } from 'react'
+import { AppState, Platform } from 'react-native'
+import { orcaGamepad } from '../../modules/orca-gamepad'
+import {
+  BRIDGE_CONTROLLER_IMMERSIVE_VERB,
+  controllerImmersiveParamsSchema
+} from '../mobile-web-shell/bridge/native-capabilities/bridge-controller-immersive'
 import type { BridgeNativeVerb } from '../mobile-web-shell/bridge/native-capabilities/bridge-native-verbs'
 import type { BRIDGE_STORE_VERB } from '../mobile-web-shell/bridge/native-capabilities/bridge-store-verb'
 import { useMediaHandleRegistry } from '../mobile-web-shell/native-capabilities/use-media-handle-registry'
@@ -49,8 +55,49 @@ export function useNativeDeviceVerbs(
     [sessionId]
   )
   useEffect(() => () => speech.dispose(), [speech])
+  const immersive = useMemo(() => {
+    return recomputeOn([sessionId], () => {
+      let enabled = false
+      const apply = async (next: boolean): Promise<{ applied: boolean }> => {
+        if (Platform.OS !== 'android' || !orcaGamepad?.setImmersive) {
+          return { applied: false }
+        }
+        await orcaGamepad.setImmersive(next)
+        enabled = next
+        return { applied: true }
+      }
+      return {
+        apply,
+        restore: () => {
+          if (enabled) {
+            void apply(true).catch(() => {})
+          }
+        },
+        dispose: () => {
+          enabled = false
+          void apply(false).catch(() => {})
+        }
+      }
+    })
+  }, [sessionId])
+  useEffect(() => {
+    const resumed = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        immersive.restore()
+      }
+    })
+    const focused = AppState.addEventListener('focus', immersive.restore)
+    return () => {
+      resumed.remove()
+      focused.remove()
+      immersive.dispose()
+    }
+  }, [immersive])
   return useMemo(
     () => (verb, params) => {
+      if (verb === BRIDGE_CONTROLLER_IMMERSIVE_VERB) {
+        return immersive.apply(controllerImmersiveParamsSchema.parse(params).enabled)
+      }
       if (verb === 'native.clipboard.write' || verb === 'native.clipboard.read') {
         return serveNativeClipboardVerb(verb, params)
       }
@@ -79,6 +126,6 @@ export function useNativeDeviceVerbs(
       }
       return verb.startsWith('native.audio.') ? audio.serve(verb, params) : serveMedia(verb, params)
     },
-    [audio, hostId, serveMedia, speech]
+    [audio, hostId, immersive, serveMedia, speech]
   )
 }

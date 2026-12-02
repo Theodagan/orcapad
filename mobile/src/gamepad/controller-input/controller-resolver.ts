@@ -68,6 +68,12 @@ export function resolveControllerIntents(
   }
   const intents: ControllerIntent[] = []
   const chordHeld = isDown(next, CHORD_BUTTON)
+  if (wentDown(previous, next, 'l3')) {
+    intents.push({ kind: 'wheel-click', wheel: 1 })
+  }
+  if (wentDown(previous, next, 'r3')) {
+    intents.push({ kind: 'wheel-click', wheel: 2 })
+  }
 
   for (const binding of PRD_CONTROLLER_BINDINGS) {
     if (binding.kind === 'button') {

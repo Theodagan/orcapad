@@ -16,12 +16,12 @@ import { axisOf } from './sample-edges'
 type Trigger = 'l2' | 'r2'
 
 const TRIGGERS: readonly Trigger[] = ['l2', 'r2']
-const INTENT_OF: Record<Trigger, Extract<ControllerIntent, { kind: 'confirm' | 'back' }>> = {
-  r2: { kind: 'confirm' },
-  l2: { kind: 'back' }
+const INTENT_OF: Record<Trigger, Extract<ControllerIntent, { kind: 'wheel-trigger' }>> = {
+  r2: { kind: 'wheel-trigger', side: 'right' },
+  l2: { kind: 'wheel-trigger', side: 'left' }
 }
 const TRIGGER_OF_SCROLL = { up: 'l2', down: 'r2' } as const satisfies Record<string, Trigger>
-const FIRM_PULL = 0.5
+const FIRM_PULL = 0.75
 /** A fired trigger re-arms only well below the fire level, so a pull jittering at 0.5 fires once. */
 const REARM_BELOW = 0.3
 
@@ -62,8 +62,6 @@ export function createWheelTriggerSteering(): WheelTriggerSteering {
         if (captured || spent.has(TRIGGER_OF_SCROLL[intent.direction])) {
           continue
         }
-      } else if (captured && (intent.kind === 'confirm' || intent.kind === 'back')) {
-        continue
       }
       steered.push(intent)
     }

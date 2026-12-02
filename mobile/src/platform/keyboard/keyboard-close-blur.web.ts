@@ -1,6 +1,7 @@
 import { Keyboard } from 'react-native'
 import { hostOs } from '../host-os.web'
 import { subscribeSoftKeyboard } from './keyboard-occlusion.web'
+import { pageImeSuppressed } from '../../gamepad/keys/page-text-input'
 
 // Chromium hides the IME itself to show a tapped autocorrected word's menu; Back comes with no touch.
 const FIELD_TAP_HIDE_WINDOW_MS = 1000
@@ -12,6 +13,9 @@ const HARDWARE_KEY_CLOSE_WINDOW_MS = 1000
 
 // Android raises the IME only for a new focus session, as for the terminal live input.
 function reopenKeyboard(field: HTMLElement): void {
+  if (pageImeSuppressed()) {
+    return
+  }
   if (document.activeElement === field) {
     field.blur()
     field.focus()
@@ -49,6 +53,9 @@ export function startBlurringOnKeyboardClose(): void {
   subscribeSoftKeyboard(
     () => clearTimeout(pendingBlur),
     () => {
+      if (pageImeSuppressed()) {
+        return
+      }
       const closedAt = performance.now()
       const field = document.activeElement
       const touch = lastTouch
@@ -67,7 +74,7 @@ export function startBlurringOnKeyboardClose(): void {
           // hardware keys while composing), is a hardware keyboard still typing.
           const hardwareTyping =
             lastPhysicalKeyAt >= closedAt - HARDWARE_KEY_CLOSE_WINDOW_MS || lastKeyAt > closedAt
-          if (document.activeElement === field && !hardwareTyping) {
+          if (!pageImeSuppressed() && document.activeElement === field && !hardwareTyping) {
             Keyboard.dismiss()
           }
         }, IME_SWITCH_WINDOW_MS)

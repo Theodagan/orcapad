@@ -56,6 +56,7 @@ export type DictationReader = Pick<ActiveDictationRegistry, 'subscribe' | 'curre
 export type ControllerContextValue = {
   readonly support: ControllerSupport
   readonly connected: boolean
+  readonly delegateInput: () => () => void
   /** The live samples, for a surface whose bindings the resolver's table cannot express (the deck). */
   readonly reader: ControllerReader
   /** Returns the unregister function; a surface calls it on unmount. */
@@ -159,6 +160,7 @@ export function useController(): ControllerContextValue {
 const INERT_CONTROLLER: ControllerContextValue = {
   support: 'unavailable',
   connected: false,
+  delegateInput: () => () => {},
   reader: createAbsentControllerReader(),
   registerFocusTarget: () => () => {},
   activateFocusTarget: () => {},
@@ -191,6 +193,7 @@ export function useActiveDictation(): ActiveDictation | null {
 }
 
 export type ControllerProviderProps = {
+  readonly onInputDelegationChange?: () => () => void
   readonly children?: ReactNode
   /** CTRL-T4 supplies the native module; without one the layer is inert, never broken. */
   readonly reader?: ControllerReader
@@ -235,7 +238,8 @@ export function ControllerProvider({
   lookupWheelAction,
   onActionRefused,
   activeDictation,
-  requestNativeFocus
+  requestNativeFocus,
+  onInputDelegationChange
 }: ControllerProviderProps): ReactNode {
   const activeReader = useMemo(() => reader ?? createAbsentControllerReader(), [reader])
   const registry = useMemo(() => createFocusRegistry(), [])
@@ -308,6 +312,12 @@ export function ControllerProvider({
   const zoneItems = useMemo(() => createZoneItemStore(registry), [registry])
   const inputVisibility = useMemo(() => createInputVisibilityStore(), [])
   const sessionChrome = useMemo(() => createSessionChromeStore(), [])
+  useEffect(() => {
+    if (!connected) {
+      sessionChrome.reset()
+      inputVisibility.reset()
+    }
+  }, [connected, sessionChrome, inputVisibility])
 
   const dictation = useMemo<DictationReader>(
     () => activeDictation ?? INERT_DICTATION,
@@ -318,6 +328,7 @@ export function ControllerProvider({
     () => ({
       support,
       connected,
+      delegateInput: onInputDelegationChange ?? noWheelRegistration,
       reader: activeReader,
       registerFocusTarget: registry.register,
       activateFocusTarget: registry.activate,
@@ -335,6 +346,7 @@ export function ControllerProvider({
     [
       support,
       connected,
+      onInputDelegationChange,
       activeReader,
       registry,
       registerWheelAction,

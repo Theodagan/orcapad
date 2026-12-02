@@ -10,7 +10,7 @@ import {
   parseMenuKey
 } from './wheel-menu'
 import { resolveSegments, type WheelPresetDefinition } from './wheel-preset'
-import { createDialSteering } from './dial-steering'
+import { createDialSteering, type DialSteering } from './dial-steering'
 import { describeWheel } from './wheel-describe'
 import { createMenuLoader } from './wheel-menu-loading'
 import { isMenuBinding, type WheelRegistry } from './wheel-registry'
@@ -39,7 +39,8 @@ export type { WheelView, WheelViewSource } from './wheel-view-store'
  * react to a pad that is, for the moment, steering a menu.
  */
 
-export type WheelController = {
+export type WheelController = Pick<DialSteering, 'step' | 'pick' | 'commit'> & {
+  readonly back: () => void
   readonly view: WheelViewSource
   /** True when the wheel took the intent, so the focused surface must not also see it. */
   readonly intercept: (intent: ControllerIntent) => boolean
@@ -47,10 +48,6 @@ export type WheelController = {
   readonly isOpen: () => boolean
   /** Cancels an open wheel, for a controller that went away mid-gesture. */
   readonly cancel: () => void
-  /** A tap on a slot: light it without a stick. Never runs it. */
-  readonly pick: (segmentId: string | null) => void
-  /** A tap on the lit slot: the same outcome `R2` has, so touch and pad share one path. */
-  readonly commit: () => void
 }
 
 export type WheelControllerOptions = {
@@ -302,7 +299,7 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
         }
         vectorRef.current = intent.x === 0 && intent.y === 0 ? null : { x: intent.x, y: intent.y }
         // Always the wheel's to handle: no surface has a meaning for raw stick motion.
-        apply({ kind: 'motion', wheel: intent.wheel, x: intent.x, y: intent.y })
+        dial.motion(intent.wheel, intent.x, intent.y)
         return true
       }
       if (stateRef.current.kind !== 'open') {
@@ -311,10 +308,17 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
       }
       // Open: `R2` and `L2` steer the wheel (decision 007), arriving here as `confirm` and `back`;
       // every other control is swallowed rather than let through to the screen underneath.
-      if (intent.kind === 'confirm') {
+      if (intent.kind === 'wheel-trigger') {
+        const sameSide = intent.side === (stateRef.current.wheel === 1 ? 'left' : 'right')
+        apply({ kind: sameSide ? 'back' : 'confirm' })
+      } else if (intent.kind === 'wheel-click') {
+        if (intent.wheel === stateRef.current.wheel) {
+          apply({ kind: 'disconnect' })
+        }
+      } else if (intent.kind === 'confirm') {
         apply({ kind: 'confirm' })
       } else if (intent.kind === 'back') {
-        apply({ kind: 'back' })
+        apply({ kind: 'disconnect' })
       } else {
         dial.turn(intent)
       }
@@ -324,6 +328,7 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
   )
 
   const isOpen = useCallback((): boolean => stateRef.current.kind === 'open', [])
+  const back = useCallback(() => apply({ kind: 'back' }), [apply])
 
   const cancel = useCallback(() => {
     if (stateRef.current.kind === 'open') {
@@ -347,9 +352,11 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
       intercept,
       isOpen,
       cancel,
+      back,
+      step: dial.step,
       pick: dial.pick,
       commit: dial.commit
     }),
-    [viewStore, intercept, isOpen, cancel, dial]
+    [viewStore, intercept, isOpen, cancel, back, dial]
   )
 }

@@ -8,6 +8,7 @@ import { SideSafeArea } from '../src/layout/side-safe-area'
 import { usePageBridgeClient } from '../src/transport/connection/client-context.web'
 import { themedStyleSheet, useThemedStyles } from '../src/theme/themed-styles'
 import { isOverlayPageRoute } from '../src/new-workspace/overlay-page-route'
+import { PageControllerShell } from '../src/mobile-web-shell/page-document/PageControllerShell'
 
 // Provide shell insets below ExpoRoot (WebView CSS env insets are zero); pad only sides to avoid DefaultNavigator’s duplicate all-edge SafeAreaView.
 export default function PageRootLayout() {
@@ -26,7 +27,9 @@ export default function PageRootLayout() {
         <View style={[styles.root, transparent && styles.transparent]}>
           <DetailCardHostProvider>
             <SideSafeArea>
-              <Slot />
+              <PageControllerShell>
+                <Slot />
+              </PageControllerShell>
             </SideSafeArea>
           </DetailCardHostProvider>
         </View>

@@ -1,12 +1,13 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { Animated, Pressable, Text, View } from 'react-native'
+import { Animated, Pressable, Text, View, useWindowDimensions } from 'react-native'
 import { WHEEL_TRIGGER_NAMES } from '../controller-input/wheel-trigger-steering'
 import { radii, spacing, typography } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { WheelController } from './use-wheel-controller'
 import { WheelCard } from './wheel-card'
-import { dialEdgeShift, dialSideFor, dialSlots, indexOfSelection } from './wheel-dial'
+import { RotaryWheel } from './RotaryWheel'
+import { useReducedMotionEnabled } from '../../platform/accessibility/use-reduced-motion'
 import type { WheelId, WheelSegment } from './wheel-segment'
 import type { WheelItem } from './wheel-items'
 import { useWheelView } from './wheel-view-store'
@@ -17,8 +18,8 @@ const WHEEL_SCRIM = 'rgba(0, 0, 0, 0.5)'
 /**
  * The wheel, drawn above whatever surface is focused. While it is up it owns every input
  * (`005` USE-R11), touch included: the layer takes the touches and does nothing with them, so a
- * finger cannot reach the screen the wheel is currently steering around. An accidental open is
- * still harmless because the wheel closes the moment the stick returns to centre.
+ * finger cannot reach the screen underneath. Returning the stick to centre keeps the wheel open;
+ * the owning stick click, B or the same-side trigger dismisses it.
  *
  * The highlight says what is chosen, so the middle of the dial is empty. The two triggers that
  * answer it are named on the edge of the screen each one sits under, the way a swipe deck names
@@ -50,9 +51,15 @@ function ringRadius(count: number): number {
 /** Inside a menu the wheel moves sideways, so the half circle has the room its side needs. */
 function useMenuShift(offset: number): Animated.Value {
   const shift = useRef(new Animated.Value(offset)).current
+  const reducedMotion = useReducedMotionEnabled() !== false
   useEffect(() => {
+    if (reducedMotion) {
+      shift.setValue(offset)
+      return
+    }
     Animated.timing(shift, { toValue: offset, duration: SHIFT_MS, useNativeDriver: true }).start()
-  }, [shift, offset])
+    return () => shift.stopAnimation()
+  }, [shift, offset, reducedMotion])
   return shift
 }
 
@@ -61,23 +68,26 @@ export function WheelOverlay({
   controller,
   itemsFor
 }: {
-  readonly controller: Pick<WheelController, 'view' | 'pick' | 'commit'>
+  readonly controller: Pick<WheelController, 'view' | 'pick' | 'commit' | 'step' | 'back'>
   /** The items this screen's wheel offers, so the card can describe the lit one. */
   readonly itemsFor?: (wheel: WheelId) => readonly WheelItem[]
 }): ReactNode {
   const view = useWheelView(controller.view)
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
+  const { height } = useWindowDimensions()
   const parent = view.state.kind === 'open' ? (view.parent ?? null) : null
   // In a menu the parent keeps its own ring and the menu takes a half circle outside it.
-  const innerRadius = ringRadius((parent?.segments ?? view.segments).length)
+  const innerRadius = Math.min(
+    ringRadius((parent?.segments ?? view.segments).length),
+    height / 2 - spacing.xl
+  )
   const outerRadius = innerRadius + MENU_RING_GAP
   const side = parent?.side ?? 'right'
   // The dial is centred on the screen edge its stick lives on (`013` §2): GO left, DO right.
   const wheel = view.state.kind === 'open' ? view.state.wheel : 1
-  const edgeShift = parent === null ? dialEdgeShift(innerRadius, dialSideFor(wheel)) : 0
   const shift = useMenuShift(
-    parent === null ? edgeShift : (side === 'right' ? -1 : 1) * outerRadius * MENU_SHIFT
+    parent === null ? 0 : (side === 'right' ? -1 : 1) * outerRadius * MENU_SHIFT
   )
 
   if (view.state.kind === 'closed') {
@@ -99,74 +109,79 @@ export function WheelOverlay({
     <View
       accessibilityLabel={view.title === null ? 'Wheel' : `Wheel, ${view.title}`}
       onResponderTerminationRequest={() => false}
-      onStartShouldSetResponder={() => true}
+      onStartShouldSetResponder={() => false}
       pointerEvents="auto"
       style={styles.backdrop}
     >
       {view.title === null ? null : <Text style={styles.title}>{view.title}</Text>}
+      {parent === null && view.message !== null ? (
+        <Text style={styles.message}>{view.message}</Text>
+      ) : null}
       {described === null ? null : (
         <View style={styles.cardSlot}>
           <WheelCard item={described} />
         </View>
       )}
-      <Animated.View
-        style={[styles.dial, { height: size, width: size, transform: [{ translateX: shift }] }]}
-      >
-        {parent === null
-          ? dialSlots({
-              count: view.segments.length,
-              selected: indexOfSelection(view.segments, locked),
-              radius: innerRadius
-            }).map((slot) => {
-              const segment = view.segments[slot.itemIndex]
-              return segment === undefined ? null : (
-                <SegmentChip
-                  key={segment.id}
-                  segment={segment}
-                  x={slot.x}
-                  y={slot.y}
-                  tone={slot.selected ? 'locked' : 'idle'}
-                  // A tap jumps to a slot, and confirms the one already under the selector.
-                  onPress={() =>
-                    slot.selected ? controller.commit() : controller.pick(segment.id)
-                  }
-                />
-              )
-            })
-          : [
-              ...parent.segments.map((segment) => (
-                <SegmentChip
-                  key={`parent:${segment.id}`}
-                  segment={segment}
-                  x={Math.sin(segment.centerAngle) * innerRadius}
-                  y={-Math.cos(segment.centerAngle) * innerRadius}
-                  tone={segment.bindingId === parent.openedBindingId ? 'opened' : 'behind'}
-                />
-              )),
-              ...view.segments.map((segment) => (
-                <SegmentChip
-                  key={segment.id}
-                  segment={segment}
-                  x={Math.sin(segment.centerAngle) * outerRadius}
-                  y={-Math.cos(segment.centerAngle) * outerRadius * MENU_RING_SQUASH}
-                  tone={segment.id === locked ? 'locked' : 'idle'}
-                />
-              ))
-            ]}
-        {/* Loading, empty or failed with no segments; with segments, why the lit one is refused. */}
-        {view.message !== null ? <Text style={styles.message}>{view.message}</Text> : null}
-      </Animated.View>
+      {parent === null ? (
+        <RotaryWheel
+          key={`${wheel}:${view.state.path.join('/')}`}
+          view={view}
+          controller={controller}
+          radius={Math.max(120, Math.min(height * 0.44, 260))}
+        />
+      ) : (
+        <Animated.View
+          style={[
+            styles.dial,
+            { height: size, width: size, transform: [{ translateX: shift }] },
+            parent === null
+              ? {
+                  position: 'absolute',
+                  ...(wheel === 1 ? { left: -innerRadius } : { right: -innerRadius })
+                }
+              : null
+          ]}
+        >
+          {[
+            ...parent.segments.map((segment) => (
+              <SegmentChip
+                key={`parent:${segment.id}`}
+                segment={segment}
+                x={Math.sin(segment.centerAngle) * innerRadius}
+                y={-Math.cos(segment.centerAngle) * innerRadius}
+                tone={segment.bindingId === parent.openedBindingId ? 'opened' : 'behind'}
+              />
+            )),
+            ...view.segments.map((segment) => (
+              <SegmentChip
+                key={segment.id}
+                segment={segment}
+                x={Math.sin(segment.centerAngle) * outerRadius}
+                y={-Math.cos(segment.centerAngle) * outerRadius * MENU_RING_SQUASH}
+                tone={segment.id === locked ? 'locked' : 'idle'}
+                onPress={() =>
+                  segment.id === locked ? controller.commit() : controller.pick(segment.id)
+                }
+              />
+            ))
+          ]}
+          {/* Loading, empty or failed with no segments; with segments, why the lit one is refused. */}
+          {view.message !== null ? <Text style={styles.message}>{view.message}</Text> : null}
+        </Animated.View>
+      )}
       <TriggerCue
-        control={WHEEL_TRIGGER_NAMES.back}
+        onPress={controller.back}
+        control={wheel === 1 ? WHEEL_TRIGGER_NAMES.back : WHEEL_TRIGGER_NAMES.select}
         label={view.state.path.length > 0 ? 'Back' : 'Cancel'}
-        side="left"
+        side={wheel === 1 ? 'left' : 'right'}
         tone={colors.statusRed}
       />
       <TriggerCue
-        control={WHEEL_TRIGGER_NAMES.select}
+        onPress={controller.commit}
+        control={wheel === 1 ? WHEEL_TRIGGER_NAMES.select : WHEEL_TRIGGER_NAMES.back}
         dimmed={!canSelect}
         label={selectWord}
-        side="right"
+        side={wheel === 1 ? 'right' : 'left'}
         tone={colors.statusGreen}
       />
     </View>
@@ -218,18 +233,22 @@ function TriggerCue({
   label,
   side,
   tone,
-  dimmed = false
+  dimmed = false,
+  onPress
 }: {
   readonly control: string
   readonly label: string
   readonly side: 'left' | 'right'
   readonly tone: string
   readonly dimmed?: boolean
+  readonly onPress: () => void
 }): ReactNode {
   const styles = useThemedStyles(stylesSheet)
   return (
-    <View
-      pointerEvents="none"
+    <Pressable
+      accessibilityRole="button"
+      disabled={dimmed}
+      onPress={onPress}
       testID={`wheel-cue:${side}`}
       style={[
         styles.cue,
@@ -240,7 +259,7 @@ function TriggerCue({
     >
       <Text style={[styles.cueControl, { backgroundColor: tone }]}>{control}</Text>
       <Text style={[styles.cueLabel, { color: tone }]}>{label}</Text>
-    </View>
+    </Pressable>
   )
 }
 

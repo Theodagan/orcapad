@@ -11,6 +11,7 @@ import {
 import { useModifierHeld } from './controller-input/use-modifier-held'
 import { isRunnableAction, type WheelRegistry } from './wheel/wheel-registry'
 import { useSessionChrome } from './session-chrome/use-session-chrome'
+import { useInputVisibility } from './input-visibility/use-input-visibility'
 import type { FocusZone } from './focus/focus-zones'
 import { useWheelOpen, type WheelViewSource } from './wheel/wheel-view-store'
 import { radii, spacing, typography } from '../theme/mobile-theme'
@@ -77,6 +78,7 @@ export function ActionHintBar({
   const modifierHeld = useModifierHeld(reader)
   const { connected } = useControllerBinding()
   const { focusMode } = useSessionChrome()
+  const { typing } = useInputVisibility()
   const { reachable, labels, focusedZone, zones } = useFocusSnapshot()
   const dictation = useActiveDictation()
   const insets = useSafeAreaInsets()
@@ -101,7 +103,7 @@ export function ActionHintBar({
   const hints = wheelOpen
     ? []
     : actionHintsFor(offered, wording, runnable, modifierHeld, registered)
-  if (!connected || focusMode || (hints.length === 0 && !wheelOpen)) {
+  if (!connected || focusMode || typing || (hints.length === 0 && !wheelOpen)) {
     return null
   }
   const chip = wheelOpen
