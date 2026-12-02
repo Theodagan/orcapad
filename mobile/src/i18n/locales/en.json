@@ -1,4 +1,23 @@
 {
+  "controller": {
+    "page": {
+      "unreachable": "No controller action on this screen"
+    },
+    "keyboard": {
+      "title": "Keyboard",
+      "focus": "Focus a text field to type",
+      "close": "Close keyboard",
+      "left": "LS move · L2 type",
+      "right": "RS move · R2 type",
+      "space": "Space",
+      "leftStick": "LS",
+      "rightStick": "RS",
+      "selectAll": "Select all",
+      "deleteWord": "Delete word",
+      "start": "Start of text",
+      "end": "End of text"
+    }
+  },
   "settings": {
     "appearance": {
       "theme": {

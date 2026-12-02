@@ -161,5 +161,10 @@ const DECLARED_PAGE_ROUTES = [
 
 export const MOBILE_WEB_PAGE_ROUTES = DECLARED_PAGE_ROUTES.map((route) => ({
   ...route,
-  optionalGrants: [...(route.optionalGrants ?? []), DIRECT_PAIRINGS_GRANT, CONTROLLER_GRANT]
+  optionalGrants: [
+    ...(route.optionalGrants ?? []),
+    DIRECT_PAIRINGS_GRANT,
+    CONTROLLER_GRANT,
+    'native.controller.immersive'
+  ]
 }))

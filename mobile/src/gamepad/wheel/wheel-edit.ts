@@ -209,17 +209,22 @@ export function parsePreference(raw: unknown): WheelLayoutPreference | null {
   if (value === null || typeof value !== 'object') {
     return null
   }
-  const record = value as Record<string, unknown>
-  if (record.contractual !== false) {
+  if (
+    !('contractual' in value) ||
+    value.contractual !== false ||
+    !('pinned' in value) ||
+    !('hidden' in value) ||
+    !('order' in value)
+  ) {
     return null
   }
   const strings = (candidate: unknown): readonly string[] | null =>
     Array.isArray(candidate) && candidate.every((entry) => typeof entry === 'string')
       ? candidate
       : null
-  const pinned = strings(record.pinned)
-  const hidden = strings(record.hidden)
-  const order = strings(record.order)
+  const pinned = strings(value.pinned)
+  const hidden = strings(value.hidden)
+  const order = strings(value.order)
   return pinned === null || hidden === null || order === null
     ? null
     : { contractual: false, pinned, hidden, order }

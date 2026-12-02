@@ -1,5 +1,10 @@
 import * as z from 'zod'
 import {
+  BRIDGE_CONTROLLER_IMMERSIVE_VERB,
+  controllerImmersiveParamsSchema,
+  controllerImmersiveResultSchema
+} from './bridge-controller-immersive'
+import {
   audioReadParamsSchema,
   audioReadResultSchema,
   audioStartParamsSchema,
@@ -34,6 +39,7 @@ import { BRIDGE_MAX_EXTERNAL_LINK_CHARS } from '../protocol/bridge-caps'
 export const BRIDGE_NATIVE_METHOD_PREFIX = 'native.'
 
 export const BRIDGE_NATIVE_VERB_NAMES = [
+  BRIDGE_CONTROLLER_IMMERSIVE_VERB,
   'native.clipboard.write',
   'native.clipboard.read',
   'native.media.pick',
@@ -132,6 +138,10 @@ export const linkOpenParamsSchema = z.strictObject({
 export const linkOpenResultSchema = z.strictObject({ opened: z.boolean() })
 
 export const BRIDGE_NATIVE_VERBS: Readonly<Record<BridgeNativeVerb, BridgeNativeVerbSpec>> = {
+  [BRIDGE_CONTROLLER_IMMERSIVE_VERB]: {
+    params: controllerImmersiveParamsSchema,
+    result: controllerImmersiveResultSchema
+  },
   'native.clipboard.write': {
     params: clipboardWriteParamsSchema,
     result: clipboardWriteResultSchema

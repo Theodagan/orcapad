@@ -37,9 +37,11 @@ describe('dial detents', () => {
     expect(indexAtAngle(TAU + 0.01, 5)).toBe(0)
   })
 
-  it('turns endlessly: a step past the last item is the first, and back again', () => {
-    expect(stepIndex(4, 1, 5)).toBe(0)
-    expect(stepIndex(0, -1, 5)).toBe(4)
+  it('bounds short lists and loops long lists in both directions', () => {
+    expect(stepIndex(4, 1, 5)).toBe(4)
+    expect(stepIndex(0, -1, 5)).toBe(0)
+    expect(stepIndex(6, 1, 7)).toBe(0)
+    expect(stepIndex(0, -1, 7)).toBe(6)
     expect(stepIndex(2, 1, 5)).toBe(3)
     // From a gap a step lights the first item in that direction rather than nothing.
     expect(stepIndex(null, 1, 5)).toBe(0)
@@ -90,8 +92,8 @@ describe('dial edges and the lock', () => {
     expect(indexOfSelection(segments, 'b')).toBe(1)
     expect(indexOfSelection(segments, null)).toBeNull()
     expect(indexOfSelection(segments, 'gone')).toBeNull()
-    expect(segmentAfterStep(segments, 'c', 1)).toBe('a')
-    expect(segmentAfterStep(segments, 'a', -1)).toBe('c')
+    expect(segmentAfterStep(segments, 'c', 1)).toBe('c')
+    expect(segmentAfterStep(segments, 'a', -1)).toBe('a')
     expect(segmentAfterStep(segments, null, -1)).toBe('c')
   })
 })

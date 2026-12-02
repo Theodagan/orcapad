@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { WheelSegment } from './wheel-segment'
 import { CLOSED_WHEEL, type WheelState } from './wheel-state'
+import { indexOfSelection } from './wheel-dial'
 
 /**
  * What the overlay draws, held outside React so stick motion never re-renders the tree that owns
@@ -8,6 +9,7 @@ import { CLOSED_WHEEL, type WheelState } from './wheel-state'
  */
 
 export type WheelView = {
+  readonly turn?: number
   /** As last published: `spent` and `held` may lag, since nothing draws them. */
   readonly state: WheelState
   readonly segments: readonly WheelSegment[]
@@ -85,7 +87,24 @@ export function createWheelViewStore(): WheelViewStore {
       if (sameWheelView(current, view)) {
         return
       }
-      current = view
+      let turn = 0
+      if (
+        current.state.kind === 'open' &&
+        view.state.kind === 'open' &&
+        current.state.wheel === view.state.wheel &&
+        current.state.path.join('\u0000') === view.state.path.join('\u0000') &&
+        current.segments.length === view.segments.length
+      ) {
+        const before = indexOfSelection(current.segments, current.state.locked) ?? 0
+        const after = indexOfSelection(view.segments, view.state.locked) ?? 0
+        let delta = after - before
+        const count = view.segments.length
+        if (count > 6 && Math.abs(delta) > count / 2) {
+          delta -= Math.sign(delta) * count
+        }
+        turn = (current.turn ?? 0) + delta
+      }
+      current = { ...view, turn }
       for (const listener of listeners) {
         listener()
       }

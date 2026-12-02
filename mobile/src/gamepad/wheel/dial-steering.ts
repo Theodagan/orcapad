@@ -1,5 +1,5 @@
 import type { ControllerIntent } from '../controller-input/controller-intent'
-import { segmentAfterStep } from './wheel-dial'
+import { segmentAfterStep, createDialSweep } from './wheel-dial'
 import type { WheelEvent, WheelState } from './wheel-state'
 import type { WheelId, WheelSegment } from './wheel-segment'
 
@@ -21,6 +21,7 @@ export type DialSteeringArgs = {
 }
 
 export type DialSteering = {
+  readonly motion: (wheel: WheelId, x: number, y: number) => void
   /** One step around the ring, looping. Does nothing while the wheel is closed. */
   readonly step: (direction: -1 | 1) => void
   /** Light a slot without running it. */
@@ -32,6 +33,7 @@ export type DialSteering = {
 }
 
 export function createDialSteering(args: DialSteeringArgs): DialSteering {
+  const sweep = createDialSweep()
   const step = (direction: -1 | 1): void => {
     const current = args.current()
     if (current === null) {
@@ -48,6 +50,26 @@ export function createDialSteering(args: DialSteeringArgs): DialSteering {
   }
 
   return {
+    motion: (wheel, x, y) => {
+      const current = args.current()
+      if (!current) {
+        sweep.reset()
+        args.apply({ kind: 'motion', wheel, x, y })
+        sweep.turn(x, y)
+        const opened = args.current()
+        if (opened && opened.locked === null) {
+          step(1)
+        }
+        return
+      }
+      if (current.wheel !== wheel) {
+        return
+      }
+      const steps = sweep.turn(x, y)
+      for (let i = 0; i < Math.abs(steps); i++) {
+        step(steps > 0 ? 1 : -1)
+      }
+    },
     step,
     pick: (segmentId) => {
       if (args.current() !== null) {

@@ -2,8 +2,7 @@ import type { WheelSegmentId } from './wheel-segment'
 
 /**
  * The dial: an edge-anchored ring with a fixed selector, turning under it (`013` §2). Items repeat
- * around the ring and it loops endlessly, one detent per item, so a thumb can keep turning the
- * same way and never hit an end.
+ * around the ring. Lists over six items loop; shorter lists stop at their ends.
  *
  * Mechanics only. This file owns no state and renders nothing; it answers where a slot sits, which
  * item sits in it, and which index a turn, a tap or a D-pad press lands on. That is what lets the
@@ -39,8 +38,8 @@ export function indexAtAngle(angle: number, count: number): number {
 }
 
 /**
- * One step from `current`, looping: past the last item comes the first, and before the first
- * comes the last. With nothing selected a step lands on the first item in that direction, so a
+ * One step from `current`, looping only for lists over six items.
+ * With nothing selected a step lands on the first item in that direction, so a
  * D-pad press from a gap always lights something.
  */
 export function stepIndex(current: number | null, direction: -1 | 1, count: number): number | null {
@@ -50,7 +49,9 @@ export function stepIndex(current: number | null, direction: -1 | 1, count: numb
   if (current === null) {
     return direction > 0 ? 0 : count - 1
   }
-  return wrapp(current + direction, count)
+  return count > 6
+    ? wrapp(current + direction, count)
+    : Math.max(0, Math.min(count - 1, current + direction))
 }
 
 /** Where the item at `index` sits once the ring has turned a whole number of detents. */
@@ -128,4 +129,31 @@ export function segmentAfterStep(
 
 function wrapp(value: number, count: number): number {
   return ((value % count) + count) % count
+}
+
+export function createDialSweep() {
+  let previous: number | null = null
+  let accumulated = 0
+  const detent = TAU / 10
+  return {
+    reset: () => {
+      previous = null
+      accumulated = 0
+    },
+    turn: (x: number, y: number): number => {
+      if (Math.hypot(x, y) <= 0.6) {
+        previous = null
+        accumulated = 0
+        return 0
+      }
+      const angle = Math.atan2(y, x)
+      if (previous !== null) {
+        accumulated += ((angle - previous + Math.PI * 3) % TAU) - Math.PI
+      }
+      previous = angle
+      const steps = Math.trunc((accumulated + Math.sign(accumulated) * 1e-10) / detent)
+      accumulated -= steps * detent
+      return steps
+    }
+  }
 }

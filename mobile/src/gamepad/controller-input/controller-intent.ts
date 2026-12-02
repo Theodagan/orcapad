@@ -18,6 +18,8 @@ export type ControllerIntent =
   | { readonly kind: 'wheel-motion'; readonly wheel: 1 | 2; readonly x: number; readonly y: number }
   | { readonly kind: 'switch-zone'; readonly direction: 'up' | 'down' | 'left' | 'right' }
   | { readonly kind: 'confirm' }
+  | { readonly kind: 'wheel-trigger'; readonly side: 'left' | 'right' }
+  | { readonly kind: 'wheel-click'; readonly wheel: 1 | 2 }
   | { readonly kind: 'back' }
   | { readonly kind: 'toggle-dictation' }
   | { readonly kind: 'move-selection'; readonly direction: 'up' | 'down' }

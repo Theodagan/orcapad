@@ -47,6 +47,8 @@ const DEFAULT_WORDS: Record<ControllerIntentKind, string> = {
   'cycle-tab': 'Tabs',
   'cycle-workspace': 'Worktrees',
   'wheel-motion': 'Wheel',
+  'wheel-click': 'Close wheel',
+  'wheel-trigger': 'Wheel action',
   'switch-zone': 'Zone',
   confirm: 'Select',
   back: 'Back',
