@@ -11,17 +11,30 @@ import { loadPreset, type WheelPresetDefinition } from './wheel-preset'
 import { createWheelRegistry, type WheelRegistry } from './wheel-registry'
 
 vi.mock('react-native', () => ({
+  AccessibilityInfo: {
+    isReduceMotionEnabled: () => Promise.resolve(false),
+    addEventListener: () => ({ remove: () => {} })
+  },
   Animated: {
     Value: class {
       constructor(readonly value: number) {}
+      setValue(value: number) {
+        this.value = value
+      }
+      stopAnimation() {}
+      interpolate({ outputRange }: { outputRange: number[] }) {
+        return outputRange[0]
+      }
     },
     timing: () => ({ start: () => {} }),
     View: 'View'
   },
   StyleSheet: { create: <T,>(styles: T) => styles, absoluteFill: {} },
+  PanResponder: { create: (handlers: unknown) => ({ panHandlers: handlers }) },
   Pressable: 'Pressable',
   Text: 'Text',
-  View: 'View'
+  View: 'View',
+  useWindowDimensions: () => ({ width: 844, height: 390 })
 }))
 
 const QUARTER = Math.PI / 2
@@ -137,11 +150,16 @@ describe('WheelOverlay', () => {
           .join(' | ')
   }
 
-  it('renders nothing while the wheel is closed', () => {
+  it('shows only touch summons while the wheel is closed', () => {
     let controller: WheelController | null = null
     mount(createWheelRegistry(), (c) => (controller = c))
 
-    expect(renderer?.root.findAll((node) => String(node.type) === 'View')).toHaveLength(1) // provider root
+    expect(
+      renderer?.root.findAll((node) => String(node.props.testID ?? '').startsWith('wheel-segment:'))
+    ).toHaveLength(0)
+    expect(
+      renderer?.root.findAll((node) => node.props.accessibilityLabel === 'Open GO')
+    ).toHaveLength(1)
     expect(controller).not.toBeNull()
   })
 
@@ -173,15 +191,18 @@ describe('WheelOverlay', () => {
     expect(layer?.[0]?.props.onResponderTerminationRequest()).toBe(false)
   })
 
-  it('lets touches through while it is closed', () => {
+  it('lets the closed screen through except for its touch summons', () => {
     mount(createWheelRegistry(), () => {})
 
     expect(
       renderer?.root.findAll((node) => node.props?.pointerEvents === 'auto') ?? []
     ).toHaveLength(0)
+    expect(
+      renderer?.root.findAll((node) => node.props.accessibilityLabel === 'Open GO')
+    ).toHaveLength(1)
   })
 
-  it('leaves the middle empty: the highlight says what is chosen', () => {
+  it('renders the fixed hub at the dial centre', () => {
     let controller: WheelController | null = null
     mount(createWheelRegistry(), (c) => (controller = c))
 
@@ -190,47 +211,8 @@ describe('WheelOverlay', () => {
     })
 
     expect(renderer?.root.findAll((node) => node.props.testID === 'wheel-hub') ?? []).toHaveLength(
-      0
+      1
     )
-  })
-
-  it('in a menu, makes room for the parent ring and the half circle outside it, and caps labels', () => {
-    const registry = createWheelRegistry()
-    registry.register({
-      id: 'noop.one',
-      label: 'North',
-      availability: 'available',
-      menu: () =>
-        Array.from({ length: 8 }, (_, index) => ({
-          id: `entry-${index}`,
-          label: `An entry with a long label ${index}`,
-          availability: 'available' as const,
-          run: () => {}
-        }))
-    })
-    let controller: WheelController | null = null
-    mount(registry, (c) => (controller = c))
-    act(() => {
-      controller?.intercept(up)
-    })
-    act(() => {
-      controller?.intercept({ kind: 'confirm' })
-    })
-
-    const dial = renderer?.root.findAll(
-      (node) =>
-        String(node.type) === 'View' &&
-        Array.isArray(node.props.style) &&
-        node.props.style.some(
-          (entry: unknown) => entry !== null && typeof entry === 'object' && 'height' in entry
-        )
-    )[0]
-    // A one-slot parent keeps the small ring (96); the half circle sits 120 outside it.
-    expect(dial?.props.style[1]).toMatchObject({ height: 432, width: 432 })
-    const label = renderer?.root.findAll(
-      (node) => String(node.type) === 'Text' && node.props.numberOfLines === 1
-    )[0]
-    expect(label?.props.style.maxWidth).toBe(96)
   })
 
   it('names the two triggers, one on each side of the screen', () => {
@@ -345,9 +327,7 @@ describe('WheelOverlay', () => {
       (node) =>
         String(node.type) !== 'Text' &&
         String(node.props.testID ?? '').startsWith('wheel-segment:') &&
-        node.props.style?.some?.(
-          (s: unknown) => s !== null && typeof s === 'object' && 'opacity' in s
-        )
+        node.props.style?.opacity === 0.4
     )
     expect(faded?.length).toBe(2)
   })

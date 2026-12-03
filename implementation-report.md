@@ -70,6 +70,31 @@ The controller was kept under the repository 300-line rule by moving small steer
 
 A follow-up T4 correction exposes fractional `drag(delta)` on the same sweep and a pure `canOpen(wheel)` query for T5. `timeout 900 pnpm --dir mobile test src/gamepad/wheel/wheel-dial.test.ts src/gamepad/wheel/use-wheel-controller.test.tsx --maxWorkers=2` passed 46 tests; targeted lint again passed with zero warnings/errors.
 
+## T5 implementation and rendered evidence
+
+`RotaryWheel.tsx` now uses stable segment IDs under one shared fractional rotation, with an edge-anchored ring, fixed selector, inward readable hub, real labels, unavailable/opened/selected treatments and reduced-motion handling. Touch drags call fractional `drag`; a completed drag suppresses accidental slot activation. `WheelOverlay.tsx` adds closed-state GO/DO touch summons only for presets that exist, reuses the dial for a dimmed parent and child, retains real preview cards and guarded trigger controls, and uses existing locale keys. `wheel-card.tsx` needed no change.
+
+Rendered checks used the actual built page at 844×390 with the controller-granted bridge session, not a static prototype. Touch GO mounted the ring and hub; a drag did not navigate or execute; Pages opened a child composition with two hubs and Back returned to one; Cancel closed it. A session-route touch DO mounted on the right. No agent decision, message, launch, workspace creation or destructive operation was invoked. Captures were refreshed against build `6aba5113136580ccd5b43fccb537d9b62b0cef56efded61368ae51374398b459`. They are not matched-reference evidence and do not establish physical-input reliability.
+
+The final combined targeted run was:
+
+```sh
+timeout 900 pnpm --dir mobile test src/gamepad/wheel/wheel-state.test.ts src/gamepad/wheel/wheel-dial.test.ts src/gamepad/wheel/use-wheel-controller.test.tsx src/gamepad/wheel/WheelOverlay.test.tsx --maxWorkers=2
+```
+
+Exit 0: 4 files, 102 tests passed. The overlay mock emits existing React `act(...)` warnings but exits successfully.
+
+## Integration checks and build evidence
+
+- `timeout 900 pnpm check:changed --base=5c6e4e02aa9`: failed after 2m58s. This historical range contains 428 tracked changed files rather than only this implementation and ran 55 checks. It produced SIGKILL/esbuild failures, missing-doc and localization failures; the localization issue was fixed. It was not used as evidence of this branch's isolated correctness.
+- `timeout 900 pnpm check:changed --base=09c5e48dfbef2fe5f640cb3a08465645ee7f45a3` (first run): 17 checks passed, 2 failed (`main-blocking-api-ratchet`, missing new mobile locale keys).
+- Localization remediation reused existing keys. Direct `node config/scripts/localization/catalog-validation/verify-mobile-localization.mjs` passed (7,799 references) and the coverage command passed with 156 allowlisted candidates. No locale catalog was edited.
+- Exact-baseline gate rerun: 18 of 19 checks passed, including format, oxlint, changed-code quality, unit tests, import boundaries and both localization checks. Only `main-blocking-api-ratchet` failed with `Error: The service was stopped` from esbuild.
+- `node config/scripts/static-analysis/ratchets/runtime-lifecycle/check-main-blocking-api-ratchet.mjs`: same standalone esbuild failure. `ESBUILD_WORKER_THREADS=0` did not change it. This check scans unchanged desktop sources; no out-of-scope source was edited to work around it.
+- Final `timeout 900 node config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs`: exit 0; build ID `6aba5113136580ccd5b43fccb537d9b62b0cef56efded61368ae51374398b459`, 19 routes, 89 chunks, 214 assets.
+- Final `node config/scripts/build/mobile-web-app/verify-mobile-web-app-bundle.mjs`: exit 1. The packaged-bundle phase printed OK for the same build ID and assets, then the mobile-web verifier printed `The service was stopped`.
+- `timeout 900 pnpm --dir mobile apk:android --abi arm64-v8a`: exit 1 before prebuild because no Android SDK was found. Java, `adb` and a native Orca emulator are also unavailable, so no APK or native-emulator claim is made.
+
 ## Deviations
 
 - Exact Pocketdeck sweep constants could not be read. T4 uses the existing 0.6 arming threshold and a smoothstep curve to full deflection instead of claiming reference-identical tuning. This is a reference-evidence limitation, not exact visual/motion parity.

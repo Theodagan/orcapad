@@ -4,51 +4,26 @@ import { WHEEL_TRIGGER_NAMES } from '../controller-input/wheel-trigger-steering'
 import { radii, spacing, typography } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
+import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import type { WheelController } from './use-wheel-controller'
 import { WheelCard } from './wheel-card'
 import { RotaryWheel } from './RotaryWheel'
 import { useReducedMotionEnabled } from '../../platform/accessibility/use-reduced-motion'
-import type { WheelId, WheelSegment } from './wheel-segment'
+import type { WheelId } from './wheel-segment'
 import type { WheelItem } from './wheel-items'
-import { useWheelView } from './wheel-view-store'
+import { indexOfSelection } from './wheel-dial'
+import { useWheelView, type WheelView } from './wheel-view-store'
 
-// Orca's theme has no scrim token; the deck replaces this wheel.
 const WHEEL_SCRIM = 'rgba(0, 0, 0, 0.5)'
-
-/**
- * The wheel, drawn above whatever surface is focused. While it is up it owns every input
- * (`005` USE-R11), touch included: the layer takes the touches and does nothing with them, so a
- * finger cannot reach the screen underneath. Returning the stick to centre keeps the wheel open;
- * the owning stick click, B or the same-side trigger dismisses it.
- *
- * The highlight says what is chosen, so the middle of the dial is empty. The two triggers that
- * answer it are named on the edge of the screen each one sits under, the way a swipe deck names
- * its two sides: `L2` to back out on the left, `R2` to take what is lit on the right.
- *
- * Plain state, no worklets. `002` §4 gates Reanimated on "where profiling shows a benefit", and
- * there is no profile yet — CTRL-T8 is the task that produces one. Adding worklets first would
- * be answering a question nobody has asked.
- */
-
-const RADIUS_FEW = 96
-/** More than this many segments need a wider dial, or their labels touch. */
-const MANY_SEGMENTS = 6
-const RADIUS_MANY = 140
-/** Past this a label ellipsizes, so neighbours on a full dial never overlap. */
-const LABEL_MAX_WIDTH = 96
-/** How far past the parent ring a menu's half circle sits. */
+const WHEEL_NAMES = { 1: 'GO', 2: 'DO' } as const
 const MENU_RING_GAP = 120
-/** A half circle is as tall as it is wide twice over; squashed, it fits a landscape screen. */
-const MENU_RING_SQUASH = 0.72
-/** How far the whole wheel slides away from the side its menu opens on, as a share of that ring. */
 const MENU_SHIFT = 0.45
 const SHIFT_MS = 180
 
 function ringRadius(count: number): number {
-  return count > MANY_SEGMENTS ? RADIUS_MANY : RADIUS_FEW
+  return count > 6 ? 140 : 96
 }
 
-/** Inside a menu the wheel moves sideways, so the half circle has the room its side needs. */
 function useMenuShift(offset: number): Animated.Value {
   const shift = useRef(new Animated.Value(offset)).current
   const reducedMotion = useReducedMotionEnabled() !== false
@@ -63,53 +38,79 @@ function useMenuShift(offset: number): Animated.Value {
   return shift
 }
 
-// A pad lost mid-gesture is cancelled by `useCancelWheelOnDisconnect`, not here.
 export function WheelOverlay({
   controller,
   itemsFor
 }: {
-  readonly controller: Pick<WheelController, 'view' | 'pick' | 'commit' | 'step' | 'back'>
-  /** The items this screen's wheel offers, so the card can describe the lit one. */
+  readonly controller: Pick<
+    WheelController,
+    'view' | 'pick' | 'commit' | 'step' | 'back' | 'drag' | 'open' | 'canOpen'
+  >
   readonly itemsFor?: (wheel: WheelId) => readonly WheelItem[]
 }): ReactNode {
   const view = useWheelView(controller.view)
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
+  const t = useMobileTranslation()
   const { height } = useWindowDimensions()
-  const parent = view.state.kind === 'open' ? (view.parent ?? null) : null
-  // In a menu the parent keeps its own ring and the menu takes a half circle outside it.
+  const open = view.state.kind === 'open' ? view.state : null
+  const parent = open === null ? null : (view.parent ?? null)
   const innerRadius = Math.min(
     ringRadius((parent?.segments ?? view.segments).length),
     height / 2 - spacing.xl
   )
   const outerRadius = innerRadius + MENU_RING_GAP
   const side = parent?.side ?? 'right'
-  // The dial is centred on the screen edge its stick lives on (`013` §2): GO left, DO right.
-  const wheel = view.state.kind === 'open' ? view.state.wheel : 1
+  const wheel = open?.wheel ?? 1
   const shift = useMenuShift(
     parent === null ? 0 : (side === 'right' ? -1 : 1) * outerRadius * MENU_SHIFT
   )
 
-  if (view.state.kind === 'closed') {
-    return null
+  if (open === null) {
+    return (
+      <View pointerEvents="box-none" style={styles.summons}>
+        {([1, 2] as const).map((id) => {
+          const name = WHEEL_NAMES[id]
+          return controller.canOpen(id) ? (
+            <Pressable
+              key={id}
+              accessibilityRole="button"
+              accessibilityLabel={`${t('common.open', 'Open')} ${name}`}
+              onPress={() => controller.open(id)}
+              style={[styles.summon, id === 1 ? styles.summonLeft : styles.summonRight]}
+            >
+              <Text style={styles.summonLabel}>{name}</Text>
+            </Pressable>
+          ) : null
+        })}
+      </View>
+    )
   }
 
-  const locked = view.state.locked
-  const lockedSegment = view.segments.find((segment) => segment.id === locked) ?? null
+  const lockedSegment = view.segments.find((segment) => segment.id === open.locked) ?? null
   const canSelect = lockedSegment !== null && lockedSegment.availability !== 'unavailable'
-  const selectWord = lockedSegment?.opens === true ? 'Open' : 'Select'
-  const size = (parent === null ? innerRadius : outerRadius) * 2
-  // The lit slot's own description, when the card has an item to describe.
   const described =
     lockedSegment === null || parent !== null || itemsFor === undefined
       ? null
       : (itemsFor(wheel).find((item) => item.bindingId === lockedSegment.bindingId) ?? null)
+  const parentLocked =
+    parent?.segments.find((segment) => segment.bindingId === parent.openedBindingId)?.id ?? null
+  const parentView: WheelView | null =
+    parent === null
+      ? null
+      : {
+          ...view,
+          state: { ...open, path: open.path.slice(0, -1), locked: parentLocked, held: undefined },
+          segments: parent.segments,
+          parent: null,
+          turn: indexOfSelection(parent.segments, parentLocked) ?? 0
+        }
 
   return (
     <View
       accessibilityLabel={view.title === null ? 'Wheel' : `Wheel, ${view.title}`}
       onResponderTerminationRequest={() => false}
-      onStartShouldSetResponder={() => false}
+      onStartShouldSetResponder={() => true}
       pointerEvents="auto"
       style={styles.backdrop}
     >
@@ -122,57 +123,33 @@ export function WheelOverlay({
           <WheelCard item={described} />
         </View>
       )}
-      {parent === null ? (
+      {parentView === null ? (
         <RotaryWheel
-          key={`${wheel}:${view.state.path.join('/')}`}
+          key={`${wheel}:${open.path.join('/')}`}
           view={view}
           controller={controller}
           radius={Math.max(120, Math.min(height * 0.44, 260))}
         />
       ) : (
-        <Animated.View
-          style={[
-            styles.dial,
-            { height: size, width: size, transform: [{ translateX: shift }] },
-            parent === null
-              ? {
-                  position: 'absolute',
-                  ...(wheel === 1 ? { left: -innerRadius } : { right: -innerRadius })
-                }
-              : null
-          ]}
-        >
-          {[
-            ...parent.segments.map((segment) => (
-              <SegmentChip
-                key={`parent:${segment.id}`}
-                segment={segment}
-                x={Math.sin(segment.centerAngle) * innerRadius}
-                y={-Math.cos(segment.centerAngle) * innerRadius}
-                tone={segment.bindingId === parent.openedBindingId ? 'opened' : 'behind'}
-              />
-            )),
-            ...view.segments.map((segment) => (
-              <SegmentChip
-                key={segment.id}
-                segment={segment}
-                x={Math.sin(segment.centerAngle) * outerRadius}
-                y={-Math.cos(segment.centerAngle) * outerRadius * MENU_RING_SQUASH}
-                tone={segment.id === locked ? 'locked' : 'idle'}
-                onPress={() =>
-                  segment.id === locked ? controller.commit() : controller.pick(segment.id)
-                }
-              />
-            ))
-          ]}
-          {/* Loading, empty or failed with no segments; with segments, why the lit one is refused. */}
-          {view.message !== null ? <Text style={styles.message}>{view.message}</Text> : null}
-        </Animated.View>
+        <>
+          <RotaryWheel
+            view={parentView}
+            controller={controller}
+            radius={innerRadius}
+            dimmed
+            interactive={false}
+            openedBindingId={parent?.openedBindingId}
+          />
+          <RotaryWheel view={view} controller={controller} radius={outerRadius} offsetX={shift} />
+        </>
       )}
+      {parent !== null && view.message !== null ? (
+        <Text style={styles.message}>{view.message}</Text>
+      ) : null}
       <TriggerCue
         onPress={controller.back}
         control={wheel === 1 ? WHEEL_TRIGGER_NAMES.back : WHEEL_TRIGGER_NAMES.select}
-        label={view.state.path.length > 0 ? 'Back' : 'Cancel'}
+        label={open.path.length > 0 ? t('common.back', 'Back') : t('common.cancel', 'Cancel')}
         side={wheel === 1 ? 'left' : 'right'}
         tone={colors.statusRed}
       />
@@ -180,7 +157,11 @@ export function WheelOverlay({
         onPress={controller.commit}
         control={wheel === 1 ? WHEEL_TRIGGER_NAMES.select : WHEEL_TRIGGER_NAMES.back}
         dimmed={!canSelect}
-        label={selectWord}
+        label={
+          lockedSegment?.opens === true
+            ? t('common.open', 'Open')
+            : t('deck.chord.confirm', 'Select')
+        }
         side={wheel === 1 ? 'right' : 'left'}
         tone={colors.statusGreen}
       />
@@ -188,46 +169,6 @@ export function WheelOverlay({
   )
 }
 
-/** `behind` is the parent ring under an open menu; `opened` is the slot that opened it. */
-type ChipTone = 'idle' | 'locked' | 'behind' | 'opened'
-
-function SegmentChip({
-  segment,
-  x,
-  y,
-  tone,
-  onPress
-}: {
-  readonly segment: WheelSegment
-  readonly x: number
-  readonly y: number
-  readonly tone: ChipTone
-  readonly onPress?: () => void
-}): ReactNode {
-  const styles = useThemedStyles(stylesSheet)
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      testID={`wheel-segment:${tone === 'behind' || tone === 'opened' ? 'parent:' : ''}${segment.id}`}
-      style={[
-        styles.segment,
-        { transform: [{ translateX: x }, { translateY: y }] },
-        tone === 'locked' ? styles.segmentLocked : null,
-        tone === 'opened' ? styles.segmentOpened : null,
-        tone === 'behind' ? styles.segmentBehind : null,
-        segment.availability === 'unavailable' && tone !== 'behind' ? styles.segmentDisabled : null
-      ]}
-    >
-      <Text numberOfLines={1} style={tone === 'locked' ? styles.labelLocked : styles.label}>
-        {segment.label}
-        {segment.opens === true ? ' ›' : ''}
-      </Text>
-    </Pressable>
-  )
-}
-
-/** One trigger and what it does, pinned to the bottom corner on its own side of the screen. */
 function TriggerCue({
   control,
   label,
@@ -274,38 +215,26 @@ const stylesSheet = themedStyleSheet((colors) => ({
     right: 0,
     top: 0
   },
-  dial: { alignItems: 'center', justifyContent: 'center' },
-  segment: {
+  summons: { bottom: 0, left: 0, position: 'absolute', right: 0, top: 0 },
+  summon: {
     alignItems: 'center',
     backgroundColor: colors.bgPanel,
     borderColor: colors.borderSubtle,
     borderRadius: radii.surface,
     borderWidth: 1,
-    maxWidth: 124,
+    justifyContent: 'center',
+    minHeight: 48,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    position: 'absolute'
+    position: 'absolute',
+    top: '45%'
   },
-  segmentLocked: {
-    backgroundColor: colors.bgRaised,
-    borderColor: colors.accentBlue,
-    borderWidth: 3
-  },
-  // Disabled, never hidden: removing it would move every other segment under the thumb.
-  segmentDisabled: { opacity: 0.4 },
-  segmentOpened: { borderColor: colors.accentBlue, borderWidth: 2 },
-  segmentBehind: { opacity: 0.35 },
-  label: { color: colors.textSecondary, fontSize: typography.bodySize, maxWidth: LABEL_MAX_WIDTH },
-  labelLocked: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize,
-    fontWeight: '700',
-    maxWidth: LABEL_MAX_WIDTH
-  },
+  summonLeft: { left: spacing.sm },
+  summonRight: { right: spacing.sm },
+  summonLabel: { color: colors.textSecondary, fontSize: typography.metaSize, fontWeight: '800' },
   message: {
     color: colors.textMuted,
     fontSize: typography.bodySize,
-    maxWidth: LABEL_MAX_WIDTH,
+    maxWidth: 160,
     textAlign: 'center'
   },
   cardSlot: { bottom: spacing.xl * 3, position: 'absolute' },
@@ -330,7 +259,6 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   cueLeft: { left: spacing.lg },
   cueRight: { right: spacing.lg },
-  // Dimmed, never hidden, for the same reason a disabled segment is: the layout must not move.
   cueDimmed: { opacity: 0.4 },
   cueControl: {
     borderRadius: radii.surface,
