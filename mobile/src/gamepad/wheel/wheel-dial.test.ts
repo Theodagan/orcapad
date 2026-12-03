@@ -111,6 +111,8 @@ describe('continuous dial sweep', () => {
     expect(sweep.position()).toBeCloseTo(2.5)
     expect(sweep.turn(1, 1, 4).steps).toBe(-1)
     expect(sweep.position()).toBeCloseTo(1.5)
+    expect(sweep.drag(0.25, 4).steps).toBe(0)
+    expect(sweep.position()).toBeCloseTo(1.75)
   })
 
   it('resets only the angle anchor at neutral and clamps bounded short lists', () => {

@@ -66,6 +66,10 @@ T2 is `already-satisfied`, not a claim that every native acceptance item passed.
 
 The controller was kept under the repository 300-line rule by moving small steering/menu-motion helpers into `dial-steering.ts`; targeted `oxlint` on all T4 implementation files passed with zero warnings/errors after the final refactor.
 
+## T4 touch integration correction
+
+A follow-up T4 correction exposes fractional `drag(delta)` on the same sweep and a pure `canOpen(wheel)` query for T5. `timeout 900 pnpm --dir mobile test src/gamepad/wheel/wheel-dial.test.ts src/gamepad/wheel/use-wheel-controller.test.tsx --maxWorkers=2` passed 46 tests; targeted lint again passed with zero warnings/errors.
+
 ## Deviations
 
 - Exact Pocketdeck sweep constants could not be read. T4 uses the existing 0.6 arming threshold and a smoothstep curve to full deflection instead of claiming reference-identical tuning. This is a reference-evidence limitation, not exact visual/motion parity.

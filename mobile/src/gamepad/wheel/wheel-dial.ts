@@ -143,6 +143,13 @@ export function createDialSweep() {
   let previous: number | null = null
   let position = 0
 
+  const move = (delta: number, count: number): DialTurn => {
+    const before = position
+    const next = position + delta
+    position = count > 6 ? next : Math.max(0, Math.min(count - 1, next))
+    return { steps: Math.trunc(position) - Math.trunc(before), position }
+  }
+
   return {
     reset: (selected = 0) => {
       previous = null
@@ -152,6 +159,7 @@ export function createDialSweep() {
       previous = null
     },
     position: () => position,
+    drag: move,
     step: (direction: -1 | 1, count: number) => {
       if (count > 0) {
         position =
@@ -181,11 +189,7 @@ export function createDialSweep() {
       previous = angle
       const linear = Math.max(0, Math.min(1, (magnitude - 0.6) / 0.4))
       const speed = linear * linear * (3 - 2 * linear)
-      const before = position
-      const next = position + (travel / detentStep(count)) * speed
-      position = count > 6 ? next : Math.max(0, Math.min(count - 1, next))
-      const steps = Math.trunc(position) - Math.trunc(before)
-      return { steps, position }
+      return move((travel / detentStep(count)) * speed, count)
     }
   }
 }

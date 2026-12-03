@@ -16,12 +16,14 @@ export type DialSteeringArgs = {
 
 export type DialSteering = {
   readonly motion: (wheel: WheelId, x: number, y: number) => void
+  readonly drag: (delta: number) => void
   readonly open: (wheel: WheelId) => void
   readonly position: () => number
   readonly reset: () => void
   readonly step: (direction: -1 | 1) => void
   readonly pick: (segmentId: string | null) => void
   readonly commit: () => void
+  readonly cancel: () => void
   readonly turn: (intent: ControllerIntent) => boolean
 }
 
@@ -91,6 +93,17 @@ export function createDialSteering(args: DialSteeringArgs): DialSteering {
       args.publish()
     },
     position: sweep.position,
+    drag: (delta) => {
+      const current = args.current()
+      if (current === null) {
+        return
+      }
+      const { steps } = sweep.drag(delta, segments(current).length)
+      for (let i = 0; i < Math.abs(steps); i += 1) {
+        applyStep(args.current() ?? current, steps > 0 ? 1 : -1)
+      }
+      args.publish()
+    },
     reset: () => sweep.reset(),
     step,
     pick: (segmentId) => {
@@ -102,6 +115,11 @@ export function createDialSteering(args: DialSteeringArgs): DialSteering {
           sweep.select(index, available.length)
         }
         args.apply({ kind: 'pick', segmentId })
+      }
+    },
+    cancel: () => {
+      if (args.current() !== null) {
+        args.apply({ kind: 'disconnect' })
       }
     },
     commit: () => {

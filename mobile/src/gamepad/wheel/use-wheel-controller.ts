@@ -47,7 +47,8 @@ export type { WheelView, WheelViewSource } from './wheel-view-store'
  * react to a pad that is, for the moment, steering a menu.
  */
 
-export type WheelController = Pick<DialSteering, 'step' | 'pick' | 'commit'> & {
+export type WheelController = Pick<DialSteering, 'step' | 'pick' | 'commit' | 'drag'> & {
+  readonly canOpen: (wheel: WheelId) => boolean
   readonly open: (wheel: WheelId) => void
   readonly back: () => void
   readonly view: WheelViewSource
@@ -322,14 +323,6 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
     [apply, deadZone, dial]
   )
 
-  const back = useCallback(() => apply({ kind: 'back' }), [apply])
-
-  const cancel = useCallback(() => {
-    if (stateRef.current.kind === 'open') {
-      apply({ kind: 'disconnect' })
-    }
-  }, [apply])
-
   useEffect(
     () => () => {
       // A wheel left open by an unmount must not leave the native layer swallowing the pad.
@@ -346,12 +339,13 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
       intercept,
       isOpen: () => stateRef.current.kind === 'open',
       open: dial.open,
-      cancel,
-      back,
+      canOpen: (wheel: WheelId) => presetsRef.current[wheel] !== undefined,
+      cancel: dial.cancel,
+      back: () => apply({ kind: 'back' }),
       step: dial.step,
       pick: dial.pick,
       commit: dial.commit
     }),
-    [viewStore, intercept, cancel, back, dial]
+    [viewStore, intercept, apply, dial]
   )
 }
