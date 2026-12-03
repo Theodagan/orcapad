@@ -52,9 +52,13 @@ The available authority is the approved plan and current implementation. `out/co
 
 The frozen, implementable comparison points are: edge-anchored ring and stable keyed slots; a fixed selector and hub; continuous cumulative/fractional position independent of selected identity; short-list bounds and long-list loops; held versus persistent lifecycle; one-level submenu back with a dimmed parent and marked opener; real Orca readouts and theme tokens; non-activating drags and firm confirmation; and reduced motion with unchanged semantics. Exact Pocketdeck sweep constants, extension precedence and visual parity cannot be established from the missing cache and must not be inferred from the fixed 36° approximation.
 
+## T2 evaluation
+
+T2 is `already-satisfied`, not a claim that every native acceptance item passed. The smallest Git-guided correction is no correction: the exact baseline source and generated bundle pass the reproduced safe-search flow when the route receives its declared optional controller grant. The no-grant absence is intentional capability gating and must not be repaired by displaying a disconnected keyboard. No mirror, stretched keys, or layout rewrite was introduced.
+
 ## Deviations
 
-None yet.
+- The implementation report is at the repository root instead of the plan-named ignored `docs/` bundle directory. The approved plan remains ephemeral and no ignored file was force-added.
 
 ## Blockers
 
