@@ -1,0 +1,84 @@
+# Controller recovery r7c2 — implementation report
+
+## Run header
+
+- Report path: `implementation-report.md` (the plan-named `docs/` directory is Git-ignored, so no ignored plan/bundle file was force-added).
+
+- Plan: ephemeral attachment `controller-recovery-visible-sp-2026-12-03-approved.md`, stored outside the Git index at `/tmp/controller-recovery-visible-sp-2026-12-03-approved.md`.
+- Plan SHA-256: `a5d187f41c470cc2f86c175ddf8c38bdd2bcab13d22e8b2141ccaa8111e5ad2f` (verified with `sha256sum`).
+- Ingestion: Mode C attachment; the approved source was not copied into the repository or committed.
+- Repository/root: `https://github.com/Theodagan/orcapad.git`, `/workspace/orcapad`.
+- Run settings: `mode: new-branch`; work branch `controller-recovery-r7c2`; PR target `main`.
+- Starting branch/commit: `main`, `09c5e48dfbef2fe5f640cb3a08465645ee7f45a3`.
+- `origin/main` at preflight: `09c5e48dfbef2fe5f640cb3a08465645ee7f45a3`.
+- Starting `git status --porcelain`: empty; starting branch was clean.
+- Base verification: `git rev-parse --verify main` resolved to the required baseline; the work branch did not exist locally or remotely.
+- Implementation branch/remote: `controller-recovery-r7c2` / `origin`.
+- Started: 2026-12-03T13:44:02Z (attachment and machine creation); finished: pending.
+- Steering: root `AGENTS.md` loaded. Its referenced `docs/STYLEGUIDE.md` is absent, so existing mobile theme tokens govern UI work. No `docs/steering/` files exist.
+- Dispatch validation: T1–T5 each contain Files, Change, Depends on and Done when. The dependency graph is the acyclic chain T1 → T2 and T1 → T3 → T4 → T5.
+
+## Task table
+
+| Card | Title                                                         | Status  | Commit  | Check command                                                                                           | Check result                                                                                                                                                                                                                                                                                     |
+| ---- | ------------------------------------------------------------- | ------- | ------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| T1   | Pin the regression and effective reference                    | done    | pending | Built-page Chromium reproduction at 844×390, 640×280 and 390×844, with and without the controller grant | A controller-granted `/h/test` session mounted 45 keyboard buttons at all three sizes. Removing only the grant produced zero keyboard nodes and no controller claim. Cached reference files were absent; the comparison contract below is frozen without claiming exact external styling parity. |
+| T2   | Repair keyboard visibility while preserving the chosen layout | not-run | —       | Pending                                                                                                 | Pending T1 report commit.                                                                                                                                                                                                                                                                        |
+| T3   | Encode reference opening and dismissal modes                  | not-run | —       | Pending                                                                                                 | Pending.                                                                                                                                                                                                                                                                                         |
+| T4   | Make dial motion authoritative and continuous                 | not-run | —       | Pending                                                                                                 | Pending.                                                                                                                                                                                                                                                                                         |
+| T5   | Render and operate the reference wheel composition            | not-run | —       | Pending                                                                                                 | Pending.                                                                                                                                                                                                                                                                                         |
+
+## T1 evidence
+
+### Keyboard mechanism and bundle generation
+
+The real baseline mobile-web bundle was built directly with:
+
+```sh
+node config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs
+```
+
+Result: exit 0; build ID `a1198a033f096229830602e49bf030e9332d27558dc7b45e5147dbc118aade63`, 19 routes, 89 chunks and 214 assets. A temporary Chromium harness outside the Git index served those exact assets with Brotli content encoding and supplied the real bridge `init`, `controllerDevices` and `controllerSample` frames. It rewrote to `/h/test`, rendered the real `Search` textbox, and focused it before sending Start.
+
+With `controller` in `grants.native`, the page emitted `controller-claim`; Start mounted `[data-controller-keys]` with 45 buttons. Mounted root rectangles were 844×390, 640×280 and 390×844 at the matching viewport. Both AZERTY halves, macros above the key rows, bottom anchoring and the original center UI were visible in captures. The same route, focused target and Start samples with only the controller grant removed mounted zero keyboard nodes and zero key buttons. This is an evidence-backed availability mechanism: without the optional route grant the page runtime is intentionally inert. It is not evidence for weakening the grant check.
+
+`d8f3f257bf2` introduced the keyboard and page composition and added `controller` plus `native.controller.immersive` to every route's optional grants. Its parent has no working split-keyboard snapshot, so no revert was made. No keyboard source hunk has been shown faulty by this reproduction.
+
+Limit: this is the actual built served page with a protocol-level connected session in Chromium, not an Orca native emulator or physical controller. Native WebView generation, physical Start timing and installed-bundle freshness remain acceptance evidence to collect separately.
+
+### Frozen reference comparison contract
+
+The available authority is the approved plan and current implementation. `out/controller-validation/ux-rules.md`, `maquette-interaction.js`, `maquette-wheel-plus.js` and `maquette-quick.js` are absent from the checkout and Git history. No denied external styling request was retried.
+
+The frozen, implementable comparison points are: edge-anchored ring and stable keyed slots; a fixed selector and hub; continuous cumulative/fractional position independent of selected identity; short-list bounds and long-list loops; held versus persistent lifecycle; one-level submenu back with a dimmed parent and marked opener; real Orca readouts and theme tokens; non-activating drags and firm confirmation; and reduced motion with unchanged semantics. Exact Pocketdeck sweep constants, extension precedence and visual parity cannot be established from the missing cache and must not be inferred from the fixed 36° approximation.
+
+## Deviations
+
+None yet.
+
+## Blockers
+
+- Exact reference tuning/styling evidence is unavailable because the named cached files are absent. External styling access remains denied by the plan.
+- This Linux machine has no Java, Android SDK/`adb`, or native Orca emulator. Connected native-emulator and physical-input acceptance cannot be claimed from the Chromium page harness.
+- Baseline targeted run `timeout 900 pnpm --dir mobile test src/gamepad/wheel/wheel-state.test.ts src/gamepad/wheel/wheel-dial.test.ts src/gamepad/wheel/use-wheel-controller.test.tsx --maxWorkers=2`: exit 1; 71 passed, 10 failed, all in `use-wheel-controller.test.tsx`. The failures reflect the current fixed-detent/short-list behavior and must be accounted for during T3/T4 rather than hidden.
+
+## Checks run
+
+- `sha256sum /tmp/controller-recovery-visible-sp-2026-12-03-approved.md` — exit 0; exact required hash.
+- Repository preflight fetch/rev-parse/status/branch-collision commands — exit 0; values recorded above.
+- `pnpm install --frozen-lockfile --store-dir node_modules/.pnpm-store` — exit 0.
+- Baseline targeted wheel tests (command in Blockers) — exit 1; 71 passed, 10 failed.
+- `timeout 900 pnpm build:mobile-web` — initial exit 1, `The service was stopped`.
+- `timeout 900 node config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs` — exit 0; build recorded above.
+- `node config/scripts/build/mobile-web-app/verify-mobile-web-app-bundle.mjs` — packaged-bundle check printed OK for the same build ID, then the mobile-web verifier printed `The service is no longer running: write EPIPE`; a later unmasked final verification is still required.
+- Temporary Chromium reproduction `node /tmp/orca-controller-repro.mjs` at three viewports — exit 0 at each; results above.
+- `GRANT=0 node /tmp/orca-controller-repro.mjs` — exit 0; no keyboard without the grant.
+- `ACTIONS=1 node /tmp/orca-controller-repro.mjs` — exit 0; touch `a`, `z` produced `az`; Select all + `@` produced `@`; Delete word produced an empty original field; Start dismissal/reopening produced 0 then 1 keyboard root. This was run after T1 evidence capture and is recorded for T2 evaluation.
+
+## Pull request
+
+Pending implementation and final push.
+
+## Finding IDs
+
+No review finding identifiers were supplied. Plan reference IDs DIAL-0/10/13/17/18/21 are comparison-contract references, not findings and not claims of resolution.
