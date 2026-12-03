@@ -131,29 +131,61 @@ function wrapp(value: number, count: number): number {
   return ((value % count) + count) % count
 }
 
+export type DialTurn = {
+  /** Whole selection boundaries crossed by this sample, retaining their direction. */
+  readonly steps: number
+  /** Cumulative detents, including the fractional sweep that has not selected yet. */
+  readonly position: number
+}
+
+/** Angular stick travel becomes one shared, cumulative position for rendering and selection. */
 export function createDialSweep() {
   let previous: number | null = null
-  let accumulated = 0
-  const detent = TAU / 10
+  let position = 0
+
   return {
-    reset: () => {
+    reset: (selected = 0) => {
       previous = null
-      accumulated = 0
+      position = selected
     },
-    turn: (x: number, y: number): number => {
-      if (Math.hypot(x, y) <= 0.6) {
+    centre: () => {
+      previous = null
+    },
+    position: () => position,
+    step: (direction: -1 | 1, count: number) => {
+      if (count > 0) {
+        position =
+          count > 6 ? position + direction : Math.max(0, Math.min(count - 1, position + direction))
+      }
+    },
+    select: (index: number, count: number) => {
+      if (count <= 0) {
+        return
+      }
+      if (count <= 6) {
+        position = index
+        return
+      }
+      const current = wrapp(Math.trunc(position), count)
+      const delta = ((index - current + count / 2) % count) - count / 2
+      position += delta
+    },
+    turn: (x: number, y: number, count: number): DialTurn => {
+      const magnitude = Math.hypot(x, y)
+      if (count <= 0 || magnitude <= 0.6) {
         previous = null
-        accumulated = 0
-        return 0
+        return { steps: 0, position }
       }
       const angle = Math.atan2(y, x)
-      if (previous !== null) {
-        accumulated += ((angle - previous + Math.PI * 3) % TAU) - Math.PI
-      }
+      const travel = previous === null ? 0 : ((angle - previous + Math.PI * 3) % TAU) - Math.PI
       previous = angle
-      const steps = Math.trunc((accumulated + Math.sign(accumulated) * 1e-10) / detent)
-      accumulated -= steps * detent
-      return steps
+      const linear = Math.max(0, Math.min(1, (magnitude - 0.6) / 0.4))
+      const speed = linear * linear * (3 - 2 * linear)
+      const before = position
+      const next = position + (travel / detentStep(count)) * speed
+      position = count > 6 ? next : Math.max(0, Math.min(count - 1, next))
+      const steps = Math.trunc(position) - Math.trunc(before)
+      return { steps, position }
     }
   }
 }

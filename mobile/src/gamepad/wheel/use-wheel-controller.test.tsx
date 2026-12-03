@@ -3,7 +3,8 @@ import { createElement, type ReactNode } from 'react'
 import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ControllerIntent, ControllerIntentKind } from '../controller-input/controller-intent'
-import { useWheelController, type WheelController, menuSideOfAngle } from './use-wheel-controller'
+import { useWheelController, type WheelController } from './use-wheel-controller'
+import { menuSideOfAngle } from './dial-steering'
 import { loadPreset, type WheelPresetDefinition } from './wheel-preset'
 import { createWheelRegistry, type WheelMenuEntry, type WheelRegistry } from './wheel-registry'
 
@@ -284,7 +285,7 @@ describe('wheel controller', () => {
       return () => count
     }
 
-    it('does not publish while the stick moves within one segment', () => {
+    it('publishes fractional motion while keeping the same lock', () => {
       const pad = mount(createWheelRegistry())
       pad.send(UP)
       const publishes = countPublishes(pad)
@@ -293,7 +294,8 @@ describe('wheel controller', () => {
       pad.send({ kind: 'wheel-motion', wheel: 1, x: -0.1, y: -0.9 })
       pad.send({ kind: 'wheel-motion', wheel: 1, x: 0.05, y: -0.7 })
 
-      expect(publishes()).toBe(0)
+      expect(publishes()).toBe(3)
+      expect(pad.wheel.view.read().state).toMatchObject({ locked: 'menu' })
     })
 
     it('publishes once when the lock moves, and once when the wheel closes', () => {
@@ -489,6 +491,7 @@ describe('wheel controller', () => {
       expect(pad.wheel.view.read().segments).toHaveLength(6)
 
       // The stick points at More, the last of six on the right half circle, near the bottom.
+      pad.send(PARTWAY)
       const angle = halfCircleAngle(5, 6, 'right')
       pad.send({
         kind: 'wheel-motion',
@@ -537,17 +540,16 @@ describe('wheel controller', () => {
       return view.state.kind === 'open' ? view.state.locked : null
     }
 
-    it('turns on the D-pad, forwards on down and backwards on up, and loops', () => {
+    it('turns on the D-pad and stops at short-list ends', () => {
       const { wheel, send } = mount(createWheelRegistry())
       send(UP)
       expect(lit(wheel)).toBe('menu')
       send(DOWN)
       expect(lit(wheel)).toBe('act')
-      // Past the last item comes the first: the ring has no end.
       send(DOWN)
-      expect(lit(wheel)).toBe('menu')
-      send(UP_INTENT)
       expect(lit(wheel)).toBe('act')
+      send(UP_INTENT)
+      expect(lit(wheel)).toBe('menu')
     })
 
     it('turns sideways too, so either axis drives the ring', () => {

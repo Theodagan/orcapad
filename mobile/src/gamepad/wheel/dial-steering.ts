@@ -1,16 +1,8 @@
 import type { ControllerIntent } from '../controller-input/controller-intent'
-import { segmentAfterStep, createDialSweep } from './wheel-dial'
-import type { WheelEvent, WheelState } from './wheel-state'
+import { indexOfSelection, segmentAfterStep, createDialSweep } from './wheel-dial'
+import type { WheelEvent, WheelPreset, WheelState } from './wheel-state'
+import { parseMenuKey, type MenuSide, type MenuView } from './wheel-menu'
 import type { WheelId, WheelSegment } from './wheel-segment'
-
-/**
- * The dial's controls, apart from the machine they drive: a D-pad step, a tap on a slot, and the
- * tap on the lit one that commits. All three are locks and commits the machine already knows —
- * `pick` never runs anything, `confirm` runs the lit item — so pad and touch share one path.
- *
- * Pulled out of the controller because it is the only part of it that can be handed a bare intent
- * and a bare accessor, and because a hook that does everything grows past reading size.
- */
 
 type OpenWheel = Extract<WheelState, { kind: 'open' }>
 
@@ -18,61 +10,97 @@ export type DialSteeringArgs = {
   readonly current: () => OpenWheel | null
   readonly segmentsFor: (wheel: WheelId, path: readonly string[]) => readonly WheelSegment[]
   readonly apply: (event: WheelEvent) => void
+  readonly publish: () => void
+  readonly canOpen: (wheel: WheelId) => boolean
 }
 
 export type DialSteering = {
   readonly motion: (wheel: WheelId, x: number, y: number) => void
-  /** One step around the ring, looping. Does nothing while the wheel is closed. */
+  readonly open: (wheel: WheelId) => void
+  readonly position: () => number
+  readonly reset: () => void
   readonly step: (direction: -1 | 1) => void
-  /** Light a slot without running it. */
   readonly pick: (segmentId: string | null) => void
-  /** Commit the lit slot, exactly as `R2` does. */
   readonly commit: () => void
-  /** True when the intent was a turn, so the caller lets nothing else see it. */
   readonly turn: (intent: ControllerIntent) => boolean
 }
 
 export function createDialSteering(args: DialSteeringArgs): DialSteering {
   const sweep = createDialSweep()
+  const segments = (current: OpenWheel) => args.segmentsFor(current.wheel, current.path)
+  const applyStep = (current: OpenWheel, direction: -1 | 1) => {
+    args.apply({
+      kind: 'pick',
+      segmentId: segmentAfterStep(segments(current), current.locked, direction)
+    })
+  }
   const step = (direction: -1 | 1): void => {
     const current = args.current()
     if (current === null) {
       return
     }
-    args.apply({
-      kind: 'pick',
-      segmentId: segmentAfterStep(
-        args.segmentsFor(current.wheel, current.path),
-        current.locked,
-        direction
-      )
-    })
+    const count = segments(current).length
+    if (current.locked === null) {
+      sweep.reset(direction > 0 ? 0 : Math.max(0, count - 1))
+    } else {
+      sweep.step(direction, count)
+    }
+    applyStep(current, direction)
   }
 
   return {
+    open: (wheel) => {
+      if (args.current() === null && args.canOpen(wheel)) {
+        sweep.reset()
+        args.apply({ kind: 'summon', wheel })
+      }
+    },
     motion: (wheel, x, y) => {
       const current = args.current()
-      if (!current) {
+      if (current === null) {
         sweep.reset()
         args.apply({ kind: 'motion', wheel, x, y })
-        sweep.turn(x, y)
         const opened = args.current()
-        if (opened && opened.locked === null) {
-          step(1)
+        if (opened) {
+          const available = segments(opened)
+          sweep.reset(indexOfSelection(available, opened.locked) ?? 0)
+          sweep.turn(x, y, available.length)
+          if (opened.locked === null) {
+            step(1)
+          }
+          args.publish()
         }
         return
       }
       if (current.wheel !== wheel) {
         return
       }
-      const steps = sweep.turn(x, y)
-      for (let i = 0; i < Math.abs(steps); i++) {
-        step(steps > 0 ? 1 : -1)
+      if (current.held !== undefined || current.locked === null) {
+        args.apply({ kind: 'motion', wheel, x, y })
+        const next = args.current()
+        if (next) {
+          sweep.reset(indexOfSelection(segments(next), next.locked) ?? 0)
+          args.publish()
+        }
+        return
       }
+      const { steps } = sweep.turn(x, y, segments(current).length)
+      for (let i = 0; i < Math.abs(steps); i += 1) {
+        applyStep(args.current() ?? current, steps > 0 ? 1 : -1)
+      }
+      args.publish()
     },
+    position: sweep.position,
+    reset: () => sweep.reset(),
     step,
     pick: (segmentId) => {
-      if (args.current() !== null) {
+      const current = args.current()
+      if (current !== null) {
+        const available = segments(current)
+        const index = available.findIndex((segment) => segment.id === segmentId)
+        if (index !== -1) {
+          sweep.select(index, available.length)
+        }
         args.apply({ kind: 'pick', segmentId })
       }
     },
@@ -82,7 +110,6 @@ export function createDialSteering(args: DialSteeringArgs): DialSteering {
       }
     },
     turn: (intent) => {
-      // D-pad up is backwards round the ring, down forwards; left and right are its sideways twin.
       if (intent.kind === 'move-selection') {
         step(intent.direction === 'up' ? -1 : 1)
         return true
@@ -94,4 +121,48 @@ export function createDialSteering(args: DialSteeringArgs): DialSteering {
       return false
     }
   }
+}
+
+export function menuSideOfAngle(angle: number): MenuSide {
+  const normal = ((angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)
+  return normal < Math.PI ? 'right' : 'left'
+}
+
+export function onceEach(segmentsFor: WheelPreset['segmentsFor']): WheelPreset['segmentsFor'] {
+  const resolved = new Map<string, readonly WheelSegment[]>()
+  return (wheel, path) => {
+    const key = `${wheel}\n${path.join('\n')}`
+    const hit = resolved.get(key)
+    if (hit !== undefined) {
+      return hit
+    }
+    const segments = segmentsFor(wheel, path)
+    resolved.set(key, segments)
+    return segments
+  }
+}
+
+export function menuIsLoading(
+  menus: ReadonlyMap<string, MenuView>,
+  path: readonly string[]
+): boolean {
+  const key = path.at(-1)
+  return key !== undefined && (menus.get(parseMenuKey(key).base)?.status ?? 'loading') === 'loading'
+}
+
+export function applySettledMenuMotion(args: {
+  readonly state: WheelState
+  readonly key: string
+  readonly vector: { readonly x: number; readonly y: number } | null
+  readonly publish: () => void
+  readonly apply: (event: WheelEvent) => void
+}): void {
+  const { state, key, vector } = args
+  if (state.kind !== 'open' || state.path.at(-1) !== key) {
+    return
+  }
+  if (vector !== null) {
+    args.apply({ kind: 'motion', wheel: state.wheel, x: vector.x, y: vector.y })
+  }
+  args.publish()
 }

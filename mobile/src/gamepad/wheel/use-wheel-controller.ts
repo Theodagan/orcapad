@@ -10,7 +10,15 @@ import {
   parseMenuKey
 } from './wheel-menu'
 import { resolveSegments, type WheelPresetDefinition } from './wheel-preset'
-import { createDialSteering, type DialSteering } from './dial-steering'
+import {
+  applySettledMenuMotion,
+  createDialSteering,
+  menuIsLoading,
+  menuSideOfAngle,
+  onceEach,
+  type DialSteering
+} from './dial-steering'
+
 import { describeWheel } from './wheel-describe'
 import { createMenuLoader } from './wheel-menu-loading'
 import { isMenuBinding, type WheelRegistry } from './wheel-registry'
@@ -40,6 +48,7 @@ export type { WheelView, WheelViewSource } from './wheel-view-store'
  */
 
 export type WheelController = Pick<DialSteering, 'step' | 'pick' | 'commit'> & {
+  readonly open: (wheel: WheelId) => void
   readonly back: () => void
   readonly view: WheelViewSource
   /** True when the wheel took the intent, so the focused surface must not also see it. */
@@ -61,30 +70,6 @@ export type WheelControllerOptions = {
   readonly onDetent?: () => void
 }
 
-type SegmentsFor = WheelPreset['segmentsFor']
-
-/** A menu opens on the side its entry sits on the base wheel: twelve to six right, six to twelve left. */
-export function menuSideOfAngle(angle: number): MenuSide {
-  const turn = Math.PI * 2
-  const normal = ((angle % turn) + turn) % turn
-  return normal < Math.PI ? 'right' : 'left'
-}
-
-/** One resolve per wheel and path for the length of one `apply`. */
-function onceEach(segmentsFor: SegmentsFor): SegmentsFor {
-  const resolved = new Map<string, readonly WheelSegment[]>()
-  return (wheel, path) => {
-    const key = `${wheel}\n${path.join('\n')}`
-    const hit = resolved.get(key)
-    if (hit !== undefined) {
-      return hit
-    }
-    const segments = segmentsFor(wheel, path)
-    resolved.set(key, segments)
-    return segments
-  }
-}
-
 export function useWheelController(options: WheelControllerOptions): WheelController {
   const { registry, deadZone } = options
   // Read per event, so a screen change swaps layouts without rebuilding `intercept`.
@@ -100,6 +85,7 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
   const onDetentRef = useRef(options.onDetent)
   onDetentRef.current = options.onDetent
   const [viewStore] = useState(createWheelViewStore)
+  const dialRef = useRef<DialSteering | null>(null)
 
   // Every page of a menu, and anything opened inside it, keeps the side of the base wheel's entry.
   const sideFor = useCallback(
@@ -114,7 +100,7 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
     [registry]
   )
 
-  const segmentsFor = useCallback<SegmentsFor>(
+  const segmentsFor = useCallback<WheelPreset['segmentsFor']>(
     (wheel, path) => {
       const key = path.at(-1)
       if (key === undefined) {
@@ -130,13 +116,10 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
     [registry, sideFor]
   )
 
-  const isLoading = useCallback((_wheel: WheelId, path: readonly string[]): boolean => {
-    const key = path.at(-1)
-    return (
-      key !== undefined &&
-      (menusRef.current.get(parseMenuKey(key).base) ?? LOADING_MENU).status === 'loading'
-    )
-  }, [])
+  const isLoading = useCallback(
+    (_wheel: WheelId, path: readonly string[]) => menuIsLoading(menusRef.current, path),
+    []
+  )
 
   const runBinding = useCallback(
     (bindingId: string, path: readonly string[]) => {
@@ -184,7 +167,13 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
               openedBindingId: opened,
               side: sideFor(current.wheel, current.path)
             }
-      viewStore.publish({ state: current, segments, parent, ...describe(current, segments) })
+      viewStore.publish({
+        state: current,
+        segments,
+        parent,
+        turn: dialRef.current?.position() ?? 0,
+        ...describe(current, segments)
+      })
     },
     [viewStore, describe, sideFor]
   )
@@ -195,20 +184,14 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
 
   // Declared before the loader uses it: a menu that settles has to re-enter the same machine.
   const onMenuSettled = useCallback(
-    (key: string) => {
-      const open = stateRef.current
-      if (open.kind !== 'open' || open.path.at(-1) !== key) {
-        return
-      }
-      const vector = vectorRef.current
-      if (vector === null) {
-        publish(segmentsFor)
-        return
-      }
-      // Re-lock from where the stick already is, or the highlight would wait for a nudge.
-      applyRef.current({ kind: 'motion', wheel: open.wheel, x: vector.x, y: vector.y })
-      publish(segmentsFor)
-    },
+    (key: string) =>
+      applySettledMenuMotion({
+        state: stateRef.current,
+        key,
+        vector: vectorRef.current,
+        publish: () => publish(segmentsFor),
+        apply: applyRef.current
+      }),
     [publish, segmentsFor]
   )
 
@@ -241,6 +224,9 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
           () => resolve(before.wheel, before.path),
           (bindingId) => runBinding(bindingId, before.path)
         )
+      }
+      if (outcome.kind === 'descend' || outcome.kind === 'ascend') {
+        dialRef.current?.reset()
       }
       if (outcome.kind === 'descend') {
         const key = outcome.path.at(-1)
@@ -279,10 +265,16 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
       createDialSteering({
         current: () => (stateRef.current.kind === 'open' ? stateRef.current : null),
         segmentsFor,
-        apply
+        apply,
+        publish: () => publish(segmentsFor),
+        canOpen: (wheel) => {
+          vectorRef.current = null
+          return presetsRef.current[wheel] !== undefined
+        }
       }),
-    [segmentsFor, apply]
+    [segmentsFor, apply, publish]
   )
+  dialRef.current = dial
 
   const intercept = useCallback(
     (intent: ControllerIntent): boolean => {
@@ -298,6 +290,9 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
           return true
         }
         vectorRef.current = intent.x === 0 && intent.y === 0 ? null : { x: intent.x, y: intent.y }
+        if (stateRef.current.kind === 'open' && Math.hypot(intent.x, intent.y) <= deadZone) {
+          apply({ kind: 'motion', wheel: intent.wheel, x: intent.x, y: intent.y })
+        }
         // Always the wheel's to handle: no surface has a meaning for raw stick motion.
         dial.motion(intent.wheel, intent.x, intent.y)
         return true
@@ -318,7 +313,7 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
       } else if (intent.kind === 'confirm') {
         apply({ kind: 'confirm' })
       } else if (intent.kind === 'back') {
-        apply({ kind: 'disconnect' })
+        apply({ kind: 'back' })
       } else {
         dial.turn(intent)
       }
@@ -327,7 +322,6 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
     [apply, deadZone, dial]
   )
 
-  const isOpen = useCallback((): boolean => stateRef.current.kind === 'open', [])
   const back = useCallback(() => apply({ kind: 'back' }), [apply])
 
   const cancel = useCallback(() => {
@@ -350,13 +344,14 @@ export function useWheelController(options: WheelControllerOptions): WheelContro
     () => ({
       view: viewStore,
       intercept,
-      isOpen,
+      isOpen: () => stateRef.current.kind === 'open',
+      open: dial.open,
       cancel,
       back,
       step: dial.step,
       pick: dial.pick,
       commit: dial.commit
     }),
-    [viewStore, intercept, isOpen, cancel, back, dial]
+    [viewStore, intercept, cancel, back, dial]
   )
 }

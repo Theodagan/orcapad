@@ -60,7 +60,15 @@ T2 is `already-satisfied`, not a claim that every native acceptance item passed.
 
 `WheelState` keeps the existing absent-mode shape for stick-held wheels and adds `mode: 'persistent'` only for touch summons. `summon`, centre, back, descend, ascend and disconnect stay in `reduceWheel`; no dispatcher or action binding was added to those transitions. Controller orchestration remains with T4 because staging the pre-existing 362-line controller trips the repository's 300-line rule; T4 owns that file plus `dial-steering.ts` and can extract motion orchestration rather than suppressing the rule. `ControllerChrome.tsx` needed no T3 change because its existing `onOpenChange` ownership callback already captures either opening mode; the visible summon control belongs to T5.
 
+## T4 implementation
+
+`createDialSweep` now owns cumulative fractional detents, angle wrapping, arming, a smoothstep deflection curve, short-list clamps and long-list history. `dial-steering.ts` routes stick, D-pad, touch pick and persistent summon through that model and retains absolute state-machine arming while a submenu has no lock. `use-wheel-controller.ts` supplies the actual position to the view store and routes centre/Back through the guarded lifecycle. The view store no longer computes turns from index changes. Existing controller invariants were updated only where continuous publishing, count-based detents and bounded short lists intentionally changed expectations.
+
+The controller was kept under the repository 300-line rule by moving small steering/menu-motion helpers into `dial-steering.ts`; targeted `oxlint` on all T4 implementation files passed with zero warnings/errors after the final refactor.
+
 ## Deviations
+
+- Exact Pocketdeck sweep constants could not be read. T4 uses the existing 0.6 arming threshold and a smoothstep curve to full deflection instead of claiming reference-identical tuning. This is a reference-evidence limitation, not exact visual/motion parity.
 
 - T3 controller wiring is deferred to T4 after the commit hook enforced the existing controller's 300-line cap. T3's required pure state-machine invariants pass; no lint suppression or empty controller edit was used.
 - The implementation report is at the repository root instead of the plan-named ignored `docs/` bundle directory. The approved plan remains ephemeral and no ignored file was force-added.

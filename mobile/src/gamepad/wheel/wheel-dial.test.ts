@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  createDialSweep,
   detentAngle,
   detentStep,
   dialEdgeShift,
@@ -95,5 +96,51 @@ describe('dial edges and the lock', () => {
     expect(segmentAfterStep(segments, 'c', 1)).toBe('c')
     expect(segmentAfterStep(segments, 'a', -1)).toBe('a')
     expect(segmentAfterStep(segments, null, -1)).toBe('c')
+  })
+})
+
+describe('continuous dial sweep', () => {
+  it('retains partial travel and direction across multi-step samples and reversal', () => {
+    const sweep = createDialSweep()
+    expect(sweep.turn(0, -1, 4)).toEqual({ steps: 0, position: 0 })
+    expect(sweep.turn(1, -1, 4).steps).toBe(0)
+    expect(sweep.position()).toBeCloseTo(0.5)
+    expect(sweep.turn(1, 1, 4).steps).toBe(1)
+    expect(sweep.position()).toBeCloseTo(1.5)
+    expect(sweep.turn(-1, 1, 4).steps).toBe(1)
+    expect(sweep.position()).toBeCloseTo(2.5)
+    expect(sweep.turn(1, 1, 4).steps).toBe(-1)
+    expect(sweep.position()).toBeCloseTo(1.5)
+  })
+
+  it('resets only the angle anchor at neutral and clamps bounded short lists', () => {
+    const sweep = createDialSweep()
+    sweep.turn(0, -1, 2)
+    sweep.turn(1, -1, 2)
+    expect(sweep.turn(0, 0, 2).steps).toBe(0)
+    expect(sweep.position()).toBeCloseTo(0.25)
+    sweep.turn(0, -1, 2)
+    expect(sweep.turn(1, 0, 2).steps).toBe(0)
+    expect(sweep.position()).toBeCloseTo(0.75)
+    expect(sweep.turn(0, 1, 2)).toEqual({ steps: 1, position: 1 })
+    sweep.step(1, 2)
+    expect(sweep.position()).toBe(1)
+    sweep.step(-1, 2)
+    expect(sweep.position()).toBe(0)
+  })
+
+  it('keeps cumulative turns across long-list wraps and nearest-slot taps', () => {
+    const sweep = createDialSweep()
+    sweep.turn(0, -1, 7)
+    sweep.turn(1, 0, 7)
+    expect(sweep.position()).toBeCloseTo(1.75)
+    sweep.step(1, 7)
+    expect(sweep.position()).toBeCloseTo(2.75)
+    sweep.select(6, 7)
+    expect(sweep.position()).toBeCloseTo(-0.25)
+    sweep.step(-1, 7)
+    expect(sweep.position()).toBeCloseTo(-1.25)
+    sweep.reset()
+    expect(sweep.position()).toBe(0)
   })
 })
