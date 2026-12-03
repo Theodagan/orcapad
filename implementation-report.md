@@ -56,14 +56,20 @@ The frozen, implementable comparison points are: edge-anchored ring and stable k
 
 T2 is `already-satisfied`, not a claim that every native acceptance item passed. The smallest Git-guided correction is no correction: the exact baseline source and generated bundle pass the reproduced safe-search flow when the route receives its declared optional controller grant. The no-grant absence is intentional capability gating and must not be repaired by displaying a disconnected keyboard. No mirror, stretched keys, or layout rewrite was introduced.
 
+## T3 implementation
+
+`WheelState` keeps the existing absent-mode shape for stick-held wheels and adds `mode: 'persistent'` only for touch summons. `summon`, centre, back, descend, ascend and disconnect stay in `reduceWheel`; no dispatcher or action binding was added to those transitions. Controller orchestration remains with T4 because staging the pre-existing 362-line controller trips the repository's 300-line rule; T4 owns that file plus `dial-steering.ts` and can extract motion orchestration rather than suppressing the rule. `ControllerChrome.tsx` needed no T3 change because its existing `onOpenChange` ownership callback already captures either opening mode; the visible summon control belongs to T5.
+
 ## Deviations
 
+- T3 controller wiring is deferred to T4 after the commit hook enforced the existing controller's 300-line cap. T3's required pure state-machine invariants pass; no lint suppression or empty controller edit was used.
 - The implementation report is at the repository root instead of the plan-named ignored `docs/` bundle directory. The approved plan remains ephemeral and no ignored file was force-added.
 
 ## Blockers
 
 - Exact reference tuning/styling evidence is unavailable because the named cached files are absent. External styling access remains denied by the plan.
 - This Linux machine has no Java, Android SDK/`adb`, or native Orca emulator. Connected native-emulator and physical-input acceptance cannot be claimed from the Chromium page harness.
+- T3 controller regression run `timeout 900 pnpm --dir mobile test src/gamepad/wheel/use-wheel-controller.test.tsx --maxWorkers=2`: exit 1; 27 passed, 6 failed. T3 repaired the four baseline lifecycle failures (held centre, B dismissal, publish-on-close and submenu back); the remaining failures are dial/menu steering behavior assigned to T4, plus one asynchronous menu case to recheck after T4.
 - Baseline targeted run `timeout 900 pnpm --dir mobile test src/gamepad/wheel/wheel-state.test.ts src/gamepad/wheel/wheel-dial.test.ts src/gamepad/wheel/use-wheel-controller.test.tsx --maxWorkers=2`: exit 1; 71 passed, 10 failed, all in `use-wheel-controller.test.tsx`. The failures reflect the current fixed-detent/short-list behavior and must be accounted for during T3/T4 rather than hidden.
 
 ## Checks run

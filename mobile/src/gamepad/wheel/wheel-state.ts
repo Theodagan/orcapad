@@ -24,10 +24,7 @@ export type HeldStick = {
 }
 
 export type WheelState =
-  /**
-   * Without `spent` a held stick would reopen the wheel the instant it closed, and `L2` could
-   * never close anything.
-   */
+  /** Without `spent` a held stick would reopen the wheel the instant it closed. */
   | { readonly kind: 'closed'; readonly spent: SpentSticks }
   | {
       readonly kind: 'open'
@@ -35,6 +32,8 @@ export type WheelState =
       /** The menus descended into, outermost first. Empty is the wheel's own preset. */
       readonly path: readonly string[]
       readonly locked: WheelSegmentId | null
+      /** Touch-summoned wheels stay open at centre; absent means stick-held. */
+      readonly mode?: 'persistent'
       /** The other stick, held out while this wheel owns the pad, stays spent when it closes. */
       readonly spent: SpentSticks
       readonly held?: HeldStick
@@ -49,6 +48,7 @@ export const RELEASE_SWING = 0.3
 
 export type WheelEvent =
   | { readonly kind: 'motion'; readonly wheel: WheelId; readonly x: number; readonly y: number }
+  | { readonly kind: 'summon'; readonly wheel: WheelId }
   /** `R2` while a wheel is open (decision 007). */
   | { readonly kind: 'confirm' }
   /** `L2` while a wheel is open (decision 007). */
@@ -74,6 +74,7 @@ export type WheelOutcome =
       readonly wheel: WheelId
       readonly path: readonly string[]
       readonly spent: SpentSticks
+      readonly mode?: 'persistent'
     }
   /** `L2` inside a menu: one level back, not out. */
   | {
@@ -81,6 +82,7 @@ export type WheelOutcome =
       readonly wheel: WheelId
       readonly path: readonly string[]
       readonly spent: SpentSticks
+      readonly mode?: 'persistent'
     }
   | { readonly kind: 'cancel'; readonly spent: SpentSticks }
 
@@ -106,6 +108,7 @@ export function stateAfter(outcome: WheelOutcome): WheelState {
         path: outcome.path,
         locked: null,
         spent: outcome.spent,
+        ...(outcome.mode === undefined ? {} : { mode: outcome.mode }),
         held: { anchor: null }
       }
     case 'ascend':
@@ -114,7 +117,8 @@ export function stateAfter(outcome: WheelOutcome): WheelState {
         wheel: outcome.wheel,
         path: outcome.path,
         locked: null,
-        spent: outcome.spent
+        spent: outcome.spent,
+        ...(outcome.mode === undefined ? {} : { mode: outcome.mode })
       }
   }
 }
@@ -169,6 +173,9 @@ function onMotion(
   // Rule 5: centring cancels rather than keeping a stale lock. The stick is back at centre, so
   // there is nothing to wait for before reopening.
   if (centred) {
+    if (state.mode === 'persistent') {
+      return keeping(state)
+    }
     return { kind: 'cancel', spent: state.spent }
   }
   const angle = vectorAngle(event.x, event.y)
@@ -204,6 +211,18 @@ export function reduceWheel(
   event: WheelEvent,
   preset: WheelPreset
 ): WheelOutcome {
+  if (event.kind === 'summon') {
+    return state.kind === 'closed'
+      ? keeping({
+          kind: 'open',
+          wheel: event.wheel,
+          path: [],
+          locked: null,
+          spent: state.spent,
+          mode: 'persistent'
+        })
+      : keeping(state)
+  }
   if (event.kind === 'motion') {
     return onMotion(state, event, preset)
   }
@@ -223,7 +242,13 @@ export function reduceWheel(
   if (event.kind === 'back') {
     // Inside a menu `L2` steps back one level; at the wheel's own level it closes it.
     return state.path.length > 0
-      ? { kind: 'ascend', wheel: state.wheel, path: state.path.slice(0, -1), spent: state.spent }
+      ? {
+          kind: 'ascend',
+          wheel: state.wheel,
+          path: state.path.slice(0, -1),
+          spent: state.spent,
+          ...(state.mode === undefined ? {} : { mode: state.mode })
+        }
       : { kind: 'cancel', spent: spentHere }
   }
   // Choices that have not arrived yet are not a refusal: `R2` waits for them.
@@ -248,7 +273,8 @@ export function reduceWheel(
           kind: 'descend',
           wheel: state.wheel,
           path: [...state.path, locked.bindingId],
-          spent: state.spent
+          spent: state.spent,
+          ...(state.mode === undefined ? {} : { mode: state.mode })
         }
       : { kind: 'commit', wheel: state.wheel, segmentId: lockedId, spent: spentHere }
   }

@@ -153,6 +153,49 @@ describe('the transition table', () => {
   })
 })
 
+describe('opening modes', () => {
+  it('keeps a touch-summoned wheel open at centre without committing, while held release closes', () => {
+    const persistent = stateAfter(reduce(CLOSED_WHEEL, { kind: 'summon', wheel: 1 }))
+
+    expect(persistent).toEqual({
+      kind: 'open',
+      wheel: 1,
+      path: [],
+      locked: null,
+      spent: NONE,
+      mode: 'persistent'
+    })
+    expect(reduce(persistent, CENTRED)).toEqual({ kind: 'state', state: persistent })
+    expect(reduce(openOnNorth, CENTRED)).toEqual({ kind: 'cancel', spent: NONE })
+  })
+
+  it('preserves persistent mode across one-level back and cancels on disconnect without an action', () => {
+    const nested = preset({
+      segmentsFor: (_wheel, path) =>
+        path.length === 0
+          ? [{ ...segment('launch', 0), opens: true, bindingId: 'agent.launch' }]
+          : [segment('child', 0)]
+    })
+    const opened = stateAfter(reduce(CLOSED_WHEEL, { kind: 'summon', wheel: 1 }, nested))
+    const picked = stateAfter(reduce(opened, { kind: 'pick', segmentId: 'launch' }, nested))
+    const descended = stateAfter(reduce(picked, { kind: 'confirm' }, nested))
+    const back = reduce(descended, { kind: 'back' }, nested)
+
+    expect(back).toEqual({
+      kind: 'ascend',
+      wheel: 1,
+      path: [],
+      spent: NONE,
+      mode: 'persistent'
+    })
+    expect(stateAfter(back)).toMatchObject({ kind: 'open', path: [], mode: 'persistent' })
+    expect(reduce(stateAfter(back), { kind: 'disconnect' }, nested)).toEqual({
+      kind: 'cancel',
+      spent: NONE
+    })
+  })
+})
+
 describe('failure behaviour (002 §6)', () => {
   it('opens an empty preset with no lock, and R2 cancels', () => {
     const empty = preset({ segmentsFor: () => [] })
