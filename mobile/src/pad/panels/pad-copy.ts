@@ -1,6 +1,6 @@
 // The pad layer is English only: translating it would mean editing Orca's catalogs.
 export const PAD_COPY = {
-  quickMenu: 'Quick menu',
+  quickMenu: 'Menu',
   sessions: 'Sessions',
   needsYou: 'Needs you',
   files: 'Files',

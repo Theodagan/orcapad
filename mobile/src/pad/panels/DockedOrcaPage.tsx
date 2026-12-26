@@ -43,6 +43,7 @@ export function DockedOrcaPage() {
           <PanelTabs tabs={TABS} selected={tab} onSelect={select} />
         </View>
         <Pressable
+          focusable={false}
           accessibilityRole="button"
           accessibilityLabel={PAD_COPY.closePanel}
           style={({ pressed }) => [styles.close, pressed && pressedStyle]}

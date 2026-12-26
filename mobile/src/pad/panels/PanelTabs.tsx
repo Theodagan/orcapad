@@ -18,6 +18,7 @@ export function PanelTabs<TId extends string>(props: {
         const selected = id === props.selected
         return (
           <Pressable
+            focusable={false}
             key={id}
             accessibilityRole="tab"
             accessibilityState={{ selected }}

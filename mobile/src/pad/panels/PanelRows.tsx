@@ -45,6 +45,7 @@ export function PanelRows<T>({ tab, items, row, render, empty }: Props<T>) {
   return (
     <FlatList
       ref={list}
+      focusable={false}
       data={items}
       extraData={[selected, focused]}
       keyExtractor={(item) => row(item).id}

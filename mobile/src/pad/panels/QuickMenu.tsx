@@ -58,6 +58,7 @@ export function QuickMenu({ connectedHostIds }: { connectedHostIds: readonly str
       row={({ id, disabled, run }) => ({ id, disabled, run })}
       render={({ name, icon: Icon }, { disabled, run }, selected) => (
         <Pressable
+          focusable={false}
           accessibilityRole="button"
           accessibilityState={{ disabled, selected }}
           disabled={disabled}

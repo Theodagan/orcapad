@@ -24,6 +24,7 @@ export function PadSessionRow({
   }
   return (
     <Pressable
+      focusable={false}
       accessibilityRole="button"
       accessibilityState={{ disabled: session.offline, selected }}
       disabled={session.offline}

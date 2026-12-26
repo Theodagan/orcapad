@@ -28,18 +28,18 @@ object PadFocusFallback {
     if (!root.hasWindowFocus()) {
       return "sheet-has-focus"
     }
-    val focused = root.findFocus()
+    val content = activity.findViewById<ViewGroup>(android.R.id.content) ?: return "no-content"
+    val focused = root.findFocus()?.takeIf { NativeControls.isControl(it) }
     // From touch mode the first press only shows where focus is, as a keyboard's first arrow does.
     if (focused == null || root.isInTouchMode) {
-      val content = activity.findViewById<View>(android.R.id.content) ?: return "no-content"
-      val start = focused ?: NativeFocusRing.firstControlWithin(content) ?: return "nothing-focusable"
+      val start = focused ?: NativeControls.first(content) ?: return "nothing-focusable"
       if (!start.requestFocusFromTouch()) {
         return "refused:${start.javaClass.simpleName}"
       }
       NativeFocusRing.ringPadFocus(start)
       return "entered:${start.javaClass.simpleName}"
     }
-    val next = focused.focusSearch(focusDirection) ?: return "nothing-that-way"
+    val next = NativeControls.towards(content, focused, focusDirection) ?: return "nothing-that-way"
     if (!next.requestFocus(focusDirection)) {
       return "refused:${next.javaClass.simpleName}"
     }

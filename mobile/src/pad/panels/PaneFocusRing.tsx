@@ -18,7 +18,6 @@ const stylesSheet = themedStyleSheet((colors) => ({
     left: 0,
     borderWidth: 2,
     borderColor: colors.accentBlue,
-    zIndex: 30,
-    elevation: 30
+    zIndex: 30
   }
 }))
