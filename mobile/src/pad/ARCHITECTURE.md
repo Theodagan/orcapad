@@ -54,6 +54,7 @@ type CoreRequest =
     }
   | { type: 'viewport'; width: number; height: number } // dp
   | { type: 'context'; context: PadContext }
+  | { type: 'summon'; wheel: SummonedWheel | null } // null closes the summoned wheel
   | { type: 'reset' } // pad lost, app backgrounded: neutral, wheel closed
 type RawEvent =
   | { button: string; pressed: boolean }
@@ -72,6 +73,7 @@ type CoreReply = {
   nextDeadline: number | null // send a tick at this time
   effects: ('tick' | 'pulse')[]
   intents: PadIntent[] // forwarded to TypeScript
+  error?: string // the request was rejected; logged by Kotlin
 }
 ```
 
@@ -87,6 +89,7 @@ type PadContext = {
   requestFocused: boolean
   panels: { left: PanelState; right: PanelState | null; focused: Side | null } // right null: no right panel here
   reduceMotion: boolean
+  recording?: boolean // dictation is recording: Start stops it
 }
 type PanelState = { open: boolean; width: number }
 type WheelItem = {
@@ -126,6 +129,9 @@ type SummonedWheel = {
   items: WheelItem[]
 }
 ```
+
+TypeScript learns that a summoned wheel closed from `onPadWheel`. `panel.focus` carries the direction of one step
+along left ⇄ main ⇄ right, not a destination.
 
 Intents (`type` is the discriminator):
 
