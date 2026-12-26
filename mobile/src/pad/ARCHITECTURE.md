@@ -6,8 +6,9 @@ depend on code inside that page.
 
 ## Rules
 
-1. **Few upstream edits.** Fork-owned paths: `mobile/src/pad/`, `mobile/modules/pocketdeck-pad/`. Any
-   change to an upstream file needs a line in "Upstream edits" below and a reason.
+1. **Few upstream edits.** Fork-owned paths: `mobile/src/pad/`, `mobile/modules/pocketdeck-pad/`,
+   `mobile/scripts/orcapad-lite-rebase.mjs`, `.github/workflows/orcapad-lite.yml`. Any change to an upstream
+   file needs a line in "Upstream edits" below and a reason.
 2. **One door to Orca.** Only `mobile/src/pad/orca-port/` imports from outside `mobile/src/pad/` and the
    pad module (React, React Native, Expo and npm packages are free). Enforced by a boundary test.
 3. **The core decides, UIs draw.** Sticks, chords, holds, wheel state and geometry live in Rust. TypeScript
@@ -16,6 +17,12 @@ depend on code inside that page.
    names and doc comments. `rust/PROVENANCE.md` names the Pocketdeck commit and each file.
 5. **No decision from a single input.** A request decision is armed first, then confirmed with A.
 6. **Without a pad attached the app is Orca.** Nothing is drawn, captured or resized.
+
+## New upstream release
+
+Upstream rewrites `main`, so nothing is merged. `node mobile/scripts/orcapad-lite-rebase.mjs` re-applies the fork on
+the newest `android-v*` tag, as one commit on a new branch in a new worktree. `--check` only reports what broke. A new
+fork-owned path goes in rule 1 and in the script's `FORK_OWNED`.
 
 ## Layers
 
