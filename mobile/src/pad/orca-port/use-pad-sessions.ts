@@ -17,8 +17,10 @@ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { retainHostConnectionInvalidation } from '../../query/host-connection-invalidation'
 import { retainHostEventRouter } from '../../query/host-event-router'
 import type { ConnectionState } from '../../transport/connection/connection-state'
+import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { useAllHostClients } from '../../transport/connection/use-all-host-clients'
 import { padSession, type PadAsk, type PadSession } from './pad-sessions'
+import { padWorkspaceEntries, type PadWorkspaceEntry } from './pad-workspace-entries'
 import { usePadHostCatalog } from './use-pad-host-catalog'
 
 // The pad reads through connections other screens hold; it never dials one.
@@ -28,8 +30,18 @@ export type PadSessions = Readonly<{
   sessions: readonly PadSession[]
   asks: readonly PadAsk[]
   connectedHostIds: readonly string[]
+  /** Workspaces of the connected desktops. */
+  workspaces: readonly PadWorkspaceEntry[]
+  /** The connections other screens hold, by desktop. */
+  links: ReadonlyMap<string, PadHostLink>
   /** Like desktop opening a pane: an unread session is read once opened. */
   markRead: (sessionId: string) => void
+}>
+
+export type PadHostLink = Readonly<{
+  client: RpcClient
+  deviceToken: string
+  connected: boolean
 }>
 
 /**
@@ -139,5 +151,24 @@ export function usePadSessions(): PadSessions {
     [rows, apply]
   )
 
-  return { sessions, asks, connectedHostIds, markRead }
+  const workspaces = useMemo(
+    () => padWorkspaceEntries(connectedHostIds, worktreeInfo),
+    [connectedHostIds, worktreeInfo]
+  )
+  const links = useMemo(
+    (): ReadonlyMap<string, PadHostLink> =>
+      new Map(
+        clients.map(({ hostId, client, state }) => [
+          hostId,
+          {
+            client,
+            deviceToken: hosts.find((host) => host.id === hostId)?.deviceToken ?? '',
+            connected: state === 'connected'
+          }
+        ])
+      ),
+    [clients, hosts]
+  )
+
+  return { sessions, asks, connectedHostIds, workspaces, links, markRead }
 }
