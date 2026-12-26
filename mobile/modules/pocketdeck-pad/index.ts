@@ -1,0 +1,58 @@
+import { requireOptionalNativeModule, type EventSubscription } from 'expo-modules-core'
+import type {
+  Direction,
+  PadContext,
+  PadDevices,
+  PadIntent,
+  PadWheel,
+  SummonedWheel
+} from './pad-protocol'
+
+export * from './pad-protocol'
+
+export type PageTarget = 'main' | 'docked'
+
+type NativePad = {
+  isAvailable: () => boolean
+  start: () => boolean
+  stop: () => void
+  setContext: (context: string) => void
+  summon: (wheel: string | null) => void
+  setImmersive: (enabled: boolean) => Promise<boolean>
+  runInPage: (target: PageTarget, script: string) => Promise<string | null>
+  moveNativeFocus: (direction: Direction) => Promise<string>
+  activateNativeFocus: () => Promise<string>
+  scrollNativeBy: (deltaDp: number) => Promise<string>
+  deleteWordBefore: () => Promise<boolean>
+  addListener: {
+    (event: 'onPadIntent', listener: (intent: PadIntent) => void): EventSubscription
+    (event: 'onPadDevices', listener: (payload: PadDevices) => void): EventSubscription
+    (event: 'onPadWheel', listener: (payload: PadWheel) => void): EventSubscription
+  }
+}
+
+export type PocketdeckPad = Omit<NativePad, 'setContext' | 'summon'> & {
+  setContext: (context: PadContext) => void
+  summon: (wheel: SummonedWheel | null) => void
+}
+
+const native = requireOptionalNativeModule<NativePad>('PocketdeckPad')
+
+/** Null on iOS, web, and a build whose core cannot load. */
+export const pocketdeckPad: PocketdeckPad | null = native?.isAvailable()
+  ? {
+      isAvailable: () => native.isAvailable(),
+      start: () => native.start(),
+      stop: () => native.stop(),
+      setContext: (context) => native.setContext(JSON.stringify(context)),
+      summon: (wheel) => native.summon(wheel && JSON.stringify(wheel)),
+      setImmersive: (enabled) => native.setImmersive(enabled),
+      /** Resolves the script's value as JSON text, or null when no Orca page is shown. */
+      runInPage: (target, script) => native.runInPage(target, script),
+      moveNativeFocus: (direction) => native.moveNativeFocus(direction),
+      activateNativeFocus: () => native.activateNativeFocus(),
+      scrollNativeBy: (deltaDp) => native.scrollNativeBy(deltaDp),
+      deleteWordBefore: () => native.deleteWordBefore(),
+      addListener: native.addListener.bind(native)
+    }
+  : null

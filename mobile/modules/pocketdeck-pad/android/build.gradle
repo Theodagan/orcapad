@@ -1,0 +1,47 @@
+apply plugin: 'com.android.library'
+
+group = 'expo.modules.pocketdeckpad'
+version = '0.0.1'
+
+def expoModulesCorePlugin = new File(project(':expo-modules-core').projectDir.absolutePath, 'ExpoModulesCorePlugin.gradle')
+apply from: expoModulesCorePlugin
+applyKotlinExpoModulesCorePlugin()
+useCoreDependencies()
+useExpoPublishing()
+useDefaultAndroidSdkVersions()
+
+def rustDir = new File(projectDir, '../rust')
+def rustScript = new File(rustDir, 'build-android.sh')
+def rustJniLibs = layout.buildDirectory.dir('generated/pad-core/jniLibs')
+
+// Cargo's own cache is per-target; Gradle skips the task entirely while the sources are unchanged.
+def buildPadCore = tasks.register('buildPadCore', Exec) {
+  inputs.files(fileTree(rustDir) { exclude 'target/**', '**/target/**' })
+    .withPropertyName('rustSources')
+    .withPathSensitivity(PathSensitivity.RELATIVE)
+  outputs.dir(rustJniLibs).withPropertyName('jniLibs')
+  workingDir projectDir
+  commandLine 'bash', rustScript.absolutePath, rustJniLibs.get().asFile.absolutePath
+  doFirst {
+    if (!rustScript.exists()) {
+      throw new GradleException("pocketdeck-pad: ${rustScript} is missing, so libpad_core.so cannot be built")
+    }
+  }
+}
+
+dependencies {
+  // For R.id.view_tag_native_id, which finds the docked panel's view.
+  implementation 'com.facebook.react:react-android'
+}
+
+android {
+  namespace 'expo.modules.pocketdeckpad'
+  sourceSets.main.jniLibs.srcDir rustJniLibs.get().asFile
+}
+
+// Only the native-library merge needs the .so; compiling Kotlin and Java does not.
+tasks.configureEach { task ->
+  if (task.name ==~ /merge\w*(JniLibFolders|NativeLibs)/) {
+    task.dependsOn(buildPadCore)
+  }
+}
