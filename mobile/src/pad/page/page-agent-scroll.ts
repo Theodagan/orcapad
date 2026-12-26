@@ -42,7 +42,10 @@ function terminal() {
   var all = document.querySelectorAll('.xterm')
   for (var i = 0; i < all.length; i++) {
     var r = all[i].getBoundingClientRect()
-    if (r.width > 1 && r.height > 1 && shown(all[i])) return all[i]
+    if (r.width <= 1 || r.height <= 1 || !shown(all[i])) continue
+    // The chat view of a terminal agent covers its live terminal.
+    var top = document.elementFromPoint ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null
+    if (!top || all[i].contains(top) || top.contains(all[i])) return all[i]
   }
   return null
 }

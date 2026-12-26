@@ -204,3 +204,4 @@ Expo Router internal, `expo-router/build/global-state/routingQueueContext`: chec
 | `mobile/app.config.js`                                                    | App name and package; drops Orca's Firebase file   |
 | `mobile/app/_layout.tsx`                                                  | Mounts the pad layer around the navigator          |
 | `mobile/src/notifications/delivery-policy/notification-viewing-policy.ts` | Lets the pad observe the session a host page shows |
+| `mobile/src/app-update/app-update-runtime.ts`                             | Stops offering Orca's own APK as this app's update |
