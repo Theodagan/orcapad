@@ -12,7 +12,12 @@ export function usePadRoutes() {
   const openMobileSession = useOpenMobileSession()
   return useMemo(
     () => ({
-      openSession: (session: PadSession) =>
+      openSession: (
+        session: Pick<
+          PadSession,
+          'hostId' | 'worktreeId' | 'workspaceName' | 'executionHost' | 'paneKey'
+        >
+      ) =>
         openMobileSession({
           hostId: session.hostId,
           worktreeId: session.worktreeId,
@@ -24,6 +29,8 @@ export function usePadRoutes() {
         }),
       openHome: () => leaveHostRoute(router),
       openSettings: () => router.push('/settings'),
+      openSettingsPage: (page: 'notifications' | 'terminal-settings' | 'appearance-settings') =>
+        router.push(`/${page}`),
       openWorkspaces: (hostId: string) => {
         const host = `/h/${encodeURIComponent(hostId)}` as const
         if (pathname === `/h/${hostId}` || pathname.startsWith(`/h/${hostId}/`)) {
