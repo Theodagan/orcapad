@@ -5,6 +5,7 @@ export const WHEEL_COPY = {
   home: 'Home',
   workspaces: 'Workspaces',
   noComputer: 'No computer connected.',
+  onlyTab: 'This session has no other tab.',
   noWorkspaces: 'No workspaces yet.',
   settings: 'Settings',
   settingsSections: 'Appearance · Notifications · Terminal · Voice',

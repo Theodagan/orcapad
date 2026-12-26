@@ -55,6 +55,8 @@ export type PadWheels = Readonly<{
   cancelArmed: () => void
   openTerminalKeys: (side: Side) => void
   sendTerminalKey: (key: 'esc' | 'enter') => void
+  /** Shows the session's next or previous tab. */
+  stepTab: (delta: 1 | -1) => void
 }>
 
 const NOTICE_MS = 3500

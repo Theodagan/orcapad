@@ -4,7 +4,7 @@ import type { usePadRoutes } from '../orca-port/open-route'
 import { padAgentName } from '../orca-port/pad-agent-name'
 import { canStopFromPad, stopPadAgent } from '../orca-port/pad-agent-stop'
 import { readPadRequest, type PadRequest } from '../orca-port/pad-request'
-import { readScreenTab, type PadScreenTab } from '../orca-port/pad-screen-tab'
+import { readScreenTab, readTabBeside, type PadScreenTab } from '../orca-port/pad-screen-tab'
 import { sendPadTerminalBytes } from '../orca-port/pad-terminal-input'
 import type { PadScreen } from '../orca-port/use-pad-screen-tab'
 import type { PadSessions } from '../orca-port/use-pad-sessions'
@@ -54,6 +54,7 @@ export type WheelActions = Pick<
   | 'cancelArmed'
   | 'openTerminalKeys'
   | 'sendTerminalKey'
+  | 'stepTab'
 >
 
 export function createWheelActions({ env, latch, summoned, notify }: Deps): WheelActions {
@@ -174,6 +175,31 @@ export function createWheelActions({ env, latch, summoned, notify }: Deps): Whee
       .catch(() => notify(WHEEL_COPY.noTerminal))
   }
 
+  // Orca lists a session's tabs in a sheet, so the page has no strip to step through.
+  const stepTab = (delta: 1 | -1) => {
+    const screen = env().screen
+    if (!screen) {
+      return
+    }
+    const { client, workspace } = screen
+    void readTabBeside(client, workspace, delta).then(
+      (paneKey) => {
+        if (!paneKey) {
+          notify(WHEEL_COPY.onlyTab)
+        } else if (env().screen?.workspace === workspace) {
+          env().routes.openSession({
+            hostId: workspace.hostId,
+            worktreeId: workspace.worktreeId,
+            workspaceName: workspace.name ?? '',
+            ...(workspace.executionHost ? { executionHost: workspace.executionHost } : {}),
+            paneKey
+          })
+        }
+      },
+      () => notify(WHEEL_COPY.unreadable)
+    )
+  }
+
   const openTerminalKeys: PadWheels['openTerminalKeys'] = (side) => {
     const tab = env().screen?.tab
     if (!env().page?.inTerminal || tab?.kind !== 'terminal') {
@@ -238,6 +264,7 @@ export function createWheelActions({ env, latch, summoned, notify }: Deps): Whee
     confirmArmed: () => void latch.confirm(),
     cancelArmed: () => latch.cancel(),
     openTerminalKeys,
+    stepTab,
     sendTerminalKey: (key) => type(key === 'esc' ? ESCAPE : ENTER, env().screen?.tab?.key)
   }
 }

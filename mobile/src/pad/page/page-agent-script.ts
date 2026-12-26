@@ -5,10 +5,12 @@
 import { PAGE_AGENT_ACTIONS_SOURCE } from './page-agent-actions'
 import { PAGE_AGENT_FOCUS_SOURCE } from './page-agent-focus'
 import { PAGE_AGENT_SCROLL_SOURCE } from './page-agent-scroll'
+import { PAGE_URL_COMPAT_SOURCE } from './page-url-compat'
 
 /** Installs `window.__orcapad` once per document. */
 export const PAGE_AGENT_SCRIPT = `;(function () {
 if (window.__orcapad) return
+${PAGE_URL_COMPAT_SOURCE}
 ${PAGE_AGENT_FOCUS_SOURCE}
 ${PAGE_AGENT_ACTIONS_SOURCE}
 ${PAGE_AGENT_SCROLL_SOURCE}

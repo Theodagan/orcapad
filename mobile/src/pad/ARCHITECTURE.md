@@ -186,6 +186,8 @@ own class is the one exception: it names the library, and finds the terminal.
   touch last focused does not count. B gives the pad back to the terminal.
 - **Back is Android's Back** (`pressBack`), never `router.back()`: a page steps back inside itself first.
 - **The soft keyboard is asked of Android** (`setKeyboard`): the page takes focus back when it is blurred.
+- **Old WebViews.** `page-url-compat.ts` repairs `new URL(path, 'orca-page://…')`, which Chrome 109 (Retroid)
+  refuses; without it Orca's page drops every request to show a tab.
 
 ## The session on screen
 

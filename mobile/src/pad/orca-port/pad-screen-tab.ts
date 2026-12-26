@@ -68,11 +68,41 @@ export function screenTabOf(
   }
 }
 
-/** The host answers with this phone's own selection, which the page's tab taps set. */
+/** The tab beside the one shown, wrapping round; null when there is no other the pad can open. */
+export async function readTabBeside(
+  client: RpcClient,
+  workspace: PadWorkspace,
+  delta: 1 | -1
+): Promise<string | null> {
+  const result = await readTabs(client, workspace)
+  const panes = (result?.tabs ?? []).flatMap((tab) =>
+    tab.type === 'terminal'
+      ? [{ id: tab.id, paneKey: `${tab.parentTabId}:${tab.leafId}` }]
+      : tab.type === 'agent-session'
+        ? [{ id: tab.id, paneKey: chatPaneKey(tab.sessionId) }]
+        : []
+  )
+  const at = panes.findIndex((pane) => pane.id === result?.activeTabId)
+  if (panes.length === 0 || (at !== -1 && panes.length === 1)) {
+    return null
+  }
+  const next = at === -1 ? 0 : (at + delta + panes.length) % panes.length
+  return panes[next]!.paneKey
+}
+
 export async function readScreenTab(
   client: RpcClient,
   workspace: PadWorkspace
 ): Promise<PadScreenTab | null> {
+  const result = await readTabs(client, workspace)
+  return result && screenTabOf(workspace, result)
+}
+
+/** The host answers with this phone's own selection, which the page's tab taps set. */
+async function readTabs(
+  client: RpcClient,
+  workspace: PadWorkspace
+): Promise<RuntimeMobileSessionTabsResult | null> {
   const response = await sessionTabsListRead.request(client, {
     worktree: `id:${workspace.worktreeId}`
   })
@@ -80,6 +110,5 @@ export async function readScreenTab(
     return null
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the shape Orca's session screen reads from this reply.
-  const result = sessionTabsListRead.interpret(response) as RuntimeMobileSessionTabsResult
-  return screenTabOf(workspace, result)
+  return sessionTabsListRead.interpret(response) as RuntimeMobileSessionTabsResult
 }

@@ -177,7 +177,12 @@ export async function runPadCommand(command: PadCommand, ports: PadCommandPorts)
       await inPage('main', padPageScript.release())
       return
     case 'pageTab':
-      await inPage(command.target, padPageScript.tab(command.delta))
+      if (
+        (await inPage(command.target, padPageScript.tab(command.delta))) !== 'true' &&
+        command.target === 'main'
+      ) {
+        wheels.stepTab(command.delta)
+      }
       return
     case 'pageJump': {
       const { where } = command
