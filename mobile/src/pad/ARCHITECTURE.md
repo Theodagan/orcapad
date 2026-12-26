@@ -1,0 +1,177 @@
+# Orcapad Lite: the pad layer
+
+A controller layer on top of an unmodified Orca mobile app. It ships inside the APK and must work with
+an **official** Orca desktop: the session page is downloaded from the desktop, so nothing here may
+depend on code inside that page.
+
+## Rules
+
+1. **Few upstream edits.** Fork-owned paths: `mobile/src/pad/`, `mobile/modules/pocketdeck-pad/`. Upstream
+   files changed: `mobile/app/_layout.tsx` (mount), `mobile/app.config.js` (identity). Any other edit needs a
+   line in "Upstream edits" below and a reason.
+2. **One door to Orca.** Only `mobile/src/pad/orca-port/` imports from outside `mobile/src/pad/` and the
+   pad module (React, React Native, Expo and npm packages are free). Enforced by a boundary test.
+3. **The core decides, UIs draw.** Sticks, chords, holds, wheel state and geometry live in Rust. TypeScript
+   never sees a stick sample; Kotlin and Java hold no behaviour.
+4. **Lifted code stays recognisable.** `pd-input` is a byte-for-byte copy. Other lifted files keep their
+   names and doc comments. `rust/PROVENANCE.md` names the Pocketdeck commit and each file.
+5. **No decision from a single input.** A request decision is armed first, then confirmed with A.
+6. **Without a pad attached the app is Orca.** Nothing is drawn, captured or resized.
+
+## Layers
+
+```
+Android window events ─► PadWindowTap (Kotlin) ─► pad-core (Rust, JNI + JSON) ─► PadOverlayView (Dial.java)
+                                                        │ intents            ▲ context (wheels, panels, focus)
+                                                        ▼                    │
+                                              mobile/src/pad (TypeScript) ───┘
+                                               ├─ orca-port/   sessions, requests, routes, terminal keys
+                                               ├─ wheels/      GO / DO items from the port
+                                               ├─ panels/      left lists, right docked Orca page
+                                               └─ page/        injected script: focus, press, scroll
+```
+
+`mobile/modules/pocketdeck-pad/`
+
+- `rust/pd-input/`: vendored, verbatim. `rust/pad-core/`: wheel, form, dial geometry, panel widths, JSON, JNI.
+- `android/`: Expo module, window tap, frame pump, overlay view, haptics, page script runner.
+- `index.ts`: typed API; `null` when the native module is absent (iOS, web).
+
+## Core protocol (JSON strings, one call = one reply)
+
+Request:
+
+```ts
+type CoreRequest =
+  | { type: 'input'; event: RawEvent; t: number } // t: uptime ms
+  | { type: 'tick'; t: number }
+  | {
+      type: 'touch'
+      action: 'open' | 'close' | 'turn' | 'validate' | 'dismiss'
+      side: Side
+      steps?: number
+      t: number
+    }
+  | { type: 'viewport'; width: number; height: number } // dp
+  | { type: 'context'; context: PadContext }
+  | { type: 'reset' } // pad lost, app backgrounded: neutral, wheel closed
+type RawEvent =
+  | { button: string; pressed: boolean }
+  | { stick: Side; x: number; y: number }
+  | { trigger: Side; value: number }
+type Side = 'left' | 'right'
+```
+
+Reply:
+
+```ts
+type CoreReply = {
+  redraw: boolean
+  dial: Dial | null // Pocketdeck's `Dial` JSON, unchanged; read by Dial.java
+  wheelOpen: boolean
+  nextDeadline: number | null // send a tick at this time
+  effects: ('tick' | 'pulse')[]
+  intents: PadIntent[] // forwarded to TypeScript
+}
+```
+
+Context, sent by TypeScript when it changes:
+
+```ts
+type PadContext = {
+  go: WheelItem[]
+  do: WheelItem[]
+  launch: LaunchData | null
+  inTui: boolean
+  hasTextTarget: boolean
+  requestFocused: boolean
+  panels: { left: PanelState; right: PanelState | null; focused: Side | null } // right null: no right panel here
+  reduceMotion: boolean
+}
+type PanelState = { open: boolean; width: number }
+type WheelItem = {
+  id: string
+  label: string
+  kind: 'menu' | 'shortcut' | 'panel' | 'session'
+  badge?: number
+  preview?: Preview
+  quick?: { face: 'A' | 'B' | 'X'; label: string }[]
+  opens?: 'launch' // validating opens the Launch agent form
+  exclusive?: boolean // needs the screen: closes a held wheel (DIAL-33)
+}
+type Preview = {
+  mark?: '' | 'dot' | 'brand' | 'icon'
+  glyph?: string
+  tone?: Tone
+  lead?: string
+  detail?: string
+  mono?: boolean
+}
+type Tone = 'neutral' | 'busy' | 'attention' | 'error' | 'ok'
+type LaunchData = {
+  hosts: { host: string; agents: string[] }[]
+  workspaces: { host: string; id: string; name: string; project: string; branch: string | null }[]
+  here: { host: string; workspace: string; agent: string } | null
+}
+```
+
+A summoned wheel is opened by TypeScript through `summon(wheel: SummonedWheel | null)`:
+
+```ts
+type SummonedWheel = {
+  kind: 'decision' | 'tui'
+  side: Side
+  title: string
+  note: string
+  items: WheelItem[]
+}
+```
+
+Intents (`type` is the discriminator):
+
+```ts
+type PadIntent =
+  | { type: 'wheel.run'; id: string }
+  | { type: 'wheel.quick'; id: string; face: 'A' | 'B' | 'X' }
+  | { type: 'wheel.launch'; host: string; workspace: string; agent: string | null }
+  | { type: 'nav.move'; dir: 'up' | 'down' | 'left' | 'right' }
+  | { type: 'nav.back' }
+  | { type: 'act.primary' }
+  | { type: 'act.secondary' }
+  | { type: 'act.dismiss' }
+  | { type: 'item.prev' }
+  | { type: 'item.next' }
+  | { type: 'scroll'; dir: 'up' | 'down'; pull: number }
+  | { type: 'scroll.stop'; dir: 'up' | 'down' }
+  | { type: 'panel.focus'; side: Side }
+  | { type: 'panel.toggle'; side: Side | 'both' }
+  | { type: 'panel.width'; side: Side; width: number } // already clamped by the core
+  | { type: 'keys.toggle' }
+  | { type: 'dictation.toggle' }
+  | { type: 'mic.stop' }
+  | { type: 'jump.prev' }
+  | { type: 'jump.next' }
+  | { type: 'jump.end' }
+  | { type: 'request.arm'; decision: 'deny' | 'allowOnce' }
+  | { type: 'agent.stop.arm' }
+  | { type: 'focusMode.toggle' }
+  | { type: 'tui.keys'; side: Side }
+  | { type: 'tui.esc' }
+  | { type: 'tui.enter' }
+```
+
+Intents of `pd-input` with no meaning here (strips, hunks, staging, split keys, undo, wheel edit) are dropped in
+`pad-core`, never forwarded.
+
+## Page script
+
+The pad module finds the shown Orca page's WebView in the window and runs scripts in it with
+`evaluateJavascript`; Orca's own module is not modified. The script uses only generic DOM (roles, tab order,
+`aria-*`, geometry, scrollable ancestors), never Orca class names or test ids.
+
+## Upstream edits
+
+| File                     | Why                                              |
+| ------------------------ | ------------------------------------------------ |
+| `mobile/app.config.js`   | App name and package; drops Orca's Firebase file |
+| `mobile/app/_layout.tsx` | Mounts the pad layer around the navigator        |
