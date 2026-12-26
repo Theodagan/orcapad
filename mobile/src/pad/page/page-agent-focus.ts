@@ -149,15 +149,29 @@ function isTextField(el) {
   return el.getAttribute('role') === 'textbox'
 }
 
-function drawFocus(el) {
+// Android gives the shown page native focus, which would ring a control nobody chose. Tab brings the page's rings back.
+function installStyle() {
   if (!document.getElementById('orcapad-focus-style')) {
     var style = document.createElement('style')
     style.id = 'orcapad-focus-style'
-    style.textContent = '[' + MARK + ']{outline:3px solid #3b82f6 !important;outline-offset:-3px !important}'
+    style.textContent = '[' + MARK + ']{outline:3px solid #3b82f6 !important;outline-offset:-3px !important}' +
+      'html.orcapad :focus-visible:not([' + MARK + ']){outline:none !important}'
     document.head.appendChild(style)
+    document.addEventListener('keydown', function (e) {
+      if (e.isTrusted && e.key === 'Tab') document.documentElement.classList.remove('orcapad')
+    }, true)
   }
+  document.documentElement.classList.add('orcapad')
+}
+
+function clearFocus() {
   var old = document.querySelectorAll('[' + MARK + ']')
   for (var i = 0; i < old.length; i++) old[i].removeAttribute(MARK)
+}
+
+function drawFocus(el) {
+  installStyle()
+  clearFocus()
   el.setAttribute(MARK, '')
 }
 
@@ -192,16 +206,14 @@ function move(dir) {
   return true
 }
 
-// Checks only the two candidates: this runs on every command and state read.
-function current() {
-  var scope = openDialog() || document
-  var order = [document.querySelector('[' + MARK + ']'), document.activeElement]
-  for (var i = 0; i < order.length; i++) {
-    var el = order[i]
-    if (!el || !el.matches(SELECTOR) || !scope.contains(el) || !usable(el)) continue
-    var place = placeOf(el)
-    if (place.visible || place.reachable) return el
-  }
-  return null
+function pointable(el) {
+  if (!el || !el.matches(SELECTOR) || !(openDialog() || document).contains(el) || !usable(el)) return null
+  var place = placeOf(el)
+  return place.visible || place.reachable ? el : null
 }
+
+function cursor() { return pointable(document.querySelector('[' + MARK + ']')) }
+
+// Checks only the two candidates: this runs on every command and state read.
+function current() { return cursor() || pointable(document.activeElement) }
 `

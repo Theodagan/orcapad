@@ -11,6 +11,7 @@ type ViewedWorkspace =
 type Viewing = ({ hostId: string } & (ViewedWorkspace | { hostDocument: true })) | null
 let viewing: Viewing = null
 const hostDocumentSessions = new Map<string, ViewedWorkspace>()
+const hostDocumentListeners = new Set<() => void>()
 
 export function setNotificationViewingWorkspace(value: Viewing): void {
   viewing = value
@@ -60,6 +61,16 @@ export function setHostDocumentSession(hostId: string, session: ViewedWorkspace 
   } else {
     hostDocumentSessions.set(hostId, session)
   }
+  hostDocumentListeners.forEach((listener) => listener())
+}
+
+export function hostDocumentSession(hostId: string): ViewedWorkspace | undefined {
+  return hostDocumentSessions.get(hostId)
+}
+
+export function subscribeHostDocumentSessions(listener: () => void): () => void {
+  hostDocumentListeners.add(listener)
+  return () => hostDocumentListeners.delete(listener)
 }
 
 // The session a page location names, or null for any other screen.

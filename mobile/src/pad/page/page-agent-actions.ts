@@ -28,6 +28,8 @@ function press(el) {
 }
 
 function activate() {
+  // The terminal has the pad: what a touch last focused is not what A points at.
+  if (inTerminal()) return false
   var el = current()
   return el ? press(el) : false
 }
@@ -51,18 +53,24 @@ function tab(delta) {
   return press(next)
 }
 
-// Shows or hides the soft keyboard of the text field in use, by giving or taking its focus.
-function keys(show) {
-  var active = isTextField(document.activeElement) ? document.activeElement : null
-  var el = active || current()
-  if (!isTextField(el)) return false
-  el.blur()
-  if (show) el.focus()
+// Focuses the text field the soft keyboard would type into.
+function focusText() {
+  var el = textTarget()
+  if (!el) return false
+  if (el !== document.activeElement) el.focus({ preventScroll: true })
   return true
 }
 
 function dismissDialog() {
   return openDialog() ? dismiss() : false
+}
+
+// Gives the pad back to the terminal behind the cursor.
+function release() {
+  if (!terminal() || !cursor()) return false
+  clearFocus()
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur()
+  return true
 }
 
 function secondary() {

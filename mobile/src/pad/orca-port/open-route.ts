@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { usePathname, useRouter } from 'expo-router'
+import { pocketdeckPad } from '../../../modules/pocketdeck-pad'
 import { leaveHostRoute } from '../../host-route-exit'
 import { newWorkspaceOverlayHref } from '../../new-workspace/new-workspace-overlay-route'
 import { useOpenMobileSession } from '../../session/use-open-mobile-session'
@@ -33,7 +34,10 @@ export function usePadRoutes() {
         router.push(`/${page}`),
       openWorkspaces: (hostId: string) => {
         const host = `/h/${encodeURIComponent(hostId)}` as const
-        if (pathname === `/h/${hostId}` || pathname.startsWith(`/h/${hostId}/`)) {
+        if (pathname === `/h/${hostId}`) {
+          // Its page may show a session; only a fresh one is sure to show the list.
+          router.replace(host)
+        } else if (pathname.startsWith(`/h/${hostId}/`)) {
           router.dismissTo(host)
         } else {
           router.push(host)
@@ -43,7 +47,7 @@ export function usePadRoutes() {
         router.push(newWorkspaceOverlayHref(hostIds)),
       goBack: () => {
         if (router.canGoBack()) {
-          router.back()
+          void pocketdeckPad?.pressBack()
         }
       }
     }),

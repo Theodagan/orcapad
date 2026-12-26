@@ -19,6 +19,7 @@ export const PAD_COPY = {
   hintSelect: 'Select',
   hintTabs: 'Tabs',
   hintMain: 'Main',
+  hintTerminal: 'Terminal',
   hintScroll: 'Scroll',
   hintKeys: 'Keys',
   hintDecisions: 'Decisions',

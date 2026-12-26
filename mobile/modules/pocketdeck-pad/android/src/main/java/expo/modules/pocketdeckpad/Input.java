@@ -8,7 +8,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Android input → the input core's raw events (pd_ffi::json "input" requests). Pure translation: chords, holds,
@@ -28,6 +30,8 @@ final class Input {
 
     private float lx, ly, rx, ry, lt, rt;
     private int hatX, hatY;
+    /** Buttons down, and those down when {@link #clear} forgot them: their release is not a press. */
+    private final Set<String> held = new HashSet<>(), forgotten = new HashSet<>();
 
     /** The pad button a key code is, or null. */
     static String button(int keyCode) {
@@ -65,19 +69,18 @@ final class Input {
     /** A key event as raw events; empty when it is not a pad key. Triggers as buttons are full pulls. */
     List<Raw> key(KeyEvent e, DeviceAxes axes) {
         List<Raw> out = new ArrayList<>();
-        if (e.getRepeatCount() > 0) return out;
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
         int code = isGamepadBack(e) ? KeyEvent.KEYCODE_BUTTON_B : e.getKeyCode();
         long t = e.getEventTime();
         try {
             // With a trigger axis the axis is authoritative and this key is the same press counted twice.
             if (code == KeyEvent.KEYCODE_BUTTON_L2) {
-                if (axes.idOf("l2") < 0) out.add(new Raw(trigger("left", down ? 1 : 0), t));
+                if (e.getRepeatCount() == 0 && axes.idOf("l2") < 0) out.add(new Raw(trigger("left", down ? 1 : 0), t));
             } else if (code == KeyEvent.KEYCODE_BUTTON_R2) {
-                if (axes.idOf("r2") < 0) out.add(new Raw(trigger("right", down ? 1 : 0), t));
+                if (e.getRepeatCount() == 0 && axes.idOf("r2") < 0) out.add(new Raw(trigger("right", down ? 1 : 0), t));
             } else {
                 String b = button(code);
-                if (b != null) out.add(new Raw(btn(b, down), t));
+                if (b != null) press(out, b, down, t);
             }
         } catch (JSONException ignored) {
         }
@@ -135,10 +138,28 @@ final class Input {
         return out;
     }
 
+    /**
+     * Android keeps the first arrow press after a touch for itself (it leaves touch mode), so a repeat or a release
+     * of a button never seen going down stands for the press too.
+     */
+    private void press(List<Raw> out, String button, boolean down, long t) throws JSONException {
+        if (forgotten.contains(button)) {
+            if (!down) forgotten.remove(button);
+            return;
+        }
+        if (held.add(button)) out.add(new Raw(btn(button, true), t));
+        if (!down) {
+            held.remove(button);
+            out.add(new Raw(btn(button, false), t));
+        }
+    }
+
     /** Back to neutral, for when releases can no longer reach the tap. */
     void clear() {
         lx = ly = rx = ry = lt = rt = 0;
         hatX = hatY = 0;
+        forgotten.addAll(held);
+        held.clear();
     }
 
     /** Sample {@code h} of the event's history, or the current values when negative. */

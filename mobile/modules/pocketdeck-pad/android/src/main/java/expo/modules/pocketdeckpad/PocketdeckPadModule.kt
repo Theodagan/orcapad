@@ -81,6 +81,25 @@ class PocketdeckPadModule : Module(), PadListener {
       appContext.currentActivity?.let { PadFocusFallback.scroll(it, deltaDp) } ?: "no-activity"
     }.runOnQueue(Queues.MAIN)
 
+    AsyncFunction("setKeyboard") { target: String, shown: Boolean ->
+      val activity = appContext.currentActivity ?: return@AsyncFunction
+      val window = activity.window
+      val controller = WindowInsetsControllerCompat(window, window.decorView)
+      if (shown) {
+        findShellPage(activity, target)?.requestFocus()
+        controller.show(WindowInsetsCompat.Type.ime())
+      } else {
+        controller.hide(WindowInsetsCompat.Type.ime())
+      }
+    }.runOnQueue(Queues.MAIN)
+
+    // The system Back, so a page that claims it steps back inside itself.
+    AsyncFunction("pressBack") {
+      // React Native listens here; its dispatcher callback can be off.
+      @Suppress("DEPRECATION")
+      appContext.currentActivity?.onBackPressed()
+    }.runOnQueue(Queues.MAIN)
+
     AsyncFunction("deleteWordBefore") {
       val field = TextInputWordDelete.visibleField(appContext.currentActivity?.currentFocus)
       field?.let { TextInputWordDelete.deleteWordBefore(it) }

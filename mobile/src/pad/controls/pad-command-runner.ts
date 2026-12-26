@@ -173,6 +173,9 @@ export async function runPadCommand(command: PadCommand, ports: PadCommandPorts)
     case 'pageSecondary':
       await inPage(command.target, padPageScript.secondary())
       return
+    case 'pageRelease':
+      await inPage('main', padPageScript.release())
+      return
     case 'pageTab':
       await inPage(command.target, padPageScript.tab(command.delta))
       return
@@ -187,7 +190,7 @@ export async function runPadCommand(command: PadCommand, ports: PadCommandPorts)
     }
     case 'dismissDialog': {
       const dismissed = await inPage(command.target, padPageScript.dismissDialog())
-      if (dismissed !== 'true' && command.otherwise) {
+      if (dismissed !== 'true') {
         await runPadCommand(command.otherwise, ports)
       }
       return
@@ -195,9 +198,12 @@ export async function runPadCommand(command: PadCommand, ports: PadCommandPorts)
     case 'toggleKeys': {
       if (!command.show) {
         Keyboard.dismiss()
+        await pad.setKeyboard(command.target, false)
+        return
       }
-      const done = await inPage(command.target, padPageScript.keys(command.show))
-      if (command.show && done !== 'true') {
+      if ((await inPage(command.target, padPageScript.focusText())) === 'true') {
+        await pad.setKeyboard(command.target, true)
+      } else {
         refocusNativeText()
       }
       return

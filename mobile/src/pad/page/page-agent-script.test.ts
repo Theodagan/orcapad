@@ -4,7 +4,10 @@ import { padPageScript } from './page-agent-script'
 
 // happy-dom has no layout, so each element is given the box it would have.
 function place(id: string, left: number, top: number, width: number, height: number): HTMLElement {
-  const element = document.getElementById(id) as HTMLElement
+  const element = document.getElementById(id)
+  if (!element) {
+    throw new Error(`no #${id}`)
+  }
   element.getBoundingClientRect = () => new DOMRect(left, top, width, height)
   return element
 }
@@ -80,9 +83,25 @@ describe('page scroll target', () => {
     run(padPageScript.move('down'))
     run(padPageScript.jump('end'))
     expect([big.scrollTop > 0, small.scrollTop > 0]).toEqual([false, true])
-    ;(document.getElementById('row') as HTMLElement).remove()
+    document.getElementById('row')?.remove()
     small.scrollTop = 0
     run(padPageScript.jump('end'))
     expect([big.scrollTop > 0, small.scrollTop > 0]).toEqual([true, false])
   })
+})
+
+it('leaves the terminal only for the cursor, never for what a touch focused', () => {
+  document.body.innerHTML = `<div id="term" class="xterm"></div><button id="esc">Esc</button>`
+  place('term', 0, 0, 600, 300)
+  const button = place('esc', 0, 320, 80, 40)
+  let presses = 0
+  button.addEventListener('click', () => presses++)
+  button.focus()
+  run(padPageScript.activate())
+  expect([run(padPageScript.state()), presses]).toMatchObject([{ inTerminal: true }, 0])
+  run(padPageScript.move('down'))
+  run(padPageScript.activate())
+  expect([run(padPageScript.state()), presses]).toMatchObject([{ inTerminal: false }, 1])
+  run(padPageScript.release())
+  expect(run(padPageScript.state())).toMatchObject({ inTerminal: true })
 })

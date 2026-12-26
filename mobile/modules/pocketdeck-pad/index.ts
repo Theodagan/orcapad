@@ -23,6 +23,9 @@ type NativePad = {
   moveNativeFocus: (direction: Direction) => Promise<string>
   activateNativeFocus: () => Promise<string>
   scrollNativeBy: (deltaDp: number) => Promise<string>
+  /** Shows or hides the soft keyboard; showing types into `target`'s focused field. */
+  setKeyboard: (target: PageTarget, shown: boolean) => Promise<void>
+  pressBack: () => Promise<void>
   deleteWordBefore: () => Promise<boolean>
   addListener: {
     (event: 'onPadIntent', listener: (intent: PadIntent) => void): EventSubscription
@@ -52,6 +55,8 @@ export const pocketdeckPad: PocketdeckPad | null = native?.isAvailable()
       moveNativeFocus: (direction) => native.moveNativeFocus(direction),
       activateNativeFocus: () => native.activateNativeFocus(),
       scrollNativeBy: (deltaDp) => native.scrollNativeBy(deltaDp),
+      setKeyboard: (target, shown) => native.setKeyboard(target, shown),
+      pressBack: () => native.pressBack(),
       deleteWordBefore: () => native.deleteWordBefore(),
       addListener: native.addListener.bind(native)
     }

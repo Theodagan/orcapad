@@ -184,6 +184,7 @@ export function PadControls({ pad }: { pad: PocketdeckPad }) {
         inTui: wheels.inTui,
         requestFocused: wheels.requestFocused,
         hasTextTarget,
+        overTerminal: !!pages.main?.overTerminal,
         armed: wheels.armed,
         notice: wheels.notice
       })}

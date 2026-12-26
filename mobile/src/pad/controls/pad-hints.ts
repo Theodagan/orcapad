@@ -7,6 +7,7 @@ export type HintState = Readonly<{
   inTui: boolean
   requestFocused: boolean
   hasTextTarget: boolean
+  overTerminal: boolean
   armed: ArmedAction | null
   notice: string | null
 }>
@@ -57,6 +58,7 @@ export function padHintLine(state: HintState): HintLine {
     hints = [
       hint('A', PAD_COPY.hintSelect),
       ...keys,
+      ...(state.overTerminal ? [hint('B', PAD_COPY.hintTerminal)] : []),
       scroll,
       hint('Select', PAD_COPY.hintFocus),
       back

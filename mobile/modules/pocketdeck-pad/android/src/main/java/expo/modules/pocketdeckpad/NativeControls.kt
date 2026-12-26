@@ -21,10 +21,12 @@ internal object NativeControls {
   private fun isOpaqueEnough(view: View): Boolean =
     generateSequence(view) { it.parent as? View }.all { it.alpha > 0.05f }
 
-  /** The topmost control on screen, leftmost first. */
-  fun first(container: ViewGroup): View? =
-    controls(container).filter { onScreen(it) }
+  /** The topmost control on screen, leftmost first; with none on screen, the first a list can bring in. */
+  fun first(container: ViewGroup): View? {
+    val all = controls(container)
+    return all.filter { onScreen(it) }.ifEmpty { all.filter { scrollerOf(it) != null } }
       .minWithOrNull(compareBy({ boundsOf(it).top }, { boundsOf(it).left }))
+  }
 
   fun towards(container: ViewGroup, from: View, direction: Int): View? {
     val origin = boundsOf(from)

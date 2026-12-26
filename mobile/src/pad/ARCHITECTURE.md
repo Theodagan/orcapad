@@ -6,9 +6,8 @@ depend on code inside that page.
 
 ## Rules
 
-1. **Few upstream edits.** Fork-owned paths: `mobile/src/pad/`, `mobile/modules/pocketdeck-pad/`. Upstream
-   files changed: `mobile/app/_layout.tsx` (mount), `mobile/app.config.js` (identity). Any other edit needs a
-   line in "Upstream edits" below and a reason.
+1. **Few upstream edits.** Fork-owned paths: `mobile/src/pad/`, `mobile/modules/pocketdeck-pad/`. Any
+   change to an upstream file needs a line in "Upstream edits" below and a reason.
 2. **One door to Orca.** Only `mobile/src/pad/orca-port/` imports from outside `mobile/src/pad/` and the
    pad module (React, React Native, Expo and npm packages are free). Enforced by a boundary test.
 3. **The core decides, UIs draw.** Sticks, chords, holds, wheel state and geometry live in Rust. TypeScript
@@ -173,11 +172,35 @@ Intents of `pd-input` with no meaning here (strips, hunks, staging, split keys, 
 
 The pad module finds the shown Orca page's WebView in the window and runs scripts in it with
 `evaluateJavascript`; Orca's own module is not modified. The script uses only generic DOM (roles, tab order,
-`aria-*`, geometry, scrollable ancestors), never Orca class names or test ids.
+`aria-*`, geometry, scrollable ancestors), never Orca class names or test ids. xterm's
+own class is the one exception: it names the library, and finds the terminal.
+
+- **A shown terminal has the pad** unless a dialog, the pad's cursor or a visible text field took it. What a
+  touch last focused does not count. B gives the pad back to the terminal.
+- **Back is Android's Back** (`pressBack`), never `router.back()`: a page steps back inside itself first.
+- **The soft keyboard is asked of Android** (`setKeyboard`): the page takes focus back when it is blurred.
+
+## The session on screen
+
+On a wide screen the host's page opens sessions _inside itself_, and the native route stays `/h/<host>`. Orca
+already records that session to mute its notifications; `orca-port/session-route.ts` observes the record. On any
+other route the pathname names the session, decoded, so its workspace id holds slashes.
+
+## The docked page
+
+`orca-port/docked-page.tsx` mounts a second Orca shell beside the session, with its own history. It reads one
+Expo Router internal, `expo-router/build/global-state/routingQueueContext`: check it on every Expo upgrade.
+`DOCK_MODE = 'full'` pushes the page over the session instead, without that import being exercised.
+
+## Android focus
+
+- Android swallows the first D-pad press after a touch; `Input.java` recovers it.
+- `NativeControls.kt` picks targets on native screens: only visible, clickable views, never scroll containers.
 
 ## Upstream edits
 
-| File                     | Why                                              |
-| ------------------------ | ------------------------------------------------ |
-| `mobile/app.config.js`   | App name and package; drops Orca's Firebase file |
-| `mobile/app/_layout.tsx` | Mounts the pad layer around the navigator        |
+| File                                                                      | Why                                                |
+| ------------------------------------------------------------------------- | -------------------------------------------------- |
+| `mobile/app.config.js`                                                    | App name and package; drops Orca's Firebase file   |
+| `mobile/app/_layout.tsx`                                                  | Mounts the pad layer around the navigator          |
+| `mobile/src/notifications/delivery-policy/notification-viewing-policy.ts` | Lets the pad observe the session a host page shows |

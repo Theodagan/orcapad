@@ -3,6 +3,7 @@ package expo.modules.pocketdeckpad
 import android.app.Activity
 import android.graphics.Rect
 import android.net.Uri
+import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
@@ -42,6 +43,8 @@ internal fun findShellPage(activity: Activity, target: String): WebView? {
     }
   }
   visit(activity.window?.decorView ?: return null, false)
+  // The page draws its own focus; Android would tint the whole of it.
+  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) best?.defaultFocusHighlightEnabled = false
   return best
 }
 

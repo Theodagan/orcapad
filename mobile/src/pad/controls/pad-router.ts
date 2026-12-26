@@ -34,10 +34,11 @@ export type PadCommand =
   | { type: 'pageMove'; target: PageTarget; dir: Direction }
   | { type: 'pageActivate'; target: PageTarget }
   | { type: 'pageSecondary'; target: PageTarget }
+  | { type: 'pageRelease' }
   | { type: 'pageTab'; target: PageTarget; delta: Step }
   | { type: 'pageJump'; target: PageTarget; where: 'prev' | 'next' | 'end' }
   /** Closes the page's dialog; with none open, does `otherwise`. */
-  | { type: 'dismissDialog'; target: PageTarget; otherwise: PadCommand | null }
+  | { type: 'dismissDialog'; target: PageTarget; otherwise: PadCommand }
   | { type: 'leftMove'; delta: Step }
   | { type: 'leftEnd' }
   | { type: 'leftRun' }
@@ -123,13 +124,14 @@ function route(intent: PadIntent, state: RouterState): PadCommand[] {
         return [toMain]
       }
       if (pane === 'right') {
-        return [{ type: 'dismissDialog', target: 'docked', otherwise: toMain }]
+        const leave: PadCommand = intent.type === 'nav.back' ? { type: 'back' } : toMain
+        return [{ type: 'dismissDialog', target: 'docked', otherwise: leave }]
       }
-      const leave: PadCommand | null = state.focusMode
+      const leave: PadCommand = state.focusMode
         ? { type: 'toggleFocusMode' }
         : intent.type === 'nav.back'
           ? { type: 'back' }
-          : null
+          : { type: 'pageRelease' }
       return [{ type: 'dismissDialog', target: 'main', otherwise: leave }]
     }
     case 'item.prev':

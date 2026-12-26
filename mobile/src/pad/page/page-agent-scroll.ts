@@ -47,14 +47,32 @@ function terminal() {
   return null
 }
 
+// The field that mirrors keys to the shell, too small to see; without one, xterm's own.
+function terminalField() {
+  var all = document.querySelectorAll('input,textarea')
+  for (var i = 0; i < all.length; i++) {
+    var r = all[i].getBoundingClientRect()
+    if (isTextField(all[i]) && !all[i].disabled && !all[i].closest('.xterm') && (r.width <= 4 || r.height <= 4) &&
+        styleOf(all[i]).display !== 'none') return all[i]
+  }
+  return terminal().querySelector('textarea')
+}
+
+function textTarget() {
+  if (inTerminal()) return terminalField()
+  var el = cursor() || document.activeElement
+  return isTextField(el) ? el : null
+}
+
+// A shown terminal has the pad unless a dialog, the pad's cursor or a text field took it.
 function inTerminal() {
   var term = terminal()
-  if (!term) return false
+  if (!term || openDialog() || cursor()) return false
   var active = document.activeElement
-  if (!active || active === document.body || term.contains(active)) return true
+  if (!isTextField(active) || term.contains(active)) return true
   // The live terminal input is a field too small to see that mirrors keys to the shell.
   var r = active.getBoundingClientRect()
-  return isTextField(active) && (r.width <= 4 || r.height <= 4)
+  return r.width <= 4 || r.height <= 4 || !shown(active)
 }
 
 // xterm draws its own scrollback, so it takes wheel events rather than a scroll offset.
@@ -86,7 +104,7 @@ function scroll(pxPerSecond) {
   fed = Date.now()
   var direction = pxPerSecond > 0 ? 1 : -1
   var last = null, rest = 0, target = null
-  var useWheel = inTerminal()
+  var useWheel = inTerminal() || (!!terminal() && !openDialog() && !scrollTarget(direction))
   function frame(now) {
     if (Date.now() - fed > 600) return scrollStop()
     // Capped so a stalled frame does not leap.

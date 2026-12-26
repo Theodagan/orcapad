@@ -2,6 +2,7 @@ package expo.modules.pocketdeckpad
 
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.view.View
 import android.view.ViewTreeObserver
 import java.lang.ref.WeakReference
@@ -47,7 +48,10 @@ object NativeFocusRing {
     padFocused = WeakReference(view)
   }
 
+  fun isRinged(view: View): Boolean = displaced.containsKey(view)
+
   private fun ring(view: View) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) view.defaultFocusHighlightEnabled = false
     if (!displaced.containsKey(view)) {
       displaced[view] = view.foreground
     }

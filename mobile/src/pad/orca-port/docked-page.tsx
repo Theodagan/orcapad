@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { View, StyleSheet } from 'react-native'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { BackHandler, View, StyleSheet } from 'react-native'
 import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { HostProtocolGate } from '../../components/host-connection/HostProtocolGate'
@@ -62,6 +62,21 @@ export function DockedPage({
     onOpen: (next: string, replace: boolean) =>
       setHistory([...(replace ? history.slice(0, -1) : history), next])
   }
+  const latest = useRef({ isFocused, onBack: events.onBack })
+  useEffect(() => {
+    latest.current = { isFocused, onBack: events.onBack }
+  })
+  // The page claims Back after this, and the last listener is asked first.
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      const focused = latest.current.isFocused()
+      if (focused) {
+        latest.current.onBack()
+      }
+      return focused
+    })
+    return () => subscription.remove()
+  }, [])
   return (
     <View nativeID="pad-docked-page" collapsable={false} style={styles.page}>
       <DockedNavigation hostId={workspace.hostId} isFocused={isFocused} events={events}>

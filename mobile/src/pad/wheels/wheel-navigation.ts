@@ -56,6 +56,8 @@ export function createWheelNavigation({
       const hostId = env().hostId ?? env().data.connectedHostIds[0]
       if (hostId) {
         env().routes.openWorkspaces(hostId)
+      } else {
+        notify(WHEEL_COPY.noComputer)
       }
     },
     'go:settings': () => env().routes.openSettings(),

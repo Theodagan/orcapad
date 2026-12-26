@@ -12,19 +12,21 @@ if (window.__orcapad) return
 ${PAGE_AGENT_FOCUS_SOURCE}
 ${PAGE_AGENT_ACTIONS_SOURCE}
 ${PAGE_AGENT_SCROLL_SOURCE}
+installStyle()
 function state() {
-  var el = current() || (isTextField(document.activeElement) ? document.activeElement : null)
+  var el = current()
   var label = el ? el.getAttribute('aria-label') || el.textContent || el.getAttribute('placeholder') || '' : ''
   return {
     focusedRole: el ? el.getAttribute('role') || el.tagName.toLowerCase() : null,
     focusedLabel: el ? label.trim().slice(0, 80) : null,
-    hasTextTarget: isTextField(el),
+    hasTextTarget: !!textTarget(),
     dialogOpen: !!openDialog(),
-    inTerminal: inTerminal()
+    inTerminal: inTerminal(),
+    overTerminal: !!terminal() && !openDialog() && !!cursor()
   }
 }
 window.__orcapad = { move: move, activate: activate, secondary: secondary, dismiss: dismiss,
-  dismissDialog: dismissDialog, tab: tab, keys: keys,
+  dismissDialog: dismissDialog, release: release, tab: tab, focusText: focusText,
   scroll: scroll, scrollStop: scrollStop, jump: jump, state: state }
 })();
 `
@@ -35,6 +37,8 @@ export type PadPageState = {
   hasTextTarget: boolean
   dialogOpen: boolean
   inTerminal: boolean
+  /** The cursor is on a control beside a shown terminal. */
+  overTerminal: boolean
 }
 
 // Each command carries the installer, so a reloaded page needs no handshake.
@@ -47,8 +51,10 @@ export const padPageScript = {
   dismiss: () => command('dismiss()'),
   /** Returns false, doing nothing, when no dialog is open. */
   dismissDialog: () => command('dismissDialog()'),
+  /** Leaves a control for the terminal beside it. */
+  release: () => command('release()'),
   tab: (delta: 1 | -1) => command(`tab(${delta === 1 ? 1 : -1})`),
-  keys: (show: boolean) => command(`keys(${show === true})`),
+  focusText: () => command('focusText()'),
   /** Positive scrolls toward what is below. */
   scroll: (pxPerSecond: number) => command(`scroll(${Number(pxPerSecond) || 0})`),
   scrollStop: () => command('scrollStop()'),

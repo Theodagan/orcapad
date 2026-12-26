@@ -30,8 +30,8 @@ object PadFocusFallback {
     }
     val content = activity.findViewById<ViewGroup>(android.R.id.content) ?: return "no-content"
     val focused = root.findFocus()?.takeIf { NativeControls.isControl(it) }
-    // From touch mode the first press only shows where focus is, as a keyboard's first arrow does.
-    if (focused == null || root.isInTouchMode) {
+    // The first press only shows where focus is, as a keyboard's first arrow does.
+    if (focused == null || root.isInTouchMode || !NativeFocusRing.isRinged(focused)) {
       val start = focused ?: NativeControls.first(content) ?: return "nothing-focusable"
       if (!start.requestFocusFromTouch()) {
         return "refused:${start.javaClass.simpleName}"
