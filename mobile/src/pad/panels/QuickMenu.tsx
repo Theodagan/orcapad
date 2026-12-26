@@ -7,13 +7,14 @@ import {
   Settings,
   type LucideIcon
 } from 'lucide-react-native'
-import { Pressable, ScrollView, Text } from 'react-native'
+import { Pressable, Text } from 'react-native'
 import { pressedStyle, radii, spacing, type } from '../../theme/mobile-theme'
 import { usePadRoutes } from '../orca-port/open-route'
 import { themedStyleSheet, useMobileColors, useThemedStyles } from '../orca-port/pad-theme'
 import { useSessionWorkspace } from '../orca-port/session-route'
 import { PAD_COPY } from './pad-copy'
 import { panelStore } from './panel-store'
+import { PanelRows } from './PanelRows'
 
 type Entry = { id: string; name: string; icon: LucideIcon; disabled?: boolean; run: () => void }
 
@@ -51,15 +52,18 @@ export function QuickMenu({ connectedHostIds }: { connectedHostIds: readonly str
     { id: 'settings', name: PAD_COPY.settings, icon: Settings, run: routes.openSettings }
   ]
   return (
-    <ScrollView contentContainerStyle={styles.list}>
-      {entries.map(({ id, name, icon: Icon, disabled, run }) => (
+    <PanelRows
+      tab="quick"
+      items={entries}
+      row={({ id, disabled, run }) => ({ id, disabled, run })}
+      render={({ name, icon: Icon }, { disabled, run }, selected) => (
         <Pressable
-          key={id}
           accessibilityRole="button"
-          accessibilityState={{ disabled }}
+          accessibilityState={{ disabled, selected }}
           disabled={disabled}
           style={({ pressed }) => [
             styles.row,
+            selected && styles.selected,
             disabled && styles.disabled,
             pressed && pressedStyle
           ]}
@@ -70,21 +74,23 @@ export function QuickMenu({ connectedHostIds }: { connectedHostIds: readonly str
             {name}
           </Text>
         </Pressable>
-      ))}
-    </ScrollView>
+      )}
+    />
   )
 }
 
 const stylesSheet = themedStyleSheet((colors) => ({
-  list: { padding: spacing.xs },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     minHeight: 40,
     paddingHorizontal: spacing.sm,
-    borderRadius: radii.tile
+    borderRadius: radii.tile,
+    borderWidth: 1,
+    borderColor: 'transparent'
   },
+  selected: { backgroundColor: colors.bgRaised, borderColor: colors.accentBlue },
   disabled: { opacity: 0.4 },
   name: { ...type.footnote, color: colors.textPrimary, flex: 1 }
 }))

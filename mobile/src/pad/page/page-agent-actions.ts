@@ -15,9 +15,7 @@ function pointer(at, type, held) {
   return at.target.dispatchEvent(new Kind(type, init))
 }
 
-function activate() {
-  var el = current()
-  if (!el) return false
+function press(el) {
   drawFocus(el)
   if (el.focus) el.focus({ preventScroll: true })
   var at = pressPoint(el)
@@ -27,6 +25,44 @@ function activate() {
   pointer(at, 'mouseup', false)
   pointer(at, 'click', false)
   return true
+}
+
+function activate() {
+  var el = current()
+  return el ? press(el) : false
+}
+
+// The next tab of the tab strip holding the focus, else of the first strip shown.
+function tab(delta) {
+  var strips = (openDialog() || document).querySelectorAll('[role="tablist"]')
+  var focused = current()
+  var best = null
+  for (var i = 0; i < strips.length; i++) {
+    var tabs = Array.prototype.filter.call(strips[i].querySelectorAll('[role="tab"]'), usable)
+    if (tabs.length < 2) continue
+    if (focused && strips[i].contains(focused)) { best = tabs; break }
+    if (!best) best = tabs
+  }
+  if (!best) return false
+  var at = 0
+  for (var j = 0; j < best.length; j++) if (best[j].getAttribute('aria-selected') === 'true') at = j
+  var next = best[(at + delta + best.length) % best.length]
+  if (next.scrollIntoView) next.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  return press(next)
+}
+
+// Shows or hides the soft keyboard of the text field in use, by giving or taking its focus.
+function keys(show) {
+  var active = isTextField(document.activeElement) ? document.activeElement : null
+  var el = active || current()
+  if (!isTextField(el)) return false
+  el.blur()
+  if (show) el.focus()
+  return true
+}
+
+function dismissDialog() {
+  return openDialog() ? dismiss() : false
 }
 
 function secondary() {

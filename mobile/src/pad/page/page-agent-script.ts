@@ -20,11 +20,11 @@ function state() {
     focusedLabel: el ? label.trim().slice(0, 80) : null,
     hasTextTarget: isTextField(el),
     dialogOpen: !!openDialog(),
-    inTerminal: inTerminal(),
-    scrollable: !!scrollTarget(0)
+    inTerminal: inTerminal()
   }
 }
 window.__orcapad = { move: move, activate: activate, secondary: secondary, dismiss: dismiss,
+  dismissDialog: dismissDialog, tab: tab, keys: keys,
   scroll: scroll, scrollStop: scrollStop, jump: jump, state: state }
 })();
 `
@@ -35,7 +35,6 @@ export type PadPageState = {
   hasTextTarget: boolean
   dialogOpen: boolean
   inTerminal: boolean
-  scrollable: boolean
 }
 
 // Each command carries the installer, so a reloaded page needs no handshake.
@@ -46,6 +45,10 @@ export const padPageScript = {
   activate: () => command('activate()'),
   secondary: () => command('secondary()'),
   dismiss: () => command('dismiss()'),
+  /** Returns false, doing nothing, when no dialog is open. */
+  dismissDialog: () => command('dismissDialog()'),
+  tab: (delta: 1 | -1) => command(`tab(${delta === 1 ? 1 : -1})`),
+  keys: (show: boolean) => command(`keys(${show === true})`),
   /** Positive scrolls toward what is below. */
   scroll: (pxPerSecond: number) => command(`scroll(${Number(pxPerSecond) || 0})`),
   scrollStop: () => command('scrollStop()'),

@@ -65,22 +65,32 @@ function wheel(dy) {
   target.dispatchEvent(new window.WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: dy, deltaMode: 0 }))
 }
 
-var loop = 0
+var loop = 0, speed = 0, fed = 0
 function scrollStop() {
   if (loop) window.cancelAnimationFrame(loop)
   loop = 0
+  speed = 0
   return true
 }
 
+// Called again while the trigger is held; unfed, it stops by itself, so a lost release cannot run on.
 function scroll(pxPerSecond) {
+  if (loop && speed * pxPerSecond > 0) {
+    speed = pxPerSecond
+    fed = Date.now()
+    return true
+  }
   scrollStop()
   if (!pxPerSecond) return true
+  speed = pxPerSecond
+  fed = Date.now()
   var direction = pxPerSecond > 0 ? 1 : -1
   var last = null, rest = 0, target = null
   var useWheel = inTerminal()
   function frame(now) {
+    if (Date.now() - fed > 600) return scrollStop()
     // Capped so a stalled frame does not leap.
-    rest += pxPerSecond * Math.min(0.05, last === null ? 1 / 60 : (now - last) / 1000)
+    rest += speed * Math.min(0.05, last === null ? 1 / 60 : (now - last) / 1000)
     last = now
     var px = rest < 0 ? Math.ceil(rest) : Math.floor(rest)
     rest -= px

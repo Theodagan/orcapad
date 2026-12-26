@@ -192,8 +192,16 @@ function move(dir) {
   return true
 }
 
+// Checks only the two candidates: this runs on every command and state read.
 function current() {
-  var found = currentIn(controls())
-  return found ? found.el : null
+  var scope = openDialog() || document
+  var order = [document.querySelector('[' + MARK + ']'), document.activeElement]
+  for (var i = 0; i < order.length; i++) {
+    var el = order[i]
+    if (!el || !el.matches(SELECTOR) || !scope.contains(el) || !usable(el)) continue
+    var place = placeOf(el)
+    if (place.visible || place.reachable) return el
+  }
+  return null
 }
 `

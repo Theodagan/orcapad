@@ -6,11 +6,13 @@ import { themedStyleSheet, useThemedStyles } from '../orca-port/pad-theme'
 export function PadSessionRow({
   session,
   detail,
+  selected,
   onPress
 }: {
   session: PadSession
   detail: string
-  onPress: (session: PadSession) => void
+  selected: boolean
+  onPress: () => void
 }) {
   const styles = useThemedStyles(stylesSheet)
   const toneStyle: Record<PadTone, object> = {
@@ -23,14 +25,15 @@ export function PadSessionRow({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: session.offline }}
+      accessibilityState={{ disabled: session.offline, selected }}
       disabled={session.offline}
       style={({ pressed }) => [
         styles.row,
+        selected && styles.selected,
         session.offline && styles.offline,
         pressed && pressedStyle
       ]}
-      onPress={() => onPress(session)}
+      onPress={onPress}
     >
       <View style={[styles.dot, toneStyle[session.tone]]} />
       <View style={styles.text}>
@@ -51,8 +54,11 @@ const stylesSheet = themedStyleSheet((colors) => ({
     gap: spacing.sm,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
-    borderRadius: radii.tile
+    borderRadius: radii.tile,
+    borderWidth: 1,
+    borderColor: 'transparent'
   },
+  selected: { backgroundColor: colors.bgRaised, borderColor: colors.accentBlue },
   offline: { opacity: 0.4 },
   dot: { width: 8, height: 8, borderRadius: radii.pill, marginTop: spacing.xsm },
   neutral: { backgroundColor: colors.textMuted },

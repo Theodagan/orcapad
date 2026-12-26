@@ -14,5 +14,19 @@ export const PAD_COPY = {
   back: 'Back',
   closePanel: 'Close panel',
   noSessions: 'No sessions yet.',
-  nothingWaiting: 'Nothing is waiting on you.'
+  nothingWaiting: 'Nothing is waiting on you.',
+  hintOpen: 'Open',
+  hintSelect: 'Select',
+  hintTabs: 'Tabs',
+  hintMain: 'Main',
+  hintScroll: 'Scroll',
+  hintKeys: 'Keys',
+  hintDecisions: 'Decisions',
+  hintDecide: 'Deny · Allow',
+  hintTuiKeys: 'TUI keys',
+  hintEscEnter: 'Esc · Enter',
+  hintFocus: 'Focus',
+  hintBack: 'Back',
+  hintConfirm: 'confirm',
+  hintCancel: 'cancel'
 } as const

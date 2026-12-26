@@ -12,6 +12,10 @@ export type PanelStoreState = Readonly<{
   left: PanelSide<LeftTab>
   right: PanelSide<RightTab>
   focus: PadPane
+  /** Panels and the hint strip are away until it is left. */
+  focusMode: boolean
+  /** The hint strip has something that must be seen even in focus mode. */
+  stripAlert: boolean
 }>
 
 export const PANEL_BASE_WIDTH = { left: 184, right: 228 } as const
@@ -23,8 +27,11 @@ export const PAD_DOCK_SPIKE = process.env.EXPO_PUBLIC_PAD_DOCK_SPIKE === '1'
 let state: PanelStoreState = {
   left: { open: false, width: PANEL_BASE_WIDTH.left, tab: 'sessions' },
   right: { open: PAD_DOCK_SPIKE, width: PANEL_BASE_WIDTH.right, tab: 'files' },
-  focus: 'main'
+  focus: 'main',
+  focusMode: false,
+  stripAlert: false
 }
+let beforeFocusMode: { left: boolean; right: boolean; focus: PadPane } | null = null
 const listeners = new Set<() => void>()
 let hydrated = false
 // A width set before the stored one is read wins over it.
@@ -48,7 +55,7 @@ function merged<TTab>(
   current: PanelSide<TTab>,
   patch: Partial<PanelSide<TTab>> | undefined
 ): PanelSide<TTab> {
-  const next = { ...current, ...patch }
+  const next = { ...current, ...patch, open: patch?.open ?? current.open }
   const same =
     next.open === current.open && next.width === current.width && next.tab === current.tab
   return same ? current : next
@@ -62,7 +69,7 @@ function patchSides(patches: SidePatches): void {
   }
   const closedFocus =
     (state.focus === 'left' && !left.open) || (state.focus === 'right' && !right.open)
-  commit({ left, right, focus: closedFocus ? 'main' : state.focus })
+  commit({ ...state, left, right, focus: closedFocus ? 'main' : state.focus })
 }
 
 async function hydrateWidths(): Promise<void> {
@@ -113,6 +120,26 @@ export const panelStore = {
   },
   setLeftTab: (tab: LeftTab): void => patchSides({ left: { tab } }),
   setRightTab: (tab: RightTab): void => patchSides({ right: { tab } }),
+  setFocusMode(on: boolean): void {
+    if (on === state.focusMode) {
+      return
+    }
+    if (on) {
+      beforeFocusMode = { left: state.left.open, right: state.right.open, focus: state.focus }
+      patchSides({ left: { open: false }, right: { open: false } })
+      commit({ ...state, focus: 'main', focusMode: true })
+      return
+    }
+    const before = beforeFocusMode
+    beforeFocusMode = null
+    patchSides({ left: { open: before?.left }, right: { open: before?.right } })
+    commit({ ...state, focus: before?.focus ?? state.focus, focusMode: false })
+  },
+  setStripAlert(stripAlert: boolean): void {
+    if (stripAlert !== state.stripAlert) {
+      commit({ ...state, stripAlert })
+    }
+  },
   setFocus(focus: PadPane): void {
     if (focus !== state.focus) {
       commit({ ...state, focus })

@@ -1,14 +1,11 @@
 import { Bell, List, Zap } from 'lucide-react-native'
-import { FlatList, Text } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { spacing, type } from '../../theme/mobile-theme'
 import { usePadRoutes } from '../orca-port/open-route'
 import type { PadSession } from '../orca-port/pad-sessions'
-import { themedStyleSheet, useThemedStyles } from '../orca-port/pad-theme'
 import { usePadSessions } from '../orca-port/use-pad-sessions'
 import { PAD_COPY } from './pad-copy'
 import { PadSessionRow } from './PadSessionRow'
 import { panelStore, usePanelStore, type LeftTab } from './panel-store'
+import { PanelRows } from './PanelRows'
 import { PanelTabs, type PanelTab } from './PanelTabs'
 import { QuickMenu } from './QuickMenu'
 import { SidePanel } from './SidePanel'
@@ -25,9 +22,7 @@ export function LeftPanel() {
 }
 
 function LeftPanelContent() {
-  const styles = useThemedStyles(stylesSheet)
   const tab = usePanelStore((state) => state.left.tab)
-  const insets = useSafeAreaInsets()
   const data = usePadSessions()
   const routes = usePadRoutes()
   const open = (session: PadSession) => {
@@ -35,38 +30,52 @@ function LeftPanelContent() {
     panelStore.setFocus('main')
     routes.openSession(session)
   }
-  const listInset = { paddingBottom: insets.bottom }
   return (
     <SidePanel side="left">
       <PanelTabs tabs={TABS} selected={tab} onSelect={panelStore.setLeftTab} />
       {tab === 'quick' ? <QuickMenu connectedHostIds={data.connectedHostIds} /> : null}
       {tab === 'sessions' ? (
-        <FlatList
-          data={data.sessions}
-          keyExtractor={(session) => session.id}
-          contentContainerStyle={[styles.list, listInset]}
-          ListEmptyComponent={<Text style={styles.empty}>{PAD_COPY.noSessions}</Text>}
-          renderItem={({ item }) => (
-            <PadSessionRow session={item} detail={item.workspaceName} onPress={open} />
+        <PanelRows
+          key="sessions"
+          tab="sessions"
+          items={data.sessions}
+          empty={PAD_COPY.noSessions}
+          row={(session) => ({
+            id: session.id,
+            disabled: session.offline,
+            run: () => open(session)
+          })}
+          render={(session, row, selected) => (
+            <PadSessionRow
+              session={session}
+              detail={session.workspaceName}
+              selected={selected}
+              onPress={row.run}
+            />
           )}
         />
       ) : null}
       {tab === 'needs-you' ? (
-        <FlatList
-          data={data.asks}
-          keyExtractor={(ask) => ask.id}
-          contentContainerStyle={[styles.list, listInset]}
-          ListEmptyComponent={<Text style={styles.empty}>{PAD_COPY.nothingWaiting}</Text>}
-          renderItem={({ item }) => (
-            <PadSessionRow session={item.session} detail={item.question} onPress={open} />
+        <PanelRows
+          key="needs-you"
+          tab="needs-you"
+          items={data.asks}
+          empty={PAD_COPY.nothingWaiting}
+          row={(ask) => ({
+            id: ask.id,
+            disabled: ask.session.offline,
+            run: () => open(ask.session)
+          })}
+          render={(ask, row, selected) => (
+            <PadSessionRow
+              session={ask.session}
+              detail={ask.question}
+              selected={selected}
+              onPress={row.run}
+            />
           )}
         />
       ) : null}
     </SidePanel>
   )
 }
-
-const stylesSheet = themedStyleSheet((colors) => ({
-  list: { padding: spacing.xs },
-  empty: { ...type.meta, color: colors.textMuted, padding: spacing.sm }
-}))
