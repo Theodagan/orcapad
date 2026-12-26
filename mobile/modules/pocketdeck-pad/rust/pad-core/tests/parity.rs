@@ -42,7 +42,7 @@ fn state(dial: &Value) -> Value {
 
 #[test]
 fn stick_traces_turn_the_wheel_as_pocketdeck_does() {
-    let traces: Vec<Value> = serde_json::from_str(include_str!("fixtures/stick_traces.json")).unwrap();
+    let traces: Vec<Value> = serde_json::from_str(include_str!("fixtures/stick_traces.golden")).unwrap();
     for trace in &traces {
         let mut core = PadCore::default();
         send(&mut core, &json!({ "type": "viewport", "width": 853, "height": 480 }));
@@ -66,7 +66,7 @@ fn stick_traces_turn_the_wheel_as_pocketdeck_does() {
 
 #[test]
 fn dials_match_pocketdeck_geometry() {
-    let cases: Vec<Value> = serde_json::from_str(include_str!("fixtures/dials.json")).unwrap();
+    let cases: Vec<Value> = serde_json::from_str(include_str!("fixtures/dials.golden")).unwrap();
     for case in &cases {
         let mut core = PadCore::default();
         let viewport = &case["viewport"];
