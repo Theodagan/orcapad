@@ -1,0 +1,23 @@
+[package]
+name = "pad-core"
+description = "Orcapad Lite pad layer: Pocketdeck's wheels, launch form, dial geometry and panel widths."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pd-input.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+jni = "0.21"
+
+# Not the workspace lints: JNI exports need `#[no_mangle]`, which `forbid(unsafe_code)` rejects.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
