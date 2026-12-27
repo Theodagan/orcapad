@@ -1,0 +1,207 @@
+import type { PadSession, PadTone } from '../orca-port/pad-sessions'
+
+export type PadNoticeKind = 'needs-you' | 'finished' | 'failed' | 'host-offline' | 'host-back'
+
+export type PadNoticeHost = Readonly<{ id: string; name: string }>
+
+export type PadNotice = Readonly<{
+  id: string
+  kind: PadNoticeKind
+  at: number
+  session?: PadSession
+  host?: PadNoticeHost
+}>
+
+export type NoticeSnapshot = Readonly<{
+  sessions: readonly PadSession[]
+  hosts: readonly Readonly<{ id: string; name: string; connected: boolean }>[]
+  onScreen: string | null
+  now: number
+}>
+
+type Computer = Readonly<{
+  connected: boolean
+  /** When it last connected, or dropped. */
+  since: number
+  /** A live listing has arrived since it connected. */
+  listed: boolean
+  announcedOffline: boolean
+}>
+
+/** A null tone is not known since the last (re)connect, so the next one only seeds. */
+type Seen = Readonly<{ hostId: string; tone: PadTone | null }>
+
+export type NoticeState = Readonly<{
+  computers: ReadonlyMap<string, Computer>
+  seen: ReadonlyMap<string, Seen>
+  journal: readonly PadNotice[]
+  made: number
+}>
+
+export type NoticeResult = Readonly<{
+  state: NoticeState
+  journal: readonly PadNotice[]
+  announce: PadNotice | null
+  /** Observe again then, even if nothing changed. */
+  nextCheckAt: number | null
+}>
+
+export const NOTICE_JOURNAL_CAP = 60
+export const HOST_DROP_GRACE_MS = 10_000
+/** Sessions can trail the connection; after this an empty or all-idle computer counts as listed. */
+export const LISTING_WAIT_MS = 15_000
+
+export const EMPTY_NOTICE_STATE: NoticeState = {
+  computers: new Map(),
+  seen: new Map(),
+  journal: [],
+  made: 0
+}
+
+const RANK: Record<PadNoticeKind, number> = {
+  failed: 0,
+  'needs-you': 1,
+  finished: 2,
+  'host-offline': 3,
+  'host-back': 3
+}
+
+type Draft = Omit<PadNotice, 'id' | 'at'>
+
+function changeKind(before: PadTone, after: PadTone): PadNoticeKind | null {
+  if (before === after) {
+    return null
+  }
+  if (after === 'attention') {
+    return 'needs-you'
+  }
+  if (after === 'error') {
+    return 'failed'
+  }
+  return before === 'busy' && after === 'ok' ? 'finished' : null
+}
+
+export function observe(state: NoticeState, snapshot: NoticeSnapshot): NoticeResult {
+  const { now } = snapshot
+  const computers = new Map(state.computers)
+  const seen = new Map(state.seen)
+  const drafts: Draft[] = []
+  let changed = false
+
+  const putComputer = (id: string, computer: Computer): void => {
+    computers.set(id, computer)
+    changed = true
+  }
+  const putSeen = (id: string, next: Seen): void => {
+    seen.set(id, next)
+    changed = true
+  }
+
+  const hosts = new Map(snapshot.hosts.map((host) => [host.id, host]))
+  for (const id of computers.keys()) {
+    if (!hosts.has(id)) {
+      computers.delete(id)
+      seen.forEach((entry, key) => entry.hostId === id && seen.delete(key))
+      changed = true
+    }
+  }
+
+  for (const { id, name, connected } of hosts.values()) {
+    const before = computers.get(id)
+    const host = { id, name }
+    if (connected) {
+      if (!before?.connected) {
+        if (before?.announcedOffline) {
+          drafts.push({ kind: 'host-back', host })
+        }
+        putComputer(id, { connected, since: now, listed: false, announcedOffline: false })
+      }
+    } else if (before?.connected) {
+      putComputer(id, { ...before, connected, since: now })
+      seen.forEach((entry, key) => {
+        if (entry.hostId === id) {
+          seen.set(key, { hostId: id, tone: null })
+        }
+      })
+    } else if (before && !before.announcedOffline && now - before.since >= HOST_DROP_GRACE_MS) {
+      drafts.push({ kind: 'host-offline', host })
+      putComputer(id, { ...before, announcedOffline: true })
+    }
+  }
+
+  const listings = new Map<string, Map<string, PadSession>>()
+  for (const session of snapshot.sessions) {
+    if (session.offline || !computers.get(session.hostId)?.connected) {
+      continue
+    }
+    const listing = listings.get(session.hostId) ?? new Map<string, PadSession>()
+    listings.set(session.hostId, listing.set(session.id, session))
+  }
+
+  for (const [hostId, listing] of listings) {
+    const computer = computers.get(hostId)!
+    const seeded = computer.listed || now - computer.since >= LISTING_WAIT_MS
+    // Stale rows are all neutral, so any other tone proves this listing is live.
+    const live = [...listing.values()].some((session) => session.tone !== 'neutral')
+    for (const session of listing.values()) {
+      const before = seen.get(session.id)
+      if (session.tone === 'neutral') {
+        // Stale rows look idle: neutral never overwrites a known tone.
+        if (!before || (before.tone === null && live)) {
+          const tone = live || seeded ? 'neutral' : null
+          if (before?.tone !== tone) {
+            putSeen(session.id, { hostId, tone })
+          }
+        }
+        continue
+      }
+      if (before?.tone === session.tone) {
+        continue
+      }
+      putSeen(session.id, { hostId, tone: session.tone })
+      let kind: PadNoticeKind | null = null
+      if (before) {
+        kind = before.tone === null ? null : changeKind(before.tone, session.tone)
+      } else if (seeded) {
+        kind = changeKind('neutral', session.tone)
+      }
+      if (kind) {
+        drafts.push({ kind, session })
+      }
+    }
+    if (live && !computer.listed) {
+      putComputer(hostId, { ...computer, listed: true })
+    }
+  }
+
+  // Newest first, whatever order the snapshot came in.
+  const activity = (draft: Draft): number => draft.session?.lastActivityAt ?? now
+  const key = (draft: Draft): string => draft.session?.id ?? draft.host!.id
+  drafts.sort(
+    (a, b) =>
+      activity(b) - activity(a) || RANK[a.kind] - RANK[b.kind] || key(a).localeCompare(key(b))
+  )
+  const fresh = drafts.map((draft, index): PadNotice => ({
+    ...draft,
+    id: `notice-${state.made + drafts.length - index}`,
+    at: now
+  }))
+  const journal = fresh.length
+    ? [...fresh, ...state.journal].slice(0, NOTICE_JOURNAL_CAP)
+    : state.journal
+  const announce =
+    fresh
+      .filter((notice) => !notice.session || notice.session.id !== snapshot.onScreen)
+      .sort((a, b) => RANK[a.kind] - RANK[b.kind])[0] ?? null
+
+  const pending = [...computers.values()]
+    .filter((computer) => !computer.connected && !computer.announcedOffline)
+    .map((computer) => computer.since + HOST_DROP_GRACE_MS)
+
+  return {
+    state: changed ? { computers, seen, journal, made: state.made + fresh.length } : state,
+    journal,
+    announce,
+    nextCheckAt: pending.length ? Math.min(...pending) : null
+  }
+}
