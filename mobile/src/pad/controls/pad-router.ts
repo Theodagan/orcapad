@@ -160,6 +160,10 @@ function route(intent: PadIntent, state: RouterState): PadCommand[] {
     case 'dictation.toggle':
     case 'mic.stop':
       return []
+    // The controls keep these: they carry state, not a command.
+    case 'wheel.arranged':
+    case 'wheel.edit':
+      return []
     case 'jump.prev':
     case 'jump.next':
       return pane === 'left'

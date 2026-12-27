@@ -67,6 +67,7 @@ type CoreRequest =
   | { type: 'viewport'; width: number; height: number } // dp
   | { type: 'context'; context: PadContext }
   | { type: 'summon'; wheel: SummonedWheel | null } // null closes the summoned wheel
+  | { type: 'arrange'; arrangements: Arrangements } // once, when the stored arrangement is read
   | { type: 'reset' } // pad lost, app backgrounded: neutral, wheel closed
 type RawEvent =
   | { button: string; pressed: boolean }
@@ -102,6 +103,7 @@ type PadContext = {
   panels: { left: PanelState; right: PanelState | null; focused: Side | null } // right null: no right panel here
   reduceMotion: boolean
   recording?: boolean // dictation is recording: Start stops it
+  locale?: 'en' | 'fr' // the core's own labels; English when absent
 }
 type PanelState = { open: boolean; width: number }
 type WheelItem = {
@@ -113,6 +115,7 @@ type WheelItem = {
   quick?: { face: 'A' | 'B' | 'X'; label: string }[]
   opens?: 'launch' // validating opens the Launch agent form
   exclusive?: boolean // needs the screen: closes a held wheel (DIAL-33)
+  transient?: boolean // comes and goes (a session): follows the entry before it, left out of an edit
 }
 type Preview = {
   mark?: '' | 'dot' | 'brand' | 'icon'
@@ -139,6 +142,7 @@ type SummonedWheel = {
   title: string
   note: string
   items: WheelItem[]
+  danger?: string // a destructive command: replaces the banner's label
 }
 ```
 
@@ -176,10 +180,37 @@ type PadIntent =
   | { type: 'tui.keys'; side: Side }
   | { type: 'tui.esc' }
   | { type: 'tui.enter' }
+  | { type: 'wheel.arranged'; arrangements: Arrangements } // keep it
+  | { type: 'wheel.edit'; status: WheelEditStatus } // for the hint strip, when it changes
+type Arrangement = { order: string[]; pinned: string[]; hidden: string[] } // entry ids
+type Arrangements = {
+  go: Arrangement
+  do: Arrangement
+  keysLeft: Arrangement
+  keysRight: Arrangement
+}
+type WheelEditStatus = {
+  wheel: 'editable' | 'editing' | null
+  pinned: boolean
+  undo: string | null // the entry just hidden, while Y + X brings it back
+  hideRefused: boolean
+}
 ```
 
-Intents of `pd-input` with no meaning here (strips, hunks, staging, split keys, undo, wheel edit) are dropped in
+Intents of `pd-input` with no meaning here (strips, hunks, staging, split keys) are dropped in
 `pad-core`, never forwarded.
+
+## Arranging a wheel
+
+Y + X on GO, DO or a terminal key wheel edits it: ↑ / ↓ move the entry, A pins it, X hides it, B, the same-side trigger
+or Y + X end. Nothing runs meanwhile. The decision wheel is never edited.
+
+- **The core owns the arrangement.** TypeScript loads it once (`arrange`) and stores each `wheel.arranged`; it never
+  sends one back, so a slow write cannot undo a move.
+- Entries are named by id, so an id is never reused or renamed: an entry not on screen keeps its place, and an unknown
+  one follows its default neighbour. That is how a new Orca Lite entry shows up in an arranged wheel.
+- `transient` entries (sessions) are not arranged. At least two entries stay.
+- A hidden entry can be brought back for 5 s with Y + X, also after the wheel closed.
 
 ## Wheel look
 

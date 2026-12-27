@@ -25,6 +25,8 @@ export type WheelItem = {
   opens?: 'launch'
   /** Needs the screen: closes a held wheel (DIAL-33). */
   exclusive?: boolean
+  /** Comes and goes (a session): follows the entry before it, and is left out of an edit. */
+  transient?: boolean
 }
 
 export type LaunchData = {
@@ -53,6 +55,21 @@ export type PadContext = {
   reduceMotion: boolean
   /** Dictation is recording: Start stops it. */
   recording?: boolean
+  /** The language of the core's own labels; English when absent. */
+  locale?: PadLocale
+}
+
+export type PadLocale = 'en' | 'fr'
+
+/** One wheel as the user arranged it, by entry id. */
+export type Arrangement = { order: string[]; pinned: string[]; hidden: string[] }
+
+/** Every wheel the user may arrange. The core owns it once `arrange` has loaded it. */
+export type Arrangements = {
+  go: Arrangement
+  do: Arrangement
+  keysLeft: Arrangement
+  keysRight: Arrangement
 }
 
 export type SummonedWheel = {
@@ -61,6 +78,8 @@ export type SummonedWheel = {
   title: string
   note: string
   items: WheelItem[]
+  /** A decision on a destructive command: the warning that replaces the banner's label. */
+  danger?: string
 }
 
 export type PadIntent =
@@ -92,6 +111,21 @@ export type PadIntent =
   | { type: 'tui.keys'; side: Side }
   | { type: 'tui.esc' }
   | { type: 'tui.enter' }
+  /** The user moved, pinned, hid or brought back an entry: keep this. */
+  | { type: 'wheel.arranged'; arrangements: Arrangements }
+  /** What the hint strip says about an edit; sent when any of it changes. */
+  | { type: 'wheel.edit'; status: WheelEditStatus }
+
+export type WheelEditStatus = {
+  /** The open wheel, when it can be edited, and whether it is. */
+  wheel: 'editable' | 'editing' | null
+  /** The selected entry is pinned. */
+  pinned: boolean
+  /** The entry just hidden, while Y + X brings it back. */
+  undo: string | null
+  /** Hiding was refused: too few entries would stay. */
+  hideRefused: boolean
+}
 
 export type PadDevices = { devices: { id: number; name: string }[] }
 export type PadWheel = { open: boolean }
