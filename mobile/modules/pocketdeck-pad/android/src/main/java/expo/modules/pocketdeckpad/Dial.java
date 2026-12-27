@@ -175,8 +175,10 @@ final class Dial {
         float p = Math.min(1f, (SystemClock.uptimeMillis() - emergeAt) / (float) EMERGE_MS);
         float[] em = emerge(p);
         JSONObject summoned = dial.optJSONObject("summoned");
+        Accent accent = accent(summoned);
         boolean tui = summoned != null && "tui".equals(summoned.optString("kind"));
-        boolean decision = summoned != null && !tui;
+        boolean decision = summoned != null && ("decision".equals(summoned.optString("kind"))
+                || "danger".equals(summoned.optString("kind")));
 
         // The veil: heaviest on the dial's side, even all over for a summoned wheel; it fades in as the wheel emerges.
         float shown = 0.2f + 0.8f * (1f - (1f - p) * (1f - p));
@@ -199,7 +201,7 @@ final class Dial {
         stroke.setColor(theme.band);
         stroke.setStrokeWidth(band - 2);
         c.drawCircle(cx, cy, R - band / 2 - 1, stroke);
-        stroke.setColor(decision ? theme.decisionEdge : tui ? theme.tuiEdge : theme.bandEdge);
+        stroke.setColor(accent == null ? theme.bandEdge : accent.edge);
         stroke.setStrokeWidth(summoned != null ? 1.5f : 1);
         c.drawCircle(cx, cy, R - 1, stroke);
         stroke.setColor(theme.tick);
@@ -242,7 +244,7 @@ final class Dial {
         path.lineTo(px - dir * 2, py - 6);
         path.lineTo(px - dir * 2, py + 6);
         path.close();
-        fill.setColor(decision ? theme.decisionPointer : tui ? theme.tuiPointer : theme.pointer);
+        fill.setColor(accent == null ? theme.pointer : accent.pointer);
         c.drawPath(path, fill);
 
         JSONArray rims = dial.optJSONArray("rims");
@@ -479,11 +481,11 @@ final class Dial {
         if (card == null) return;
         float x = (float) card.optDouble("x"), y = (float) card.optDouble("y");
         float w = (float) card.optDouble("w"), h = (float) card.optDouble("h");
-        boolean tui = banner != null && "tui".equals(banner.optString("kind"));
+        Accent look = accent(banner);
         RectF r = new RectF(x, y, x + w, y + h);
         fill.setColor(theme.card);
         c.drawRoundRect(r, theme.cardRadius, theme.cardRadius, fill);
-        stroke.setColor(banner == null ? theme.cardEdge : tui ? theme.tuiEdge : theme.decisionEdge);
+        stroke.setColor(look == null ? theme.cardEdge : look.edge);
         stroke.setStrokeWidth(banner != null ? 1.5f : 1);
         c.drawRoundRect(r, theme.cardRadius, theme.cardRadius, stroke);
         stroke.setStrokeWidth(1);
@@ -495,13 +497,13 @@ final class Dial {
 
         float pad = 34, tx = x + pad, tw = w - 2 * pad;
         float top = 0;
-        // A summoned wheel's banner (`.special-banner`): an icon, its purpose, the request, who asks.
-        if (banner != null) {
+        // A summoned or edited wheel's banner (`.special-banner`): an icon, its purpose, the request, who asks.
+        if (look != null) {
             float bh = (float) banner.optDouble("h", 62);
             RectF b = new RectF(tx - 4, y + 12, tx + tw + 4, y + 12 + bh);
-            fill.setColor(tui ? theme.tuiBanner : theme.decisionBanner);
+            fill.setColor(look.banner);
             c.drawRoundRect(b, theme.insetRadius, theme.insetRadius, fill);
-            int accent = tui ? theme.tuiBannerInk : theme.decisionBannerInk;
+            int accent = look.ink;
             float bx = b.left + 9, bw = b.width() - 18;
             text.setTypeface(theme.strong);
             text.setTextSize(fit(theme.bannerLabelSize, 18, 0.85f));
@@ -538,8 +540,14 @@ final class Dial {
         text.setTypeface(theme.strong);
         text.setTextSize(fit(theme.titleSize, 24, 0.75f));
         text.setColor(theme.title);
-        CharSequence title = TextUtils.ellipsize(card.optString("title"), text, tw, TextUtils.TruncateAt.END);
-        c.drawText(title, 0, title.length(), tx, y + 32 + top, text);
+        float lead = 0;
+        if (card.optBoolean("pinned")) {
+            Icons.draw(c, stroke, "flag", tx, y + 20 + top, 13, theme.title);
+            stroke.setStrokeWidth(1);
+            lead = 18;
+        }
+        CharSequence title = TextUtils.ellipsize(card.optString("title"), text, tw - lead, TextUtils.TruncateAt.END);
+        c.drawText(title, 0, title.length(), tx + lead, y + 32 + top, text);
 
         RectF pv = new RectF(tx, y + 50 + top, tx + tw, y + h - 16);
         fill.setColor(theme.inset);
@@ -547,6 +555,33 @@ final class Dial {
         stroke.setColor(theme.insetEdge);
         c.drawRoundRect(pv, theme.insetRadius, theme.insetRadius, stroke);
         preview(c, card.optJSONObject("preview"), pv.left + 10, pv.centerY(), pv.width() - 20, pv.height());
+    }
+
+    /** What sets a summoned or edited wheel apart: its edge, pointer, banner and the banner's ink. */
+    private static final class Accent {
+        final int edge, pointer, banner, ink;
+
+        Accent(int edge, int pointer, int banner, int ink) {
+            this.edge = edge;
+            this.pointer = pointer;
+            this.banner = banner;
+            this.ink = ink;
+        }
+    }
+
+    /** Null for a plain wheel. An edited wheel borrows the terminal keys' accent. */
+    private Accent accent(JSONObject banner) {
+        if (banner == null) return null;
+        switch (banner.optString("kind")) {
+            case "tui":
+            case "edit":
+                return new Accent(theme.tuiEdge, theme.tuiPointer, theme.tuiBanner, theme.tuiBannerInk);
+            case "danger":
+                return new Accent(theme.dangerEdge, theme.dangerPointer, theme.dangerBanner, theme.dangerBannerInk);
+            default:
+                return new Accent(theme.decisionEdge, theme.decisionPointer, theme.decisionBanner,
+                        theme.decisionBannerInk);
+        }
     }
 
     private int toneColor(String t, int neutral) {
@@ -609,6 +644,8 @@ final class Dial {
 
     /** A trigger glyph straddling the card's edge: the key, and ✓ or ✕ under it. */
     private void trigger(Canvas c, String key, String mark, int color, float edgeX, float cy) {
+        // No key, no trigger: nothing validates from a wheel being edited.
+        if (key.isEmpty()) return;
         float w = 30, h = 46;
         RectF r = new RectF(edgeX - w / 2, cy - h / 2, edgeX + w / 2, cy + h / 2);
         fill.setColor(theme.key);

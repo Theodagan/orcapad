@@ -4,8 +4,9 @@
 
 use pd_input::{Ctx, Decision, Dir, Effect, Face, FocusCtx, Intent, Side, WheelCtx};
 
+use super::arrange::{Arrangements, WheelSlot};
 use super::form::LaunchForm;
-use super::wheel::{Opens, QuickFace, Summon, Wheel, WheelItem, WheelKind};
+use super::wheel::{Opens, QuickFace, Summon, SummonKind, Wheel, WheelItem, WheelKind};
 use crate::context::{PadContext, SideName, SummonedWheel};
 use crate::protocol::{PadDecision, PadDir, PadIntent, PanelSides};
 use crate::settings::{PanelWidths, RESIZE_STEP_PX};
@@ -19,6 +20,20 @@ pub enum UiEffect {
     Feedback(Effect),
 }
 
+/// How long a hidden entry is offered back (ms).
+const UNDO_MS: u64 = 5_000;
+
+/// The entry just hidden, offered back.
+#[derive(Debug, Clone)]
+pub struct Undo {
+    slot: WheelSlot,
+    id: String,
+    /// What the hint strip names.
+    pub label: String,
+    /// When the offer ends, input time.
+    pub until: u64,
+}
+
 /// What the pad layer knows and shows.
 #[derive(Debug, Clone, Default)]
 pub struct Ui {
@@ -26,6 +41,12 @@ pub struct Ui {
     pub context: PadContext,
     /// The open wheel.
     pub wheel: Option<Wheel>,
+    /// How the user arranged each wheel (DIAL-11).
+    pub arranged: Arrangements,
+    /// The offer on show.
+    pub undo: Option<Undo>,
+    /// The last intent was a hide that would have left too few entries.
+    pub hide_refused: bool,
 }
 
 const fn dir(dir: Dir) -> PadDir {
@@ -56,13 +77,14 @@ impl Ui {
         Ctx {
             wheel: self.wheel.as_ref().map(|w| {
                 let (len, index, loops) = w.active();
-                WheelCtx { side: if w.kind == WheelKind::Go { Side::Left } else { Side::Right }, len, index, loops }
+                let side = if w.kind == WheelKind::Go { Side::Left } else { Side::Right };
+                WheelCtx { side, len, index, loops, editing: w.editing }
             }),
             // The keys are the app's: the core never sees them.
             keys_open: false,
             has_text_target: self.context.has_text_target,
             recording: self.context.recording,
-            undo_toast: false,
+            undo_toast: self.undo.is_some(),
             in_tui: self.context.in_tui,
             strips_visible: false,
             no_right_panel: panels.right.is_none(),
@@ -79,9 +101,17 @@ impl Ui {
         }
     }
 
-    /// Route one intent through the zones (UXA-R71). `screen` is the window's width, dp.
-    pub fn apply(&mut self, intent: Intent, screen: Option<f32>) -> Vec<UiEffect> {
-        if let Some(out) = self.wheel_zone(intent) {
+    /// Route one intent through the zones (UXA-R71). `screen` is the window's width, dp; `now` the input time.
+    pub fn apply(&mut self, intent: Intent, screen: Option<f32>, now: u64) -> Vec<UiEffect> {
+        // A held stick keeps dragging the ring: that is not the user's next move.
+        if !matches!(intent, Intent::WheelDrag { .. }) {
+            self.hide_refused = false;
+        }
+        // The undo offer is above everything (PAD-14).
+        if intent == Intent::Undo {
+            return self.take_undo();
+        }
+        if let Some(out) = self.wheel_zone(intent, now) {
             return out;
         }
         if let Some(out) = self.pane_zone(intent, screen) {
@@ -90,7 +120,12 @@ impl Ui {
         self.screen_zone(intent)
     }
 
-    fn wheel_zone(&mut self, intent: Intent) -> Option<Vec<UiEffect>> {
+    fn wheel_zone(&mut self, intent: Intent, now: u64) -> Option<Vec<UiEffect>> {
+        if self.wheel.as_ref()?.editing {
+            if let Some(out) = self.edit_zone(intent, now) {
+                return Some(out);
+            }
+        }
         let wheel = self.wheel.as_mut()?;
         let in_form = wheel.form.is_some();
         let summoned = wheel.summoned.is_some();
@@ -130,8 +165,9 @@ impl Ui {
                 }
                 vec![UiEffect::Feedback(Effect::HapticTick)]
             }
-            // A summoned wheel may arrive under a pushed stick: that stick resting must not close it.
-            Intent::WheelClose if summoned => vec![],
+            // A summoned wheel may arrive under a pushed stick: that stick resting must not close it. While it is
+            // edited the stick rests as `WheelRest`, so a close is then asked for.
+            Intent::WheelClose if summoned && !wheel.editing => vec![],
             Intent::WheelDismiss | Intent::WheelClose | Intent::NavBack => {
                 self.wheel = None;
                 vec![]
@@ -139,12 +175,134 @@ impl Ui {
             // A form's entries, and a summoned wheel's, have no quick actions (DIAL-20).
             Intent::WheelQuick(_) if in_form || summoned => vec![],
             Intent::WheelQuick(face) => self.quick(QuickFace::from(face)),
+            Intent::WheelEdit if !in_form && wheel.slot().is_some() => self.start_edit(),
             // A scroll that was running when the wheel opened must still end.
             Intent::ScrollStop(d) => send(PadIntent::ScrollStop { dir: dir(d) }),
             // Everything else is swallowed while a wheel is open: the wheel owns the sticks and triggers, and
             // stick clicks never select (INV-7).
             _ => vec![],
         })
+    }
+
+    /// Y + X on a wheel the user may arrange. One with nothing but passing entries has nothing to edit.
+    fn start_edit(&mut self) -> Vec<UiEffect> {
+        let fixed = self.wheel.as_ref().is_some_and(|w| w.items.iter().any(|i| !i.transient));
+        if !fixed {
+            return vec![];
+        }
+        if let Some(wheel) = self.wheel.as_mut() {
+            wheel.editing = true;
+        }
+        self.rearrange();
+        vec![UiEffect::Feedback(Effect::HapticTick)]
+    }
+
+    /// A wheel being edited (DIAL-11): ↑ / ↓ move the selected entry, A pins it at the top or lets it go, X hides it;
+    /// B, the same-side trigger or Y + X end the edit. Nothing runs. `None` for what a wheel does anyway: turning,
+    /// closing with Y + B.
+    fn edit_zone(&mut self, intent: Intent, now: u64) -> Option<Vec<UiEffect>> {
+        let wheel = self.wheel.as_mut()?;
+        let slot = wheel.slot()?;
+        let tick = UiEffect::Feedback(Effect::HapticTick);
+        match intent {
+            Intent::WheelRest => {
+                // A summoned wheel is not held by a stick: resting one never closes it.
+                wheel.rested |= wheel.summoned.is_none();
+                return Some(vec![]);
+            }
+            Intent::WheelValidate => return Some(vec![]),
+            Intent::WheelEdit | Intent::WheelDismiss | Intent::WheelQuick(Face::B) => {
+                if wheel.rested {
+                    self.wheel = None;
+                } else {
+                    wheel.editing = false;
+                    self.rearrange();
+                }
+                return Some(vec![tick]);
+            }
+            Intent::WheelMove(_) | Intent::WheelQuick(_) => {}
+            _ => return None,
+        }
+        let Some((id, label)) = wheel.selected().map(|i| (i.id.clone(), i.label.clone())) else {
+            return Some(vec![]);
+        };
+        let arrangement = self.arranged.of_mut(slot);
+        match intent {
+            Intent::WheelMove(delta) => {
+                let step = if delta < 0 { -1 } else { 1 };
+                if arrangement.shift(&wheel.items, wheel.index, step as isize).is_none() {
+                    return Some(vec![]);
+                }
+                // `rearrange` keeps the entry selected at its new place.
+                wheel.slide(step);
+            }
+            Intent::WheelQuick(Face::A) => arrangement.toggle_pin(&id),
+            _ => {
+                if !arrangement.hide(&id, wheel.items.len()) {
+                    self.hide_refused = true;
+                    return Some(vec![]);
+                }
+                self.undo = Some(Undo { slot, id, label, until: now.saturating_add(UNDO_MS) });
+            }
+        }
+        self.rearrange();
+        Some(vec![self.arranged_intent(), tick])
+    }
+
+    fn arranged_intent(&self) -> UiEffect {
+        UiEffect::Send(PadIntent::WheelArranged { arrangements: Box::new(self.arranged.clone()) })
+    }
+
+    /// Show the hidden entry again, selected when its wheel is open.
+    fn take_undo(&mut self) -> Vec<UiEffect> {
+        let Some(undo) = self.undo.take() else {
+            return vec![];
+        };
+        self.arranged.of_mut(undo.slot).show(&undo.id);
+        self.rearrange();
+        if let Some(wheel) = self.wheel.as_mut().filter(|w| w.slot() == Some(undo.slot)) {
+            if let Some(at) = wheel.items.iter().position(|i| i.id == undo.id) {
+                wheel.index = at;
+            }
+        }
+        vec![self.arranged_intent()]
+    }
+
+    /// Drop an offer that has run its time.
+    pub fn expire_undo(&mut self, now: u64) {
+        if self.undo.as_ref().is_some_and(|u| now >= u.until) {
+            self.undo = None;
+        }
+    }
+
+    /// The stored arrangement: the open wheel follows it.
+    pub fn arrange(&mut self, arrangements: Arrangements) {
+        self.arranged = arrangements;
+        self.undo = None;
+        self.rearrange();
+    }
+
+    /// The open wheel's entries as they are arranged now, the selection kept on the same id, else where it was
+    /// (clamped). A wheel left without entries closes; a decision wheel is left as it is.
+    fn rearrange(&mut self) {
+        let Some(wheel) = self.wheel.as_ref() else {
+            return;
+        };
+        let Some(slot) = wheel.slot() else {
+            return;
+        };
+        let source = wheel.summoned.as_ref().map_or_else(|| self.items(wheel.kind), |s| s.items.as_slice());
+        let items = self.arranged.of(slot).ring(source, wheel.editing);
+        if items.is_empty() {
+            self.wheel = None;
+            return;
+        }
+        if let Some(wheel) = self.wheel.as_mut() {
+            let id = wheel.selected().map(|i| i.id.as_str());
+            let kept = items.iter().position(|i| Some(i.id.as_str()) == id);
+            wheel.index = kept.unwrap_or_else(|| wheel.index.min(items.len() - 1));
+            wheel.items = items;
+        }
     }
 
     /// A quick action of the selected entry closes the wheel, then runs (DIAL-18). A face without one does nothing.
@@ -224,36 +382,34 @@ impl Ui {
         }
     }
 
-    /// The open wheel's entries from the context, the selection kept on the same id, else where it was (clamped). A
-    /// summoned wheel keeps its own; a wheel left without entries closes.
+    /// The open wheel follows a new context. A summoned wheel keeps its own entries.
     pub fn refresh_wheel(&mut self) {
-        let Some(wheel) = self.wheel.as_ref().filter(|w| w.summoned.is_none()) else {
-            return;
-        };
-        let items = self.items(wheel.kind).to_vec();
-        if items.is_empty() {
-            self.wheel = None;
-            return;
-        }
-        if let Some(wheel) = self.wheel.as_mut() {
-            let id = wheel.selected().map(|i| i.id.as_str());
-            let kept = items.iter().position(|i| Some(i.id.as_str()) == id);
-            wheel.index = kept.unwrap_or_else(|| wheel.index.min(items.len() - 1));
-            wheel.items = items;
+        if self.wheel.as_ref().is_some_and(|w| w.summoned.is_none()) {
+            self.rearrange();
         }
     }
 
     /// Open a wheel summoned for one purpose (DIAL-20), or with `None` close the summoned one.
     pub fn summon(&mut self, summoned: Option<SummonedWheel>) -> Vec<UiEffect> {
-        let Some(s) = summoned.filter(|s| !s.items.is_empty()) else {
+        let opened = summoned.and_then(|s| {
+            let kind = kind_of(s.side.into());
+            let items = match s.kind {
+                SummonKind::Decision => s.items.clone(),
+                SummonKind::Tui => {
+                    let slot = WheelSlot::Keys(s.side.into());
+                    self.arranged.of(slot).ring(&s.items, false)
+                }
+            };
+            let summon = Summon { kind: s.kind, title: s.title, note: s.note, danger: s.danger, items: s.items };
+            (!items.is_empty()).then(|| Wheel { summoned: Some(summon), ..Wheel::new(kind, items, 0) })
+        });
+        let Some(wheel) = opened else {
             if self.wheel.as_ref().is_some_and(|w| w.summoned.is_some()) {
                 self.wheel = None;
             }
             return vec![];
         };
-        let wheel = Wheel::new(kind_of(s.side.into()), s.items, 0);
-        let summon = Summon { kind: s.kind, title: s.title, note: s.note };
-        self.wheel = Some(Wheel { summoned: Some(summon), ..wheel });
+        self.wheel = Some(wheel);
         vec![UiEffect::Feedback(Effect::HapticTick)]
     }
 
@@ -326,7 +482,11 @@ impl Ui {
         match intent {
             Intent::WheelOpen { side, .. } => {
                 let kind = kind_of(side);
-                let items = self.items(kind).to_vec();
+                let slot = match kind {
+                    WheelKind::Go => WheelSlot::Go,
+                    WheelKind::Do => WheelSlot::Do,
+                };
+                let items = self.arranged.of(slot).ring(self.items(kind), false);
                 // Nothing to show before the app has sent this side's entries.
                 if items.is_empty() {
                     return vec![];
@@ -362,7 +522,7 @@ impl Ui {
             Intent::TuiKeys(side) if self.context.in_tui => send(PadIntent::TuiKeys { side: side.into() }),
             Intent::TuiEsc if self.context.in_tui => send(PadIntent::TuiEsc),
             Intent::TuiEnter if self.context.in_tui => send(PadIntent::TuiEnter),
-            // No meaning here: strips, hunks, staging, split keys, undo, wheel edit, holds, questions.
+            // No meaning here: strips, hunks, staging, split keys, holds, questions.
             _ => vec![],
         }
     }

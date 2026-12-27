@@ -4,7 +4,7 @@
 use pd_input::{Dir, Effect, InputCore, Intent, Output, RawEvent, Side};
 
 use crate::navigation::ui::{Ui, UiEffect};
-use crate::protocol::{CoreReply, CoreRequest, PadDir, PadEffect, PadIntent, TouchAction};
+use crate::protocol::{CoreReply, CoreRequest, EditState, PadDir, PadEffect, PadIntent, TouchAction, WheelEditStatus};
 use crate::view::frame::{dial, Dial};
 use crate::view::wheel::wheel;
 
@@ -30,6 +30,8 @@ pub struct PadCore {
     last_dial: Option<Dial>,
     /// The scroll directions not yet stopped: up, down.
     scrolling: [bool; 2],
+    /// The edit status TypeScript last heard.
+    sent_status: WheelEditStatus,
 }
 
 impl PadCore {
@@ -48,8 +50,13 @@ impl PadCore {
 
     /// After a panic the state may be half changed: start again, keeping what only the app can send back.
     pub(crate) fn restart(&mut self) {
-        let ui = Ui { context: std::mem::take(&mut self.ui.context), wheel: None };
-        *self = Self { ui, viewport: self.viewport, ..Self::default() };
+        let ui = Ui {
+            context: std::mem::take(&mut self.ui.context),
+            arranged: std::mem::take(&mut self.ui.arranged),
+            ..Ui::default()
+        };
+        let sent_status = std::mem::take(&mut self.sent_status);
+        *self = Self { ui, viewport: self.viewport, sent_status, ..Self::default() };
     }
 
     fn apply(&mut self, request: CoreRequest, out: &mut Outbox) {
@@ -66,6 +73,7 @@ impl PadCore {
                 let effects = self.ui.summon(wheel);
                 self.carry_out(effects, out);
             }
+            CoreRequest::Arrange { arrangements } => self.ui.arrange(arrangements),
             CoreRequest::Reset => self.reset(out),
         }
     }
@@ -73,6 +81,7 @@ impl PadCore {
     fn step(&mut self, event: RawEvent, t: f64, out: &mut Outbox) {
         // A float to int cast saturates; `t` is uptime ms.
         self.last_t = self.last_t.max(t as u64);
+        self.ui.expire_undo(self.last_t);
         let ctx = self.ui.ctx();
         for output in self.input.step(event, self.last_t, &ctx) {
             match output {
@@ -114,7 +123,7 @@ impl PadCore {
     }
 
     fn intent(&mut self, intent: Intent, out: &mut Outbox) {
-        let effects = self.ui.apply(intent, self.viewport.map(|(width, _)| width));
+        let effects = self.ui.apply(intent, self.viewport.map(|(width, _)| width), self.last_t);
         self.carry_out(effects, out);
     }
 
@@ -145,12 +154,14 @@ impl PadCore {
         self.scrolling = [false; 2];
         self.input = InputCore::default();
         self.ui.wheel = None;
+        self.ui.undo = None;
+        self.ui.hide_refused = false;
         self.last_t = 0;
     }
 
     fn draw(&self) -> Option<Dial> {
         let (width, height) = self.viewport.filter(|(w, h)| *w > 0.0 && *h > 0.0)?;
-        let view = wheel(self.ui.wheel.as_ref()?);
+        let view = wheel(self.ui.wheel.as_ref()?, self.ui.context.locale, &self.ui.arranged);
         let mut drawn = dial(&view, width, height / 2.0, height);
         if self.ui.context.reduce_motion {
             drawn.settle_ms = 0;
@@ -159,7 +170,24 @@ impl PadCore {
         Some(drawn)
     }
 
-    fn reply(&mut self, out: Outbox, error: Option<String>) -> CoreReply {
+    fn edit_status(&self) -> WheelEditStatus {
+        let wheel = self.ui.wheel.as_ref().filter(|w| w.form.is_none());
+        let slot = wheel.and_then(|w| Some((w, w.slot()?)));
+        WheelEditStatus {
+            wheel: slot.map(|(w, _)| if w.editing { EditState::Editing } else { EditState::Editable }),
+            pinned: slot
+                .is_some_and(|(w, slot)| w.selected().is_some_and(|i| self.ui.arranged.of(slot).is_pinned(&i.id))),
+            undo: self.ui.undo.as_ref().map(|u| u.label.clone()),
+            hide_refused: self.ui.hide_refused && slot.is_some_and(|(w, _)| w.editing),
+        }
+    }
+
+    fn reply(&mut self, mut out: Outbox, error: Option<String>) -> CoreReply {
+        let status = self.edit_status();
+        if status != self.sent_status {
+            self.sent_status.clone_from(&status);
+            out.intents.push(PadIntent::WheelEdit { status });
+        }
         let dial = self.draw();
         let redraw = dial != self.last_dial;
         self.last_dial.clone_from(&dial);
@@ -167,7 +195,10 @@ impl PadCore {
             redraw,
             dial,
             wheel_open: self.ui.wheel.is_some(),
-            next_deadline: self.input.next_deadline(),
+            next_deadline: [self.input.next_deadline(), self.ui.undo.as_ref().map(|u| u.until)]
+                .into_iter()
+                .flatten()
+                .min(),
             effects: out.effects,
             intents: out.intents,
             error,

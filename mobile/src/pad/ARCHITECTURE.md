@@ -209,7 +209,8 @@ or Y + X end. Nothing runs meanwhile. The decision wheel is never edited.
   sends one back, so a slow write cannot undo a move.
 - Entries are named by id, so an id is never reused or renamed: an entry not on screen keeps its place, and an unknown
   one follows its default neighbour. That is how a new Orca Lite entry shows up in an arranged wheel.
-- `transient` entries (sessions) are not arranged. At least two entries stay.
+- `transient` entries (sessions) are not arranged. At least two entries stay; a screen whose every entry was hidden
+  elsewhere shows them all.
 - A hidden entry can be brought back for 5 s with Y + X, also after the wheel closed.
 
 ## Language

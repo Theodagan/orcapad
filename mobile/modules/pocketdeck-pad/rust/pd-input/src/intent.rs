@@ -61,8 +61,12 @@ pub enum Intent {
     WheelDismiss,
     /// A / B / X in a wheel: the selected entry's quick action (D-39).
     WheelQuick(Face),
-    /// Y + X in a wheel: edit it.
+    /// Y + X in a wheel: edit it, or stop editing it (DIAL-11).
     WheelEdit,
+    /// ↑ / ↓ while editing a wheel: move the selected entry (−1 up, +1 down).
+    WheelMove(i32),
+    /// The stick that opened the wheel is back at its centre while the wheel is edited: it stays open.
+    WheelRest,
     /// Close the wheel without running anything: the stick returned to centre, or Y + B.
     WheelClose,
     /// Deck: a straight ↑ / ↓ push moves that side's strip (−1 up, +1 down).

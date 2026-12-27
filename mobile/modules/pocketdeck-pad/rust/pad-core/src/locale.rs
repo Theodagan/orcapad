@@ -1,29 +1,115 @@
-//! The English of the few labels Pocketdeck took from its locale catalogue (`core/app/locales/en/pocketdeck.ftl`).
-//! Each constant is named after its message ID.
+//! The few labels Pocketdeck took from its locale catalogue (`core/app/locales/{en,fr}/pocketdeck.ftl`), one method
+//! per message ID, so a message cannot lack a language.
 
-pub const WHEEL_LAUNCH_AGENT: &str = "Launch agent";
-pub const FORM_STEP_PROJECT: &str = "Project";
-pub const FORM_STEP_WORKSPACE: &str = "Workspace";
-pub const FORM_STEP_OPTIONS: &str = "Options";
-pub const FORM_AGENT_DEFAULT: &str = "Host's default agent";
-pub const FORM_START: &str = "Start blank";
-pub const FORM_START_DETAIL: &str = "the agent's defaults";
-pub const FORM_PV_AGENT: &str = "Next: project, workspace, then it opens blank.";
-pub const FORM_PV_AGENT_DEFAULT: &str = "The host picks the agent. Next: project, workspace.";
-pub const WHEEL_DECISION: &str = "DECISION";
-pub const WHEEL_TUI_KEYS: &str = "TUI KEYS";
+use serde::{Deserialize, Deserializer};
 
-/// `form-workspaces`.
-#[must_use]
-pub fn form_workspaces(count: usize) -> String {
-    match count {
-        1 => "1 workspace".to_owned(),
-        n => format!("{n} workspaces"),
+/// The language of the core's own labels.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Locale {
+    /// English, also for a language the core does not have.
+    #[default]
+    En,
+    /// French.
+    Fr,
+}
+
+impl<'de> Deserialize<'de> for Locale {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let name = Option::<String>::deserialize(deserializer)?;
+        Ok(if name.as_deref() == Some("fr") { Self::Fr } else { Self::En })
     }
 }
 
-/// `form-pv-start`.
-#[must_use]
-pub fn form_pv_start(agent: &str, place: &str) -> String {
-    format!("Opens a blank {agent} session in {place}.")
+impl Locale {
+    fn pick(self, en: &'static str, fr: &'static str) -> &'static str {
+        match self {
+            Self::En => en,
+            Self::Fr => fr,
+        }
+    }
+
+    pub fn wheel_launch_agent(self) -> &'static str {
+        self.pick("Launch agent", "Lancer un agent")
+    }
+
+    pub fn form_step_project(self) -> &'static str {
+        self.pick("Project", "Projet")
+    }
+
+    pub fn form_step_workspace(self) -> &'static str {
+        self.pick("Workspace", "Espace de travail")
+    }
+
+    pub fn form_step_options(self) -> &'static str {
+        self.pick("Options", "Options")
+    }
+
+    pub fn form_agent_default(self) -> &'static str {
+        self.pick("Host's default agent", "Agent par défaut de l’hôte")
+    }
+
+    pub fn form_start(self) -> &'static str {
+        self.pick("Start blank", "Démarrer à vide")
+    }
+
+    pub fn form_start_detail(self) -> &'static str {
+        self.pick("the agent's defaults", "les réglages de l’agent")
+    }
+
+    pub fn form_pv_agent(self) -> &'static str {
+        self.pick(
+            "Next: project, workspace, then it opens blank.",
+            "Ensuite : projet, espace de travail, puis la session s’ouvre vide.",
+        )
+    }
+
+    pub fn form_pv_agent_default(self) -> &'static str {
+        self.pick(
+            "The host picks the agent. Next: project, workspace.",
+            "L’hôte choisit l’agent. Ensuite : projet, espace de travail.",
+        )
+    }
+
+    pub fn form_workspaces(self, count: usize) -> String {
+        match (self, count) {
+            (Self::En, 1) => "1 workspace".to_owned(),
+            (Self::En, n) => format!("{n} workspaces"),
+            (Self::Fr, 1) => "1 espace de travail".to_owned(),
+            (Self::Fr, n) => format!("{n} espaces de travail"),
+        }
+    }
+
+    pub fn form_pv_start(self, agent: &str, place: &str) -> String {
+        match self {
+            Self::En => format!("Opens a blank {agent} session in {place}."),
+            Self::Fr => format!("Ouvre une session {agent} vide dans {place}."),
+        }
+    }
+
+    pub fn wheel_decision(self) -> &'static str {
+        self.pick("DECISION", "DÉCISION")
+    }
+
+    pub fn wheel_tui_keys(self) -> &'static str {
+        self.pick("TUI KEYS", "TOUCHES TUI")
+    }
+
+    pub fn wheel_edit(self) -> &'static str {
+        self.pick("EDIT WHEEL", "MODIFIER LA ROUE")
+    }
+
+    pub fn wheel_edit_counts(self, pinned: usize, hidden: usize) -> String {
+        match self {
+            Self::En => format!("{pinned} pinned · {hidden} hidden"),
+            Self::Fr => format!("Épinglés : {pinned} · masqués : {hidden}"),
+        }
+    }
+
+    /// Orcapad Lite's own: it has no Settings › Controls.
+    pub fn wheel_edit_note(self) -> &'static str {
+        self.pick(
+            "Kept · hidden entries come back from the Quick menu",
+            "Gardé · les entrées masquées reviennent depuis le Menu",
+        )
+    }
 }

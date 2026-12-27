@@ -20,6 +20,7 @@ class PocketdeckPadModule : Module(), PadListener {
   private var session: PadSession? = null
   // Kept here so a session created later starts with it.
   private var theme: DialTheme? = null
+  private var arrangements: JSONObject? = null
   private var deviceListener: InputManager.InputDeviceListener? = null
 
   override fun definition() = ModuleDefinition {
@@ -51,6 +52,15 @@ class PocketdeckPadModule : Module(), PadListener {
     // Objects cross as JSON so the core receives exactly what TypeScript wrote, nulls included.
     Function("setContext") { context: String ->
       main.post { session?.setContext(JSONObject(context)) }
+      Unit
+    }
+
+    Function("arrange") { json: String ->
+      main.post {
+        val next = JSONObject(json)
+        arrangements = next
+        session?.arrange(next)
+      }
       Unit
     }
 
@@ -144,6 +154,7 @@ class PocketdeckPadModule : Module(), PadListener {
     if (!PadCore.available) return
     val current = session ?: PadSession(this).also { created ->
       theme?.let(created::setTheme)
+      arrangements?.let(created::arrange)
       session = created
     }
     if (deviceListener == null) {
@@ -165,7 +176,11 @@ class PocketdeckPadModule : Module(), PadListener {
     session = null
   }
 
-  override fun intent(intent: JSONObject) = sendEvent(EVENT_INTENT, intent.toMap())
+  override fun intent(intent: JSONObject) {
+    // A later session must not go back to an older arrangement.
+    if (intent.optString("type") == "wheel.arranged") arrangements = intent.optJSONObject("arrangements")
+    sendEvent(EVENT_INTENT, intent.toMap())
+  }
 
   override fun devices(devices: List<InputDevice>) = sendEvent(
     EVENT_DEVICES,

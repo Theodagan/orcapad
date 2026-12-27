@@ -41,6 +41,8 @@ final class Icons {
         DATA.put("chevron-down", "m5 9 7 7 7-7");
         // The decision banner's flag and the legend's hold mark, drawn as vectors (font glyphs came out as boxes).
         DATA.put("flag", "M5 21V3M5 4h13l-3 5 3 5H5");
+        // A destructive command's banner.
+        DATA.put("warning", "M12 3 2 20h20ZM12 10v4m0 3v.1");
         DATA.put("play", "M7 5l12 7-12 7Z");
         // A pull request (D-55): two branches joined by an arrow.
         DATA.put("pr", "M6 3a3 3 0 1 0 0 6 3 3 0 1 0 0-6ZM6 9v12M18 15a3 3 0 1 0 0 6 3 3 0 1 0 0-6ZM18 15V8a3 3 0 0 0-3-3h-4m2-2-2 2 2 2");

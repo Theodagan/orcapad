@@ -53,4 +53,6 @@ pub struct WheelCtx {
     pub index: usize,
     /// Whether the ring wraps (more than 6 entries, DIAL-30).
     pub loops: bool,
+    /// It is being edited (DIAL-11): ↑ / ↓ move the selected entry, and the stick may rest without closing it.
+    pub editing: bool,
 }

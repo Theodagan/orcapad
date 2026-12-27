@@ -1,9 +1,10 @@
 //! The open wheel: its entries, the selection, the ring and its turning (UXA-R18, UXA-R60, DIAL-30). The entries are
 //! TypeScript's (the context); Pocketdeck's GO / DO registries are not lifted.
 
-use pd_input::Face;
+use pd_input::{Face, Side};
 use serde::{Deserialize, Serialize};
 
+use super::arrange::WheelSlot;
 use super::form::LaunchForm;
 use crate::view::wheel::Preview;
 
@@ -84,6 +85,9 @@ pub struct WheelItem {
     /// Needs the screen: closes a held wheel (DIAL-33).
     #[serde(default)]
     pub exclusive: bool,
+    /// Comes and goes (a session): follows the entry before it, and is left out of an edit.
+    #[serde(default)]
+    pub transient: bool,
 }
 
 /// Which wheel.
@@ -115,6 +119,10 @@ pub struct Summon {
     pub title: String,
     /// The banner's note.
     pub note: String,
+    /// A destructive command's warning, shown in place of the banner's label.
+    pub danger: Option<String>,
+    /// The entries as they were sent, to arrange them again.
+    pub items: Vec<WheelItem>,
 }
 
 /// Wheels with more than this many entries loop (DIAL-30).
@@ -152,8 +160,12 @@ pub struct Wheel {
     pub held: bool,
     /// Counts validations that left the wheel open: each one pulses the chosen entry (`slotConfirm`, DIAL-39).
     pub pulse: u32,
-    /// Summoned for one purpose (DIAL-20): no quick actions, no edit mode, never refreshed from the screen.
+    /// Summoned for one purpose (DIAL-20): no quick actions, never refreshed from the screen.
     pub summoned: Option<Summon>,
+    /// Being edited (DIAL-11): ↑ / ↓ move the selected entry, A pins it, X hides it.
+    pub editing: bool,
+    /// The stick that opened it came back to its centre during the edit: it closes when the edit ends.
+    pub rested: bool,
 }
 
 /// Turn `index` by `n` entries of `len`: wrap when the ring loops, stop at the ends otherwise (DIAL-30). The ring
@@ -189,7 +201,26 @@ impl Wheel {
             held: false,
             pulse: 0,
             summoned: None,
+            editing: false,
+            rested: false,
         }
+    }
+
+    /// Whose arrangement its entries follow; `None` for a request's decisions, which are not the user's to arrange.
+    #[must_use]
+    pub fn slot(&self) -> Option<WheelSlot> {
+        match (self.summoned.as_ref().map(|s| s.kind), self.kind) {
+            (Some(SummonKind::Decision), _) => None,
+            (Some(SummonKind::Tui), WheelKind::Go) => Some(WheelSlot::Keys(Side::Left)),
+            (Some(SummonKind::Tui), WheelKind::Do) => Some(WheelSlot::Keys(Side::Right)),
+            (None, WheelKind::Go) => Some(WheelSlot::Go),
+            (None, WheelKind::Do) => Some(WheelSlot::Do),
+        }
+    }
+
+    /// The ring turns by `delta` whole entries under an entry that keeps the selector while it moves (DIAL-11).
+    pub fn slide(&mut self, delta: i32) {
+        self.ring = Ring { turned: self.ring.turned.wrapping_add(delta), frac_milli: 0, settle_ms: SETTLE_MS };
     }
 
     /// The ring sits between entries while the stick drags it (frac −0.5…0.5), easing over `settle_ms`.

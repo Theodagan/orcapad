@@ -4,7 +4,7 @@ use pd_input::{Button, RawEvent, Side};
 use serde::{Deserialize, Serialize};
 
 use crate::context::{PadContext, SideName, SummonedWheel};
-use crate::navigation::QuickFace;
+use crate::navigation::{Arrangements, QuickFace};
 use crate::view::frame::Dial;
 
 /// A button, as JSON spells it.
@@ -110,6 +110,10 @@ pub enum CoreRequest {
     Summon {
         wheel: Option<SummonedWheel>,
     },
+    /// The stored arrangement, once TypeScript has read it.
+    Arrange {
+        arrangements: Arrangements,
+    },
     Reset,
 }
 
@@ -146,6 +150,27 @@ pub enum PanelSides {
 pub enum PadDecision {
     Deny,
     AllowOnce,
+}
+
+/// Whether the open wheel can be or is being edited.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum EditState {
+    Editable,
+    Editing,
+}
+
+/// What the hint strip says about an edit.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WheelEditStatus {
+    pub wheel: Option<EditState>,
+    /// The selected entry is pinned.
+    pub pinned: bool,
+    /// The entry just hidden, while Y + X brings it back.
+    pub undo: Option<String>,
+    /// Hiding was refused: too few entries would stay.
+    pub hide_refused: bool,
 }
 
 /// What TypeScript carries out.
@@ -206,6 +231,10 @@ pub enum PadIntent {
     TuiEsc,
     #[serde(rename = "tui.enter")]
     TuiEnter,
+    #[serde(rename = "wheel.arranged")]
+    WheelArranged { arrangements: Box<Arrangements> },
+    #[serde(rename = "wheel.edit")]
+    WheelEdit { status: WheelEditStatus },
 }
 
 /// The answer to one request.

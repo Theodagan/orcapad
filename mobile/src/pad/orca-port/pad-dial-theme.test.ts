@@ -48,6 +48,9 @@ const TEXT: Pair[] = [
   ['decisionBannerInk', 'decisionBanner', 'card'],
   ['bannerTitle', 'decisionBanner', 'card'],
   ['bannerNote', 'decisionBanner', 'card'],
+  ['dangerBannerInk', 'dangerBanner', 'card'],
+  ['bannerTitle', 'dangerBanner', 'card'],
+  ['bannerNote', 'dangerBanner', 'card'],
   ['tuiBannerInk', 'tuiBanner', 'card'],
   ['bannerTitle', 'tuiBanner', 'card'],
   ['bannerNote', 'tuiBanner', 'card'],
@@ -71,6 +74,9 @@ const MARKS: Pair[] = [
   ['tuiPointer', 'veilSummoned'],
   ['decisionEdge', 'band'],
   ['decisionEdge', 'card'],
+  ['dangerPointer', 'veilSummoned'],
+  ['dangerEdge', 'band'],
+  ['dangerEdge', 'card'],
   ['tuiEdge', 'band'],
   ['tuiEdge', 'card']
 ]

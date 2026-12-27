@@ -15,6 +15,7 @@ final class DialTheme {
     final int card, cardEdge, title, inset, insetEdge, lead, toneBusy, toneAttention, toneError, toneOk;
     final int detail, empty, icon, brandInk, key, keyEdge, keyInk, keyYes, keyNo, bannerTitle, bannerNote;
     final int decisionEdge, decisionBanner, decisionBannerInk, decisionSelected, decisionSelectedInk, decisionPointer;
+    final int dangerEdge, dangerBanner, dangerBannerInk, dangerPointer;
     final int tuiEdge, tuiBanner, tuiBannerInk, tuiPointer;
     final int formBand, formLine, formTick, ringTitle, pill, pillEdge, pillInk, pillNextInk, pillDetail, halo;
     final int crumbs, pulse;
@@ -81,6 +82,10 @@ final class DialTheme {
         decisionSelected = color(c, "decisionSelected");
         decisionSelectedInk = color(c, "decisionSelectedInk");
         decisionPointer = color(c, "decisionPointer");
+        dangerEdge = color(c, "dangerEdge");
+        dangerBanner = color(c, "dangerBanner");
+        dangerBannerInk = color(c, "dangerBannerInk");
+        dangerPointer = color(c, "dangerPointer");
         tuiEdge = color(c, "tuiEdge");
         tuiBanner = color(c, "tuiBanner");
         tuiBannerInk = color(c, "tuiBannerInk");

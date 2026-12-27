@@ -147,6 +147,10 @@ internal class PadSession(private val listener: PadListener) {
     request(JSONObject().put("type", "context").put("context", context))
   }
 
+  fun arrange(arrangements: JSONObject) {
+    request(JSONObject().put("type", "arrange").put("arrangements", arrangements))
+  }
+
   fun summon(wheel: JSONObject?) {
     request(JSONObject().put("type", "summon").put("wheel", wheel ?: JSONObject.NULL))
   }

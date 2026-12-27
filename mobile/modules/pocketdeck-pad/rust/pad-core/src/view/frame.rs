@@ -75,11 +75,11 @@ pub struct Dial {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DialBanner {
-    /// `decision` (amber).
+    /// `decision`, `danger`, `edit` or `tui`.
     pub kind: &'static str,
     /// `DECISION`.
     pub label: String,
-    /// The vector icon drawn before it: `flag` or `keyboard`.
+    /// The vector icon drawn before it.
     pub icon: &'static str,
     /// The request's title.
     pub title: String,
@@ -177,10 +177,13 @@ pub struct DialCard {
     pub kind: ItemKind,
     /// The preview row.
     pub preview: Preview,
-    /// The trigger that validates (✓), drawn on the card's outer edge.
+    /// The trigger that validates (✓), drawn on the card's outer edge; empty while the wheel is edited.
     pub validate: &'static str,
     /// The trigger that dismisses (✕), drawn on the card's inner edge.
     pub dismiss: &'static str,
+    /// The selected entry is pinned: a flag before its title.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub pinned: bool,
 }
 
 fn s(text: impl AsRef<str>) -> String {
@@ -302,6 +305,7 @@ pub fn dial(wv: &super::wheel::WheelView, w: f32, cy: f32, body_h: f32) -> Dial 
             preview: Preview { lead: s(&preview.lead), detail: s(&preview.detail), ..preview },
             validate: wv.validate,
             dismiss: wv.dismiss,
+            pinned: wv.pinned && depth == 0,
         },
         stack: k,
         rims,

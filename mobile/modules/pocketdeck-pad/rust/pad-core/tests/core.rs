@@ -35,6 +35,11 @@ fn core_with_viewport() -> PadCore {
     core
 }
 
+/// The reply's intents without the hint strip's status.
+fn acts(reply: &Value) -> Value {
+    reply["intents"].as_array().unwrap().iter().filter(|i| i["type"] != "wheel.edit").cloned().collect()
+}
+
 fn title(reply: &Value) -> &str {
     reply["dial"]["card"]["title"].as_str().unwrap()
 }
@@ -62,7 +67,7 @@ fn launch_form_starts_the_chosen_agent_in_the_chosen_workspace() {
     assert_eq!(title(&touch(&mut core, "turn", -1)), "fix");
     assert_eq!(title(&touch(&mut core, "validate", 0)), "Start blank");
     let done = touch(&mut core, "validate", 0);
-    assert_eq!(done["intents"], json!([{ "type": "wheel.launch", "host": "h1", "workspace": "w2", "agent": "codex" }]));
+    assert_eq!(acts(&done), json!([{ "type": "wheel.launch", "host": "h1", "workspace": "w2", "agent": "codex" }]));
     assert_eq!(done["wheelOpen"], false);
 }
 
@@ -76,13 +81,13 @@ fn a_context_update_keeps_the_selection_by_id_else_by_place() {
     assert_eq!(title(&touch(&mut core, "turn", 0)), "c");
     touch(&mut core, "turn", 1);
     context(&mut core, &[item("x")], Value::Null);
-    assert_eq!(touch(&mut core, "validate", 0)["intents"], json!([{ "type": "wheel.run", "id": "x" }]));
+    assert_eq!(acts(&touch(&mut core, "validate", 0)), json!([{ "type": "wheel.run", "id": "x" }]));
 
     // A summoned wheel keeps its own entries.
     let summon = json!({ "kind": "decision", "side": "right", "title": "t", "note": "n", "items": [item("deny")] });
     send(&mut core, &json!({ "type": "summon", "wheel": summon }));
     context(&mut core, &[item("y")], Value::Null);
-    assert_eq!(touch(&mut core, "validate", 0)["intents"], json!([{ "type": "wheel.run", "id": "deny" }]));
+    assert_eq!(acts(&touch(&mut core, "validate", 0)), json!([{ "type": "wheel.run", "id": "deny" }]));
 }
 
 #[test]

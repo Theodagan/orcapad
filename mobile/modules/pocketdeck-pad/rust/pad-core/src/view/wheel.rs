@@ -4,9 +4,10 @@
 use serde::{Deserialize, Serialize};
 
 use super::Tone;
-use crate::locale;
+use crate::locale::Locale;
 use crate::navigation::{
-    Agent, FormEntry, FormLevel, ItemKind, LaunchForm, Step, Summon, SummonKind, Wheel, WheelKind,
+    Agent, Arrangements, FormEntry, FormLevel, ItemKind, LaunchForm, Step, Summon, SummonKind, Wheel, WheelKind,
+    WheelSlot,
 };
 
 /// The readout card's preview of the selected entry: the maquette's first preview row (`.pv-rows li`, as the
@@ -75,7 +76,7 @@ pub struct WheelView {
     pub entries: Vec<WheelEntry>,
     /// The ring wraps (DIAL-30).
     pub loops: bool,
-    /// The trigger that validates: the opposite one (INV-6).
+    /// The trigger that validates: the opposite one (INV-6); empty while the wheel is edited.
     pub validate: &'static str,
     /// The trigger that dismisses: the same-side one.
     pub dismiss: &'static str,
@@ -93,8 +94,10 @@ pub struct WheelView {
     pub form: Option<FormView>,
     /// Counts validations that left the wheel open: a change pulses the chosen entry (`slotConfirm`).
     pub pulse: u32,
-    /// A wheel summoned for one purpose: its banner, and the look that sets it apart (DIAL-20).
+    /// A wheel summoned for one purpose, or being edited: its banner, and the look that sets it apart (DIAL-20).
     pub summoned: Option<SummonView>,
+    /// The selected entry is pinned at the top (DIAL-11).
+    pub pinned: bool,
 }
 
 /// The banner of a summoned wheel (`.special-banner`): what it is for (a flag and `DECISION`), the request's title, and a
@@ -102,11 +105,12 @@ pub struct WheelView {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SummonView {
-    /// `decision` (amber) or `tui` (green, monospace slots: the TUI keys, D-65).
+    /// `decision` (amber), `danger` (a destructive command), `edit` (a wheel being edited, DIAL-11) or `tui`
+    /// (monospace slots: the TUI keys, D-65).
     pub kind: &'static str,
     /// `DECISION`.
     pub label: String,
-    /// The icon drawn before the label (`flag`, `keyboard`): vector, never a font glyph that may draw as a box.
+    /// The icon drawn before the label (`flag`, `keyboard`, `sliders`, `warning`): vector, never a font glyph that may draw as a box.
     pub icon: &'static str,
     /// The request's title.
     pub title: String,
@@ -174,37 +178,37 @@ pub(crate) fn agent_name(id: &str) -> (String, &'static str) {
     }
 }
 
-fn agent_label(agent: &Agent) -> String {
+fn agent_label(agent: &Agent, text: Locale) -> String {
     match agent {
         Agent::Named(a) => agent_name(a).0,
-        Agent::HostDefault => locale::FORM_AGENT_DEFAULT.to_owned(),
+        Agent::HostDefault => text.form_agent_default().to_owned(),
     }
 }
 
-fn step_title(step: Step) -> String {
+fn step_title(step: Step, text: Locale) -> String {
     match step {
-        Step::Agent => locale::WHEEL_LAUNCH_AGENT,
-        Step::Project => locale::FORM_STEP_PROJECT,
-        Step::Workspace => locale::FORM_STEP_WORKSPACE,
-        Step::Options => locale::FORM_STEP_OPTIONS,
+        Step::Agent => text.wheel_launch_agent(),
+        Step::Project => text.form_step_project(),
+        Step::Workspace => text.form_step_workspace(),
+        Step::Options => text.form_step_options(),
     }
     .to_owned()
 }
 
-fn entry(e: &FormEntry) -> RimEntry {
+fn entry(e: &FormEntry, text: Locale) -> RimEntry {
     let (label, detail) = match e {
-        FormEntry::Agent(a) => (agent_label(a), String::new()),
-        FormEntry::Project { name, workspaces } => (name.clone(), locale::form_workspaces(*workspaces)),
+        FormEntry::Agent(a) => (agent_label(a, text), String::new()),
+        FormEntry::Project { name, workspaces } => (name.clone(), text.form_workspaces(*workspaces)),
         FormEntry::Workspace { name, branch, .. } => (name.clone(), branch.clone().unwrap_or_default()),
-        FormEntry::Start => (locale::FORM_START.to_owned(), locale::FORM_START_DETAIL.to_owned()),
+        FormEntry::Start => (text.form_start().to_owned(), text.form_start_detail().to_owned()),
     };
     RimEntry { key: e.key(), label, detail }
 }
 
-fn rim(level: &FormLevel) -> RimView {
+fn rim(level: &FormLevel, text: Locale) -> RimView {
     RimView {
-        title: step_title(level.step),
-        entries: level.entries.iter().map(entry).collect(),
+        title: step_title(level.step, text),
+        entries: level.entries.iter().map(|e| entry(e, text)).collect(),
         index: level.index,
         loops: level.loops(),
         turned: level.ring.turned,
@@ -214,7 +218,7 @@ fn rim(level: &FormLevel) -> RimView {
 }
 
 /// The readout's preview of a form's lit entry: what it is, and what comes next.
-fn form_preview(form: &LaunchForm) -> Preview {
+fn form_preview(form: &LaunchForm, text: Locale) -> Preview {
     let Some(lit) = form.active().and_then(FormLevel::selected) else {
         return Preview::default();
     };
@@ -222,11 +226,11 @@ fn form_preview(form: &LaunchForm) -> Preview {
         FormEntry::Agent(Agent::Named(a)) => {
             let (name, brand) = agent_name(a);
             let mark = if brand.is_empty() { "" } else { "brand" };
-            Preview::row(mark, brand, Tone::Neutral, name, locale::FORM_PV_AGENT.to_owned())
+            Preview::row(mark, brand, Tone::Neutral, name, text.form_pv_agent().to_owned())
         }
-        FormEntry::Agent(Agent::HostDefault) => Preview::note(locale::FORM_PV_AGENT_DEFAULT.to_owned()),
+        FormEntry::Agent(Agent::HostDefault) => Preview::note(text.form_pv_agent_default().to_owned()),
         FormEntry::Project { name, workspaces } => {
-            Preview::row("icon", "folder", Tone::Neutral, name.clone(), locale::form_workspaces(*workspaces))
+            Preview::row("icon", "folder", Tone::Neutral, name.clone(), text.form_workspaces(*workspaces))
         }
         FormEntry::Workspace { name, branch, .. } => {
             Preview::row("icon", "folder", Tone::Neutral, name.clone(), branch.clone().unwrap_or_default())
@@ -234,7 +238,7 @@ fn form_preview(form: &LaunchForm) -> Preview {
         FormEntry::Start => {
             let chosen: Vec<&FormEntry> = form.levels.iter().filter_map(FormLevel::selected).collect();
             let agent = chosen.iter().find_map(|e| match e {
-                FormEntry::Agent(a) => Some(agent_label(a)),
+                FormEntry::Agent(a) => Some(agent_label(a, text)),
                 FormEntry::Project { .. } | FormEntry::Workspace { .. } | FormEntry::Start => None,
             });
             let place: Vec<String> = chosen
@@ -244,29 +248,38 @@ fn form_preview(form: &LaunchForm) -> Preview {
                     FormEntry::Agent(_) | FormEntry::Start => None,
                 })
                 .collect();
-            Preview::note(locale::form_pv_start(&agent.unwrap_or_default(), &place.join(" / ")))
+            Preview::note(text.form_pv_start(&agent.unwrap_or_default(), &place.join(" / ")))
         }
     }
 }
 
 /// An open form as rings and a readout.
-fn form_view(form: &LaunchForm) -> FormView {
-    let levels: Vec<RimView> = form.levels.iter().map(rim).collect();
+fn form_view(form: &LaunchForm, text: Locale) -> FormView {
+    let levels: Vec<RimView> = form.levels.iter().map(|l| rim(l, text)).collect();
     let crumbs = levels.iter().map(|l| l.title.clone()).collect::<Vec<_>>().join(" › ");
     let lit = form.active().and_then(FormLevel::selected);
     FormView {
         crumbs,
         levels,
-        next: form.preview().map(|l| rim(&l)),
-        title: lit.map(|e| entry(e).label).unwrap_or_default(),
-        preview: form_preview(form),
+        next: form.preview().map(|l| rim(&l, text)),
+        title: lit.map(|e| entry(e, text).label).unwrap_or_default(),
+        preview: form_preview(form, text),
     }
 }
 
 /// Build the wheel view.
 #[must_use]
-pub fn wheel(w: &Wheel) -> WheelView {
+pub fn wheel(w: &Wheel, text: Locale, arranged: &Arrangements) -> WheelView {
     let left = w.kind == WheelKind::Go;
+    let slot = w.slot();
+    let pinned = slot.zip(w.selected()).is_some_and(|(slot, item)| arranged.of(slot).is_pinned(&item.id));
+    let summoned = match slot.filter(|_| w.editing) {
+        Some(slot) => {
+            let a = arranged.of(slot);
+            Some(edit_banner(slot, a.pinned.len(), a.hidden.len(), text))
+        }
+        None => w.summoned.as_ref().map(|s| banner(s, text)),
+    };
     WheelView {
         side: if left { "left" } else { "right" },
         entries: w
@@ -282,24 +295,44 @@ pub fn wheel(w: &Wheel) -> WheelView {
             })
             .collect(),
         loops: w.loops(),
-        validate: if left { "R2" } else { "L2" },
+        // Nothing runs from a wheel being edited.
+        validate: match (w.editing, left) {
+            (true, _) => "",
+            (false, true) => "R2",
+            (false, false) => "L2",
+        },
         dismiss: if left { "L2" } else { "R2" },
         index: w.index,
         turned: w.ring.turned,
         frac_milli: w.ring.frac_milli,
         settle_ms: w.ring.settle_ms,
         preview: w.selected().and_then(|item| item.preview.clone()).unwrap_or_default(),
-        form: w.form.as_ref().map(form_view),
+        form: w.form.as_ref().map(|f| form_view(f, text)),
         pulse: w.pulse,
-        summoned: w.summoned.as_ref().map(banner),
+        summoned,
+        pinned,
     }
 }
 
-/// A summoned wheel's banner (DIAL-20): a flag and `DECISION`, or a keyboard and `TUI KEYS`.
-fn banner(summon: &Summon) -> SummonView {
-    let (kind, label, icon) = match summon.kind {
-        SummonKind::Decision => ("decision", locale::WHEEL_DECISION, "flag"),
-        SummonKind::Tui => ("tui", locale::WHEEL_TUI_KEYS, "keyboard"),
+/// A summoned wheel's banner (DIAL-20): a flag and `DECISION` (a warning for a destructive command), or a keyboard and
+/// `TUI KEYS`.
+fn banner(summon: &Summon, text: Locale) -> SummonView {
+    let (kind, label, icon) = match (summon.kind, &summon.danger) {
+        (SummonKind::Decision, Some(danger)) => ("danger", danger.as_str(), "warning"),
+        (SummonKind::Decision, None) => ("decision", text.wheel_decision(), "flag"),
+        (SummonKind::Tui, _) => ("tui", text.wheel_tui_keys(), "keyboard"),
     };
     SummonView { kind, label: label.to_owned(), icon, title: summon.title.clone(), note: summon.note.clone() }
+}
+
+/// The banner of a wheel being edited (DIAL-11): how many entries are pinned and hidden. The terminal keys keep their
+/// own look.
+fn edit_banner(slot: WheelSlot, pinned: usize, hidden: usize, text: Locale) -> SummonView {
+    SummonView {
+        kind: if matches!(slot, WheelSlot::Keys(_)) { "tui" } else { "edit" },
+        label: text.wheel_edit().to_owned(),
+        icon: "sliders",
+        title: text.wheel_edit_counts(pinned, hidden),
+        note: text.wheel_edit_note().to_owned(),
+    }
 }

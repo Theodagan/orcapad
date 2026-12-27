@@ -69,7 +69,7 @@ fn effects(out: &[Output]) -> Vec<Effect> {
     out.iter().filter_map(|o| if let Output::Effect(e) = o { Some(*e) } else { None }).collect()
 }
 fn wheel(side: Side) -> Option<WheelCtx> {
-    Some(WheelCtx { side, len: 10, index: 3, loops: true })
+    Some(WheelCtx { side, len: 10, index: 3, loops: true, editing: false })
 }
 /// Everything except the visual `WheelDrag`.
 fn actions(out: &[Output]) -> Vec<Intent> {
@@ -327,7 +327,7 @@ fn a_ring_that_does_not_loop_stops_at_its_ends() {
     let mut pad = Pad::new();
     pad.stick(Side::Right, 1.0, 0.0);
     // Four entries, the last one selected: turning forward has nowhere to go.
-    pad.ctx.wheel = Some(WheelCtx { side: Side::Right, len: 4, index: 3, loops: false });
+    pad.ctx.wheel = Some(WheelCtx { side: Side::Right, len: 4, index: 3, loops: false, editing: false });
     let out = pad.sweep(Side::Right, 10.0, 700.0, 12.0);
     assert!(!intents(&out).iter().any(|i| matches!(i, Intent::WheelTurn(n) if *n > 0)), "{:?}", actions(&out));
 }
@@ -400,6 +400,30 @@ fn in_a_wheel_a_b_x_are_quick_actions_and_y_b_closes_it() {
     pad.press(Button::Y);
     assert_eq!(intents(&pad.tap(Button::B)), [Intent::WheelClose], "Y + B closes without running the B quick action");
     assert_eq!(intents(&pad.tap(Button::X)), [Intent::WheelEdit]);
+}
+
+#[test]
+fn while_a_wheel_is_edited_the_arrows_move_the_entry_and_y_x_undoes_a_hide() {
+    let editing = WheelCtx { side: Side::Left, len: 10, index: 3, loops: true, editing: true };
+    let mut pad = Pad::with(Ctx { wheel: Some(editing), ..Ctx::default() });
+    assert_eq!(intents(&pad.tap(Button::Up)), [Intent::WheelMove(-1)]);
+    assert_eq!(intents(&pad.tap(Button::Down)), [Intent::WheelMove(1)]);
+    assert_eq!(intents(&pad.tap(Button::Right)), [Intent::WheelTurn(1)], "← / → still choose the entry");
+    pad.press(Button::Y);
+    assert_eq!(intents(&pad.tap(Button::X)), [Intent::WheelEdit]);
+    pad.ctx.undo_toast = true;
+    assert_eq!(intents(&pad.tap(Button::X)), [Intent::Undo]);
+    pad.ctx.wheel = wheel(Side::Left);
+    assert_eq!(intents(&pad.tap(Button::X)), [Intent::WheelEdit], "a wheel that is not edited keeps Y + X");
+}
+
+#[test]
+fn a_stick_back_at_its_centre_leaves_an_edited_wheel_open() {
+    let mut pad = Pad::new();
+    assert_eq!(intents(&pad.stick(Side::Left, 0.0, 1.0)), [Intent::WheelOpen { side: Side::Left, from_strip: false }]);
+    pad.ctx.wheel = Some(WheelCtx { side: Side::Left, len: 10, index: 3, loops: true, editing: true });
+    assert_eq!(intents(&pad.stick(Side::Left, 0.0, 0.0)), [Intent::WheelRest]);
+    assert!(pad.stick(Side::Left, 0.0, 0.0).is_empty(), "said once");
 }
 
 #[test]

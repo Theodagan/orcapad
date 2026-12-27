@@ -3,6 +3,7 @@
 use pd_input::Side;
 use serde::{Deserialize, Deserializer};
 
+use crate::locale::Locale;
 use crate::navigation::{LaunchData, SummonKind, WheelItem};
 
 /// A side, as JSON spells it.
@@ -91,6 +92,9 @@ pub struct PadContext {
     /// Dictation is recording: a Start tap stops it.
     #[serde(default)]
     pub recording: bool,
+    /// The language of the core's own labels.
+    #[serde(default)]
+    pub locale: Locale,
 }
 
 /// A wheel TypeScript opens for one purpose (DIAL-20).
@@ -106,4 +110,7 @@ pub struct SummonedWheel {
     pub note: String,
     /// Its entries.
     pub items: Vec<WheelItem>,
+    /// A decision on a destructive command: the warning that replaces the banner's label.
+    #[serde(default)]
+    pub danger: Option<String>,
 }

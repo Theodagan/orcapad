@@ -3,7 +3,7 @@
 
 pub mod context;
 mod jni;
-mod locale;
+pub mod locale;
 pub mod navigation;
 mod pad_core;
 pub mod protocol;

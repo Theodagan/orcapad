@@ -210,17 +210,21 @@ impl InputCore {
             Button::Down if ctx.wheel.is_none() && !ctx.keys_open => out.push(Intent::JumpEnd.into()),
             Button::Up if ctx.wheel.is_none() && !ctx.keys_open => out.push(Intent::QuestionFold.into()),
             Button::B => out.push(if ctx.wheel.is_some() { Intent::WheelClose } else { Intent::NavBack }.into()),
+            // Hiding an entry offers Undo while the wheel is still edited; B leaves the edit (PAD-14).
+            Button::X if ctx.undo_toast && ctx.wheel.is_none_or(|w| w.editing) => out.push(Intent::Undo.into()),
             Button::X if ctx.wheel.is_some() => out.push(Intent::WheelEdit.into()),
-            Button::X if ctx.undo_toast => out.push(Intent::Undo.into()),
             _ => {}
         }
     }
 
     /// Single buttons, by zone: wheel, then keys, then the focused pane and screen (the app resolves the rest).
     fn press_plain(&mut self, button: Button, now: u64, ctx: &Ctx, out: &mut Vec<Output>) {
-        if ctx.wheel.is_some() {
+        if let Some(wheel) = ctx.wheel {
             if let Some(face) = button.face() {
                 out.push(Intent::WheelQuick(face).into());
+            } else if wheel.editing && matches!(button, Button::Up | Button::Down) {
+                self.sticks.iter_mut().for_each(Stick::snap);
+                out.push(Intent::WheelMove(if button == Button::Up { -1 } else { 1 }).into());
             } else if let Some(dir) = button.dir() {
                 // D-pad turns land exactly on an entry (DIAL-27).
                 self.sticks.iter_mut().for_each(Stick::snap);

@@ -106,7 +106,8 @@ impl Stick {
 
         if mag < t.stick_deadzone {
             if self.active && self.opened && mine {
-                out.push(Intent::WheelClose.into());
+                let editing = ctx.wheel.is_some_and(|w| w.editing);
+                out.push(if editing { Intent::WheelRest } else { Intent::WheelClose }.into());
             }
             self.active = false;
             self.opened = false;
