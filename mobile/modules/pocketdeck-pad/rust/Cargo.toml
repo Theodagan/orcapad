@@ -1,0 +1,26 @@
+[workspace]
+resolver = "2"
+members = ["pd-input", "pad-core"]
+
+# The values Pocketdeck's workspace gives `pd-input`, so its files stay byte-for-byte.
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+pd-input = { path = "pd-input" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = true
+strip = true

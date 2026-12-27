@@ -28,10 +28,13 @@ export const isRetiredGithubAndroidApp =
 export const isGooglePlayInstall =
   Platform.OS === 'android' && (OrcaPlayStorePresence?.isInstalledByPlayStore() ?? false)
 
+/** Orca's releases are another app; one could never install over this. */
+const isOrcapadLite = Constants.expoConfig?.android?.package === 'com.theodagan.orcapad.lite'
+
 /** The channel that installed this binary. */
 function resolveAppUpdateSource(): AppUpdateSource | null {
   if (Platform.OS === 'android') {
-    if (isGooglePlayInstall) {
+    if (isGooglePlayInstall || isOrcapadLite) {
       return null
     }
     return createGithubReleaseUpdateSource(
