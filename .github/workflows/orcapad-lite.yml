@@ -4,9 +4,10 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - lite
+      - main
     paths:
       - 'mobile/**'
+      - '.github/workflows/orcapad-lite.yml'
 
 permissions:
   contents: read

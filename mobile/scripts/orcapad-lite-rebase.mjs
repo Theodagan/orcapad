@@ -17,7 +17,9 @@ const FORK_OWNED = [
   'mobile/src/pad/',
   'mobile/modules/pocketdeck-pad/',
   'mobile/scripts/orcapad-lite-rebase.mjs',
-  '.github/workflows/orcapad-lite.yml'
+  '.github/workflows/orcapad-lite.yml',
+  '.github/README.md',
+  '.github/readme/'
 ]
 const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|^\s*import\s+)['"]([^'"]+)['"]/gm
 const MODULE_SUFFIXES = ['.ts', '.tsx', '.native.ts', '.native.tsx', '.android.ts', '.android.tsx']
@@ -223,7 +225,17 @@ function main() {
   root = git(['rev-parse', '--show-toplevel']).trim()
 
   const baseTag =
-    values.from ?? git(['describe', '--tags', '--abbrev=0', '--match', 'android-v*', 'HEAD']).trim()
+    values.from ??
+    // First parent only: `main` also carries the histories it replaced, with older tags.
+    git([
+      'describe',
+      '--tags',
+      '--abbrev=0',
+      '--first-parent',
+      '--match',
+      'android-v*',
+      'HEAD'
+    ]).trim()
   const ontoTag = values.onto ?? newestRemoteTag()
   for (const tag of [baseTag, ontoTag]) {
     if (!TAG_PATTERN.test(tag)) {
