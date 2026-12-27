@@ -41,6 +41,11 @@ internal class PadOverlayView(
 
   val isOpen: Boolean get() = dial.open()
 
+  fun setTheme(theme: DialTheme) {
+    dial.theme(theme)
+    invalidate()
+  }
+
   fun show(next: JSONObject?, reduceMotion: Boolean) {
     dial.update(next, reduceMotion)
     visibility = if (dial.open()) VISIBLE else GONE

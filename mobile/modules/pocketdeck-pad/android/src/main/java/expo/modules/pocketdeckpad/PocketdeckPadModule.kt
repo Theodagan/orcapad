@@ -18,6 +18,8 @@ import org.json.JSONObject
 class PocketdeckPadModule : Module(), PadListener {
   private val main = Handler(Looper.getMainLooper())
   private var session: PadSession? = null
+  // Kept here so a session created later starts with it.
+  private var theme: DialTheme? = null
   private var deviceListener: InputManager.InputDeviceListener? = null
 
   override fun definition() = ModuleDefinition {
@@ -33,6 +35,16 @@ class PocketdeckPadModule : Module(), PadListener {
 
     Function("stop") {
       main.post { stopSession() }
+      Unit
+    }
+
+    Function("setTheme") { json: String ->
+      main.post {
+        DialTheme.parse(json)?.let { next ->
+          theme = next
+          session?.setTheme(next)
+        }
+      }
       Unit
     }
 
@@ -130,7 +142,10 @@ class PocketdeckPadModule : Module(), PadListener {
 
   private fun startSession() {
     if (!PadCore.available) return
-    val current = session ?: PadSession(this).also { session = it }
+    val current = session ?: PadSession(this).also { created ->
+      theme?.let(created::setTheme)
+      session = created
+    }
     if (deviceListener == null) {
       val listener = object : InputManager.InputDeviceListener {
         override fun onInputDeviceAdded(deviceId: Int) = current.refreshDevices()

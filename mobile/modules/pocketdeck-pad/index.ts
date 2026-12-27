@@ -1,4 +1,5 @@
 import { requireOptionalNativeModule, type EventSubscription } from 'expo-modules-core'
+import type { DialTheme } from './dial-theme'
 import type {
   Direction,
   PadContext,
@@ -8,6 +9,7 @@ import type {
   SummonedWheel
 } from './pad-protocol'
 
+export * from './dial-theme'
 export * from './pad-protocol'
 
 export type PageTarget = 'main' | 'docked'
@@ -17,6 +19,7 @@ type NativePad = {
   start: () => boolean
   stop: () => void
   setContext: (context: string) => void
+  setTheme: (theme: string) => void
   summon: (wheel: string | null) => void
   setImmersive: (enabled: boolean) => Promise<boolean>
   runInPage: (target: PageTarget, script: string) => Promise<string | null>
@@ -34,7 +37,8 @@ type NativePad = {
   }
 }
 
-export type PocketdeckPad = Omit<NativePad, 'setContext' | 'summon'> & {
+export type PocketdeckPad = Omit<NativePad, 'setContext' | 'setTheme' | 'summon'> & {
+  setTheme: (theme: DialTheme) => void
   setContext: (context: PadContext) => void
   summon: (wheel: SummonedWheel | null) => void
 }
@@ -48,6 +52,7 @@ export const pocketdeckPad: PocketdeckPad | null = native?.isAvailable()
       start: () => native.start(),
       stop: () => native.stop(),
       setContext: (context) => native.setContext(JSON.stringify(context)),
+      setTheme: (theme) => native.setTheme(JSON.stringify(theme)),
       summon: (wheel) => native.summon(wheel && JSON.stringify(wheel)),
       setImmersive: (enabled) => native.setImmersive(enabled),
       /** Resolves the script's value as JSON text, or null when no Orca page is shown. */

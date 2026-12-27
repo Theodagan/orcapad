@@ -21,6 +21,11 @@ Lifted from Pocketdeck, commit `70c148b5d4fcdc95017241cf04703b0406c5b60c`. Paths
 | `pad-core/src/locale.rs`                     | `core/app/locales/en/pocketdeck.ftl`                                                                    | The English strings used, copied.                                                                                                                                                                                                                                    |
 | `pad-core/src/{context,protocol,jni,lib}.rs` | new                                                                                                     | The contract's types and the JNI surface.                                                                                                                                                                                                                            |
 
+## Java
+
+`android/.../Dial.java` keeps Pocketdeck's geometry and motion but not its colours, radii or text sizes: those come
+from `DialTheme` (see `src/pad/ARCHITECTURE.md`, "Wheel look"). The stripes, glow and gradient hub are gone.
+
 ## Behaviour that differs from Pocketdeck
 
 - Wheel entries come from the context. A side with no entries opens no wheel.

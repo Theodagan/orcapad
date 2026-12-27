@@ -31,7 +31,7 @@ Android window events ─► PadWindowTap (Kotlin) ─► pad-core (Rust, JNI + 
                                                         │ intents            ▲ context (wheels, panels, focus)
                                                         ▼                    │
                                               mobile/src/pad (TypeScript) ───┘
-                                               ├─ orca-port/   sessions, requests, routes, terminal keys
+                                               ├─ orca-port/   sessions, requests, routes, terminal keys, wheel look
                                                ├─ wheels/      GO / DO items from the port
                                                ├─ panels/      left lists, right docked Orca page
                                                └─ page/        injected script: focus, press, scroll
@@ -41,6 +41,7 @@ Android window events ─► PadWindowTap (Kotlin) ─► pad-core (Rust, JNI + 
 
 - `rust/pd-input/`: vendored, verbatim. `rust/pad-core/`: wheel, form, dial geometry, panel widths, JSON, JNI.
 - `android/`: Expo module, window tap, frame pump, overlay view, haptics, page script runner.
+- `dial-theme.ts`: the wheel's roles as TypeScript sends them; `DialTheme.java` reads them.
 - `index.ts`: typed API; `null` when the native module is absent (iOS, web).
 
 ## Core protocol (JSON strings, one call = one reply)
@@ -174,6 +175,17 @@ type PadIntent =
 
 Intents of `pd-input` with no meaning here (strips, hunks, staging, split keys, undo, wheel edit) are dropped in
 `pad-core`, never forwarded.
+
+## Wheel look
+
+The wheel follows Orca's light and dark tokens. `orca-port/pad-dial-theme.ts` is the only place a token becomes a wheel
+role; `PadActivityProvider` sends the result through `setTheme` before the pad starts and on every scheme change.
+
+- Native holds no colour: `DialTheme` rejects a theme with any role missing or unreadable and keeps the previous one,
+  and `Dial` draws nothing until it has one. Text sizes are capped to the boxes the core sizes.
+- To change the look, change the mapping. A new role also goes in `dial-theme.ts`, `DialTheme.java` and `Dial.java`.
+- `pad-dial-theme.test.ts` holds both schemes to 4.5:1 for text and 3:1 for marks, so an upstream token change that
+  would make the wheel unreadable fails CI.
 
 ## Page script
 

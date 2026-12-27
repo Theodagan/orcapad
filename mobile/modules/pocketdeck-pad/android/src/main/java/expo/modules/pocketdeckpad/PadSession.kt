@@ -37,6 +37,7 @@ internal class PadSession(private val listener: PadListener) {
   private var overlay: PadOverlayView? = null
   private var content: ViewGroup? = null
   private var reduceMotion = false
+  private var theme: DialTheme? = null
   private var wheelOpen = false
   private var pumping = false
   private var engagedAt = 0L
@@ -77,6 +78,7 @@ internal class PadSession(private val listener: PadListener) {
       activity = next
       content = root
       overlay = PadOverlayView(next) { action, side, steps -> touch(action, side, steps) }
+      theme?.let { overlay?.setTheme(it) }
       root.addOnLayoutChangeListener(onLayout)
     }
     overlay?.let { if (it.parent !== root) root.addView(it, ViewGroup.LayoutParams(MATCH, MATCH)) }
@@ -133,6 +135,11 @@ internal class PadSession(private val listener: PadListener) {
     pumping = false
     input.clear()
     request(JSONObject().put("type", "reset"))
+  }
+
+  fun setTheme(next: DialTheme) {
+    theme = next
+    overlay?.setTheme(next)
   }
 
   fun setContext(context: JSONObject) {

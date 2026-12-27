@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { pocketdeckPad } from '../../modules/pocketdeck-pad'
 import { padEvents } from './controls/pad-events'
+import { dialTheme } from './orca-port/pad-dial-theme'
+import { useMobileColors, useMobileColorScheme } from './orca-port/pad-theme'
 import { PAD_DOCK_SPIKE } from './panels/panel-store'
 
 export type PadActivity = Readonly<{ active: boolean }>
@@ -14,6 +16,12 @@ export function usePadActivity(): PadActivity {
 /** Runs the native pad for the app's lifetime; active while a pad is attached. */
 export function PadActivityProvider({ children }: { children: ReactNode }) {
   const [attached, setAttached] = useState(false)
+  const colors = useMobileColors()
+  const scheme = useMobileColorScheme()
+  // Declared before the start below, so the pad never starts without a theme.
+  useEffect(() => {
+    pocketdeckPad?.setTheme(dialTheme(colors, scheme))
+  }, [colors, scheme])
   useEffect(() => {
     const pad = pocketdeckPad
     if (!pad) {

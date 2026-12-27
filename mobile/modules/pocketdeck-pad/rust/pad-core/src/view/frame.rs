@@ -66,8 +66,8 @@ pub struct Dial {
     pub pulse_w: f32,
     /// Its height.
     pub pulse_h: f32,
-    /// A summoned wheel's purpose and banner (DIAL-20): drawn apart, with a striped backdrop, a dashed accent ring,
-    /// accent slots and hub, and the banner at the top of the card.
+    /// A summoned wheel's purpose and banner (DIAL-20): drawn apart, over an even veil, with an accent edge on
+    /// ring and card, and the banner at the top of the card.
     pub summoned: Option<DialBanner>,
 }
 
