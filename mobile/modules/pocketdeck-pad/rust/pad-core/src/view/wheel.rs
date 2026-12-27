@@ -269,15 +269,12 @@ fn form_view(form: &LaunchForm, text: Locale) -> FormView {
 
 /// Build the wheel view.
 #[must_use]
-pub fn wheel(w: &Wheel, text: Locale, arranged: &Arrangements) -> WheelView {
+pub fn wheel(w: &Wheel, text: Locale, arranged: &Arrangements, edited: &EditNews) -> WheelView {
     let left = w.kind == WheelKind::Go;
     let slot = w.slot();
     let pinned = slot.zip(w.selected()).is_some_and(|(slot, item)| arranged.of(slot).is_pinned(&item.id));
     let summoned = match slot.filter(|_| w.editing) {
-        Some(slot) => {
-            let a = arranged.of(slot);
-            Some(edit_banner(slot, a.pinned.len(), a.hidden.len(), text))
-        }
+        Some(slot) => Some(edit_banner(slot, pinned, arranged.of(slot).hidden.len(), edited, text)),
         None => w.summoned.as_ref().map(|s| banner(s, text)),
     };
     WheelView {
@@ -325,14 +322,28 @@ fn banner(summon: &Summon, text: Locale) -> SummonView {
     SummonView { kind, label: label.to_owned(), icon, title: summon.title.clone(), note: summon.note.clone() }
 }
 
-/// The banner of a wheel being edited (DIAL-11): how many entries are pinned and hidden. The terminal keys keep their
-/// own look.
-fn edit_banner(slot: WheelSlot, pinned: usize, hidden: usize, text: Locale) -> SummonView {
+/// What the last edit of the open wheel led to.
+#[derive(Debug, Clone, Default)]
+pub struct EditNews {
+    /// The entry just hidden, while it is offered back.
+    pub undo: Option<String>,
+    /// Too few entries would have stayed.
+    pub hide_refused: bool,
+}
+
+/// The banner of a wheel being edited (DIAL-11): what the pad does now. The wheel covers the hint strip, so it says so
+/// here. The terminal keys keep their own look.
+fn edit_banner(slot: WheelSlot, pinned: bool, hidden: usize, edited: &EditNews, text: Locale) -> SummonView {
+    let note = match &edited.undo {
+        _ if edited.hide_refused => text.wheel_hide_last().to_owned(),
+        Some(entry) => text.wheel_edit_undo(entry),
+        None => text.wheel_edit_done(hidden),
+    };
     SummonView {
         kind: if matches!(slot, WheelSlot::Keys(_)) { "tui" } else { "edit" },
         label: text.wheel_edit().to_owned(),
         icon: "sliders",
-        title: text.wheel_edit_counts(pinned, hidden),
-        note: text.wheel_edit_note().to_owned(),
+        title: text.wheel_edit_keys(pinned).to_owned(),
+        note,
     }
 }

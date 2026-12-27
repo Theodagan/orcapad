@@ -43,7 +43,8 @@ from `DialTheme` (see `src/pad/ARCHITECTURE.md`, "Wheel look"). The stripes, glo
 - The core owns the arrangements and the undo offer (Pocketdeck's settings and `app/undo.rs`): a hide is offered back
   through `wheel.edit` status, not a toast. A refused hide is `hideRefused` in it, until the next intent other than the
   ring's drag.
-- No touch Edit / Up / Down / Pin / Hide buttons on the card.
+- No touch Edit / Up / Down / Pin / Hide buttons on the card. Its title and note say which buttons edit, and the undo
+  offer or refused hide, because the open wheel covers the hint strip.
 - A decision on a destructive command has a `danger` banner (the Lite's own).
 - `scroll.stop` passes through an open wheel (Pocketdeck swallows it, which would leave the app scrolling), and
   `reset` sends it for a scroll still running.

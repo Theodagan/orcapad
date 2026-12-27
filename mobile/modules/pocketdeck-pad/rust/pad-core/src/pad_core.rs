@@ -6,7 +6,7 @@ use pd_input::{Dir, Effect, InputCore, Intent, Output, RawEvent, Side};
 use crate::navigation::ui::{Ui, UiEffect};
 use crate::protocol::{CoreReply, CoreRequest, EditState, PadDir, PadEffect, PadIntent, TouchAction, WheelEditStatus};
 use crate::view::frame::{dial, Dial};
-use crate::view::wheel::wheel;
+use crate::view::wheel::{wheel, EditNews};
 
 /// The most entries one touch drag turns: a bound on the work of one request.
 const MAX_TOUCH_STEPS: u32 = 64;
@@ -161,7 +161,9 @@ impl PadCore {
 
     fn draw(&self) -> Option<Dial> {
         let (width, height) = self.viewport.filter(|(w, h)| *w > 0.0 && *h > 0.0)?;
-        let view = wheel(self.ui.wheel.as_ref()?, self.ui.context.locale, &self.ui.arranged);
+        let edited =
+            EditNews { undo: self.ui.undo.as_ref().map(|u| u.label.clone()), hide_refused: self.ui.hide_refused };
+        let view = wheel(self.ui.wheel.as_ref()?, self.ui.context.locale, &self.ui.arranged, &edited);
         let mut drawn = dial(&view, width, height / 2.0, height);
         if self.ui.context.reduce_motion {
             drawn.settle_ms = 0;

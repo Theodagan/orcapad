@@ -98,18 +98,32 @@ impl Locale {
         self.pick("EDIT WHEEL", "MODIFIER LA ROUE")
     }
 
-    pub fn wheel_edit_counts(self, pinned: usize, hidden: usize) -> String {
-        match self {
-            Self::En => format!("{pinned} pinned · {hidden} hidden"),
-            Self::Fr => format!("Épinglés : {pinned} · masqués : {hidden}"),
+    pub fn wheel_edit_keys(self, pinned: bool) -> &'static str {
+        if pinned {
+            self.pick("↑↓ Move · A Unpin · X Hide", "↑↓ Déplacer · A Détacher · X Masquer")
+        } else {
+            self.pick("↑↓ Move · A Pin · X Hide", "↑↓ Déplacer · A Épingler · X Masquer")
         }
     }
 
-    /// Orcapad Lite's own: it has no Settings › Controls.
-    pub fn wheel_edit_note(self) -> &'static str {
-        self.pick(
-            "Kept · hidden entries come back from the Quick menu",
-            "Gardé · les entrées masquées reviennent depuis le Menu",
-        )
+    /// Orcapad Lite's own: hidden entries come back from the left panel's Menu.
+    pub fn wheel_edit_done(self, hidden: usize) -> String {
+        match (self, hidden) {
+            (Self::En, 0) => "B Done".to_owned(),
+            (Self::En, n) => format!("B Done · {n} hidden (see Menu)"),
+            (Self::Fr, 0) => "B Terminé".to_owned(),
+            (Self::Fr, n) => format!("B Terminé · masquées : {n} (voir Menu)"),
+        }
+    }
+
+    pub fn wheel_edit_undo(self, entry: &str) -> String {
+        match self {
+            Self::En => format!("Y+X Undo · “{entry}” hidden"),
+            Self::Fr => format!("Y+X Annuler · «\u{a0}{entry}\u{a0}» masqué"),
+        }
+    }
+
+    pub fn wheel_hide_last(self) -> &'static str {
+        self.pick("A wheel keeps at least 2 entries", "Une roue garde au moins 2 entrées")
     }
 }

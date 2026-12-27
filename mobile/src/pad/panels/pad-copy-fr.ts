@@ -35,7 +35,7 @@ export const PAD_COPY_FR: PadCopy = {
   recent: 'Récents',
   nothingRecent:
     'Rien pour l’instant. Ce que font les agents pendant que l’app est ouverte s’affiche ici.',
-  showHiddenEntries: 'Afficher les entrées masquées des roues',
+  showHiddenEntries: 'Tout réafficher',
   hiddenEntriesShown: 'Toutes les entrées des roues sont de retour.',
   noticeNeedsYou: (agent, title) => `${agent} a besoin de vous · ${title}`,
   noticeFinished: (agent, title) => `${agent} a terminé · ${title}`,

@@ -94,7 +94,7 @@ export const WHEEL_COPY_FR: WheelCopy = {
   keyDown: '↓ Bas',
   editMove: 'Déplacer',
   editPin: 'Épingler',
-  editUnpin: 'Désépingler',
+  editUnpin: 'Détacher',
   editHide: 'Masquer',
   editDone: 'Terminé',
   editStart: 'Modifier',

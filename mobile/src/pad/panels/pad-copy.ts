@@ -36,7 +36,7 @@ const EN = {
   hintCancel: 'cancel',
   recent: 'Recent',
   nothingRecent: 'Nothing yet. What agents do while the app is open shows here.',
-  showHiddenEntries: 'Show hidden wheel entries',
+  showHiddenEntries: 'Show hidden',
   hiddenEntriesShown: 'Every wheel entry is back.',
   noticeNeedsYou: (agent: string, title: string) => `${agent} needs you · ${title}`,
   noticeFinished: (agent: string, title: string) => `${agent} finished · ${title}`,
