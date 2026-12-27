@@ -206,14 +206,15 @@ Y + X on GO, DO or a terminal key wheel edits it: ↑ / ↓ move the entry, A pi
 or Y + X end. Nothing runs meanwhile. The decision wheel is never edited.
 
 - **The core owns the arrangement.** TypeScript loads it once (`arrange`) and stores each `wheel.arranged`; it never
-  sends one back, so a slow write cannot undo a move. The one exception is the Quick menu's "Show hidden wheel
-  entries", which empties every `hidden` list and sends `arrange` again.
+  sends one back, so a slow write cannot undo a move. The one exception is the Quick menu's "Show hidden",
+  which empties every `hidden` list and sends `arrange` again.
 - `wheels/wheel-arrangement-store.ts` keeps the stored copy. The pad starts after it is read. If the read fails, the
   pad starts unarranged and nothing is written until a later read succeeds: that run's edits are not kept.
 - Entries are named by id, so an id is never reused or renamed: an entry not on screen keeps its place, and an unknown
   one follows its default neighbour. That is how a new Orca Lite entry shows up in an arranged wheel.
 - `transient` entries (sessions) are not arranged. At least two entries stay; a screen whose every entry was hidden
   elsewhere shows them all.
+- The core writes the edit buttons on the wheel's own card: an open wheel covers the hint strip.
 - A hidden entry can be brought back for 5 s with Y + X, also after the wheel closed.
 - The user's own terminal keys are Orca's (`orca-port/pad-custom-keys.ts`), edited in Orca's settings. The first 12
   visible ones follow the right key wheel's defaults as `tui-key:custom:<key id>`. A wheel sends the bytes it was
