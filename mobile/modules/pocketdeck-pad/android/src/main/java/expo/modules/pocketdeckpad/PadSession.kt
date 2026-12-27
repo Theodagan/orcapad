@@ -39,6 +39,7 @@ internal class PadSession(private val listener: PadListener) {
   private var reduceMotion = false
   private var wheelOpen = false
   private var pumping = false
+  private var engagedAt = 0L
 
   var padAttached = false
     private set
@@ -47,15 +48,16 @@ internal class PadSession(private val listener: PadListener) {
 
   /**
    * The stick pump (DIAL-36). The click wheel is polled, not evented: the core wants to know where
-   * the stick *is* once per display frame. It stops itself one frame after both sticks return to
-   * rest, so an idle app posts nothing.
+   * the stick *is* once per display frame. It stops itself shortly after both sticks return to rest,
+   * so an idle app posts nothing; the core must see them rest before a closed wheel can reopen.
    */
   private val pumpSticks = object : Runnable {
     override fun run() {
       pumping = false
-      val engaged = input.sticksEngaged()
-      send(input.sticks(SystemClock.uptimeMillis()))
-      if (engaged) pump()
+      val now = SystemClock.uptimeMillis()
+      if (input.sticksEngaged()) engagedAt = now
+      send(input.sticks(now))
+      if (now - engagedAt < REST_MS) pump()
     }
   }
 
@@ -146,7 +148,10 @@ internal class PadSession(private val listener: PadListener) {
 
   fun onMotion(event: MotionEvent) {
     send(input.motion(event, axesOf(event.deviceId)))
-    if (input.sticksEngaged()) pump()
+    if (input.sticksEngaged()) {
+      engagedAt = SystemClock.uptimeMillis()
+      pump()
+    }
   }
 
   /** True when the pad layer took the touch. */
@@ -254,6 +259,8 @@ internal class PadSession(private val listener: PadListener) {
 
   private companion object {
     const val TAG = "PocketdeckPad"
+    // Longer than the core's `wheel_rearm_ms`.
+    const val REST_MS = 400L
     const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
   }
 }
