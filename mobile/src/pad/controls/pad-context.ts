@@ -1,4 +1,4 @@
-import type { PadContext } from '../../../modules/pocketdeck-pad/pad-protocol'
+import type { PadContext, PadLocale } from '../../../modules/pocketdeck-pad/pad-protocol'
 import type { PanelStoreState, PadPane } from '../panels/panel-store'
 import type { PadWheels } from '../wheels/use-pad-wheels'
 
@@ -19,6 +19,7 @@ export function buildPadContext(input: {
   onSession: boolean
   hasTextTarget: boolean
   reduceMotion: boolean
+  locale: PadLocale
 }): PadContext {
   const { wheels, panels, onSession } = input
   const pane = shownPane(panels, onSession)
@@ -36,6 +37,7 @@ export function buildPadContext(input: {
       right: onSession ? { open: right.open, width: right.width } : null,
       focused: pane === 'main' ? null : pane
     },
-    reduceMotion: input.reduceMotion
+    reduceMotion: input.reduceMotion,
+    locale: input.locale
   }
 }

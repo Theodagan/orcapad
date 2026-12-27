@@ -1,26 +1,28 @@
 import type { Side, WheelItem } from '../../../modules/pocketdeck-pad/pad-protocol'
-import { WHEEL_COPY } from './wheel-copy'
+import { wheelCopy, type WheelCopy } from './wheel-copy'
 
 /** Pocketdeck's default key set (DIAL-6, D-65): the bytes a terminal receives. */
 export const ESCAPE = '\u001b'
 export const ENTER = '\r'
 
-const KEYS: Record<Side, readonly (readonly [label: string, bytes: string])[]> = {
+type Key = readonly [label: (copy: WheelCopy) => string, bytes: string]
+
+const KEYS: Record<Side, readonly Key[]> = {
   left: [
-    ['Escape', ESCAPE],
-    ['Help', '/help'],
-    ['Status', '/status'],
-    ['Interrupt key', '\u0003'],
-    ['y', 'y'],
-    ['n', 'n']
+    [(copy) => copy.keyEscape, ESCAPE],
+    [(copy) => copy.keyHelp, '/help'],
+    [(copy) => copy.keyStatus, '/status'],
+    [(copy) => copy.keyInterrupt, '\u0003'],
+    [() => 'y', 'y'],
+    [() => 'n', 'n']
   ],
   right: [
-    ['Enter', ENTER],
-    ['Tab', '\t'],
-    ['Previous field', '\u001b[Z'],
-    ['Clear display', '\u000c'],
-    ['↑ Up', '\u001b[A'],
-    ['↓ Down', '\u001b[B']
+    [(copy) => copy.keyEnter, ENTER],
+    [() => 'Tab', '\t'],
+    [(copy) => copy.keyPreviousField, '\u001b[Z'],
+    [(copy) => copy.keyClearDisplay, '\u000c'],
+    [(copy) => copy.keyUp, '\u001b[A'],
+    [(copy) => copy.keyDown, '\u001b[B']
   ]
 }
 
@@ -34,12 +36,12 @@ export function caret(bytes: string): string {
 
 const keyId = (side: Side, index: number) => `tui-key:${side}:${index}`
 
-export function terminalKeyItems(side: Side): WheelItem[] {
+export function terminalKeyItems(side: Side, copy: WheelCopy = wheelCopy()): WheelItem[] {
   return KEYS[side].map(([label, bytes], index) => ({
     id: keyId(side, index),
-    label,
+    label: label(copy),
     kind: 'shortcut',
-    preview: { lead: caret(bytes), detail: WHEEL_COPY.sends, mono: true }
+    preview: { lead: caret(bytes), detail: copy.sends, mono: true }
   }))
 }
 

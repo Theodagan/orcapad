@@ -1,5 +1,5 @@
 import type { Tone, WheelItem } from '../../../modules/pocketdeck-pad/pad-protocol'
-import { WHEEL_COPY } from './wheel-copy'
+import { wheelCopy, type WheelCopy } from './wheel-copy'
 
 export type WheelSession = Readonly<{
   id: string
@@ -16,29 +16,30 @@ export type WheelAsk = Readonly<{ question: string; session: WheelSession }>
 
 const SESSIONS_SHOWN = 6
 const BRANDS: ReadonlySet<string> = new Set(['claude', 'codex', 'opencode'])
-const STATUS: Record<Tone, string> = {
-  attention: WHEEL_COPY.waiting,
-  error: WHEEL_COPY.failed,
-  busy: WHEEL_COPY.working,
-  ok: WHEEL_COPY.done,
-  neutral: WHEEL_COPY.idle
-}
+const STATUS = {
+  attention: 'waiting',
+  error: 'failed',
+  busy: 'working',
+  ok: 'done',
+  neutral: 'idle'
+} as const satisfies Record<Tone, keyof WheelCopy>
 
-export function ago(at: number, now: number): string {
+export function ago(at: number, now: number, copy: WheelCopy = wheelCopy()): string {
   const minutes = Math.floor((now - at) / 60_000)
   if (!(minutes >= 1)) {
-    return 'now'
+    return copy.now
   }
   if (minutes < 60) {
-    return `${minutes}m ago`
+    return copy.minutesAgo(minutes)
   }
-  return minutes < 1440 ? `${Math.floor(minutes / 60)}h ago` : `${Math.floor(minutes / 1440)}d ago`
+  return minutes < 1440
+    ? copy.hoursAgo(Math.floor(minutes / 60))
+    : copy.daysAgo(Math.floor(minutes / 1440))
 }
 
 const note = (lead: string) => ({ lead })
-const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
 
-function needsYouPreview(asks: readonly WheelAsk[]): WheelItem['preview'] {
+function needsYouPreview(asks: readonly WheelAsk[], copy: WheelCopy): WheelItem['preview'] {
   const first = asks[0]
   return first
     ? {
@@ -47,10 +48,10 @@ function needsYouPreview(asks: readonly WheelAsk[]): WheelItem['preview'] {
         lead: `${first.session.project} · ${first.session.title}`,
         detail: first.question
       }
-    : { detail: WHEEL_COPY.nothingWaiting }
+    : { detail: copy.nothingWaiting }
 }
 
-function sessionItem(session: WheelSession, now: number): WheelItem {
+function sessionItem(session: WheelSession, now: number, copy: WheelCopy): WheelItem {
   const brand = BRANDS.has(session.agent) ? session.agent : null
   return {
     id: `go:session:${session.id}`,
@@ -61,7 +62,7 @@ function sessionItem(session: WheelSession, now: number): WheelItem {
       ...(brand ? { glyph: brand } : {}),
       tone: session.tone,
       lead: session.project,
-      detail: `${session.agentName} · ${STATUS[session.tone]} · ${ago(session.lastActivityAt, now)}`
+      detail: `${session.agentName} · ${copy[STATUS[session.tone]]} · ${ago(session.lastActivityAt, now, copy)}`
     }
   }
 }
@@ -73,8 +74,9 @@ export function goItems(input: {
   onSession: boolean
   focusMode: boolean
   now?: number
+  copy: WheelCopy
 }): WheelItem[] {
-  const { asks, now = Date.now(), sessions, workspaces } = input
+  const { asks, copy, now = Date.now(), sessions, workspaces } = input
   const working = sessions.filter((session) => session.tone === 'busy').length
   const project = workspaces[0]?.project
   const inProject = workspaces.filter((workspace) => workspace.project === project).length
@@ -82,15 +84,15 @@ export function goItems(input: {
   return [
     {
       id: 'go:needs-you',
-      label: WHEEL_COPY.needsYou,
+      label: copy.needsYou,
       kind: 'shortcut',
       ...badge,
-      preview: needsYouPreview(asks),
+      preview: needsYouPreview(asks, copy),
       quick:
         asks.length > 0
           ? [
-              { face: 'A', label: WHEEL_COPY.nextWaiting },
-              { face: 'X', label: WHEEL_COPY.reviewRequests }
+              { face: 'A', label: copy.nextWaiting },
+              { face: 'X', label: copy.reviewRequests }
             ]
           : []
     },
@@ -98,60 +100,60 @@ export function goItems(input: {
       ? sessions
           .filter((session) => !session.offline)
           .slice(0, SESSIONS_SHOWN)
-          .map((session) => sessionItem(session, now))
+          .map((session) => sessionItem(session, now, copy))
       : []),
     {
       id: 'go:home',
-      label: WHEEL_COPY.home,
+      label: copy.home,
       kind: 'menu',
       ...badge,
-      preview: { lead: `${asks.length} need you`, detail: `${working} working` },
+      preview: { lead: copy.needCount(asks.length), detail: copy.workingCount(working) },
       quick: [
-        { face: 'A', label: WHEEL_COPY.lastSession },
-        { face: 'X', label: WHEEL_COPY.newWorkspace }
+        { face: 'A', label: copy.lastSession },
+        { face: 'X', label: copy.newWorkspace }
       ]
     },
     {
       id: 'go:workspaces',
-      label: WHEEL_COPY.workspaces,
+      label: copy.workspaces,
       kind: 'menu',
       preview: project
         ? {
             mark: 'icon',
             glyph: 'folder',
             lead: project,
-            detail: count(inProject, 'workspace')
+            detail: copy.workspaceCount(inProject)
           }
-        : { detail: WHEEL_COPY.noWorkspaces }
+        : { detail: copy.noWorkspaces }
     },
     {
       id: 'go:settings',
-      label: WHEEL_COPY.settings,
+      label: copy.settings,
       kind: 'menu',
-      preview: note(WHEEL_COPY.settingsSections),
+      preview: note(copy.settingsSections),
       quick: [
-        { face: 'A', label: WHEEL_COPY.notifications },
-        { face: 'B', label: WHEEL_COPY.terminal },
-        { face: 'X', label: WHEEL_COPY.appearance }
+        { face: 'A', label: copy.notifications },
+        { face: 'B', label: copy.terminal },
+        { face: 'X', label: copy.appearance }
       ]
     },
     {
       id: 'go:panel-left-quick',
-      label: WHEEL_COPY.panelQuick,
+      label: copy.panelQuick,
       kind: 'panel',
-      preview: note(WHEEL_COPY.panelQuickNote)
+      preview: note(copy.panelQuickNote)
     },
     {
       id: 'go:panel-left-sessions',
-      label: WHEEL_COPY.panelSessions,
+      label: copy.panelSessions,
       kind: 'panel',
-      preview: note(WHEEL_COPY.panelSessionsNote)
+      preview: note(copy.panelSessionsNote)
     },
     {
       id: 'go:focus',
-      label: input.focusMode ? WHEEL_COPY.leaveFocusMode : WHEEL_COPY.focusMode,
+      label: input.focusMode ? copy.leaveFocusMode : copy.focusMode,
       kind: 'shortcut',
-      preview: note(WHEEL_COPY.focusModeNote)
+      preview: note(copy.focusModeNote)
     }
   ]
 }
@@ -162,29 +164,31 @@ export function doItems(input: {
   inTui: boolean
   requestFocused: boolean
   canCreateWorkspace: boolean
+  copy: WheelCopy
 }): WheelItem[] {
+  const { copy } = input
   const notifications: WheelItem = {
     id: 'do:panel-left-needs',
-    label: WHEEL_COPY.notifications,
+    label: copy.notifications,
     kind: 'panel',
     ...(input.asks.length > 0 ? { badge: input.asks.length } : {}),
-    preview: note(WHEEL_COPY.notificationsNote)
+    preview: note(copy.notificationsNote)
   }
   const launch: WheelItem = {
     id: 'do:launch-agent',
-    label: WHEEL_COPY.launchAgent,
+    label: copy.launchAgent,
     kind: 'shortcut',
     opens: 'launch',
-    preview: note(WHEEL_COPY.launchAgentNote)
+    preview: note(copy.launchAgentNote)
   }
   const newWorkspace: WheelItem[] = input.canCreateWorkspace
     ? [
         {
           id: 'do:new-workspace',
-          label: WHEEL_COPY.newWorkspace,
+          label: copy.newWorkspace,
           kind: 'shortcut',
           exclusive: true,
-          preview: note(WHEEL_COPY.newWorkspaceNote)
+          preview: note(copy.newWorkspaceNote)
         }
       ]
     : []
@@ -195,41 +199,41 @@ export function doItems(input: {
     id,
     label,
     kind: 'panel',
-    preview: note(WHEEL_COPY.panelRightNote)
+    preview: note(copy.panelRightNote)
   })
   return [
     launch,
-    tab('do:panel-right-files', WHEEL_COPY.files),
-    tab('do:panel-right-source-control', WHEEL_COPY.sourceControl),
-    tab('do:panel-right-agent-history', WHEEL_COPY.agentHistory),
+    tab('do:panel-right-files', copy.files),
+    tab('do:panel-right-source-control', copy.sourceControl),
+    tab('do:panel-right-agent-history', copy.agentHistory),
     notifications,
     {
       id: 'do:review-session',
-      label: WHEEL_COPY.decisions,
+      label: copy.decisions,
       kind: 'shortcut',
       exclusive: true,
       ...(input.requestFocused ? { badge: 1 } : {}),
       preview: input.requestFocused
-        ? { mark: 'dot', tone: 'attention', lead: WHEEL_COPY.waiting }
-        : { detail: WHEEL_COPY.noRequest }
+        ? { mark: 'dot', tone: 'attention', lead: copy.waiting }
+        : { detail: copy.noRequest }
     },
     ...(input.inTui
       ? [
           {
             id: 'do:terminal-keys',
-            label: WHEEL_COPY.terminalKeys,
+            label: copy.terminalKeys,
             kind: 'shortcut' as const,
             exclusive: true,
-            preview: note(WHEEL_COPY.terminalKeysNote)
+            preview: note(copy.terminalKeysNote)
           }
         ]
       : []),
     {
       id: 'do:stop-agent',
-      label: WHEEL_COPY.stopAgent,
+      label: copy.stopAgent,
       kind: 'shortcut',
       exclusive: true,
-      preview: note(WHEEL_COPY.stopAgentNote)
+      preview: note(copy.stopAgentNote)
     },
     ...newWorkspace
   ]

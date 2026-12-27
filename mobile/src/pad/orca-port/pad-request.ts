@@ -21,6 +21,7 @@ import {
   acquireMobileNativeChatTerminalWrite,
   releaseMobileNativeChatTerminalWrite
 } from '../../session/native-chat/composer/delivery/mobile-native-chat-terminal-write-lock'
+import { wheelCopy } from '../wheels/wheel-copy'
 import type { PadScreenTab } from './pad-screen-tab'
 import type { PadScreen } from './use-pad-screen-tab'
 
@@ -47,8 +48,6 @@ export type PadRequestRead =
   | Readonly<{ kind: 'unanswerable' }>
   | Readonly<{ kind: 'none' }>
 
-const NOT_SENT = 'Answer not sent.'
-const UNCONFIRMED = 'Answer unconfirmed. Check the chat before retrying.'
 const UNANSWERABLE: PadRequestRead = { kind: 'unanswerable' }
 const NONE: PadRequestRead = { kind: 'none' }
 
@@ -95,7 +94,7 @@ function terminalRequest(
       })),
       answer: async (key) => {
         if (!acquireMobileNativeChatTerminalWrite(tab.handle)) {
-          return NOT_SENT
+          return wheelCopy().answerNotSent
         }
         try {
           const outcome = await sendMobileNativeChatPermissionResponse({
@@ -107,7 +106,11 @@ function terminalRequest(
               ? { requireStartupDialog: approval.startupDialog }
               : {})
           })
-          return outcome === 'accepted' ? null : outcome === 'unknown' ? UNCONFIRMED : NOT_SENT
+          return outcome === 'accepted'
+            ? null
+            : outcome === 'unknown'
+              ? wheelCopy().answerUnconfirmed
+              : wheelCopy().answerNotSent
         } finally {
           releaseMobileNativeChatTerminalWrite(tab.handle)
         }
@@ -141,7 +144,7 @@ async function readChatRequest(screen: PadScreen, sessionId: string): Promise<Pa
     return result.status === 'accepted'
       ? null
       : result.status === 'unknown'
-        ? UNCONFIRMED
+        ? wheelCopy().answerUnconfirmed
         : result.message
   }
   const id = `${sessionId}|${prompt.itemId}@${prompt.revision}`
@@ -191,7 +194,7 @@ async function readChatRequest(screen: PadScreen, sessionId: string): Promise<Pa
       answer: async (key) => {
         const answers = [{ questionId: question.id, optionIds: [key] }]
         if (!isValidAgentSessionQuestionAnswers(questions, answers)) {
-          return NOT_SENT
+          return wheelCopy().answerNotSent
         }
         const optionId = legacyAgentSessionSelectedOptionId(body, answers)
         const fields = screen.capabilities.includes(
@@ -203,7 +206,7 @@ async function readChatRequest(screen: PadScreen, sessionId: string): Promise<Pa
             : { optionId }
         return fields
           ? send('agentSession.respondToQuestion', 'agentSession.respondTo:question', fields)
-          : NOT_SENT
+          : wheelCopy().answerNotSent
       }
     }
   }

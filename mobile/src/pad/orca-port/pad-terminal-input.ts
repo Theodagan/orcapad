@@ -6,6 +6,7 @@ import {
   acquireMobileNativeChatTerminalWrite,
   releaseMobileNativeChatTerminalWrite
 } from '../../session/native-chat/composer/delivery/mobile-native-chat-terminal-write-lock'
+import { wheelCopy } from '../wheels/wheel-copy'
 import type { PadScreen } from './use-pad-screen-tab'
 
 /** Writes exactly these bytes, with no Return added. Resolves with a notice when not accepted. */
@@ -15,7 +16,7 @@ export async function sendPadTerminalBytes(
   bytes: string
 ): Promise<string | null> {
   if (!acquireMobileNativeChatTerminalWrite(terminal)) {
-    return 'Key not sent: the terminal is busy.'
+    return wheelCopy().keyBusy
   }
   let outcome: MobileNativeChatSendOutcome
   try {
@@ -34,6 +35,6 @@ export async function sendPadTerminalBytes(
   return outcome === 'accepted'
     ? null
     : outcome === 'unknown'
-      ? 'Key unconfirmed. Check the terminal before retrying.'
-      : 'Key not sent.'
+      ? wheelCopy().keyUnconfirmed
+      : wheelCopy().keyNotSent
 }

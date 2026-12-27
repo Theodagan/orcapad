@@ -4,16 +4,10 @@ import { pressedStyle, radii, spacing } from '../../theme/mobile-theme'
 import { DOCK_MODE, DockedPage, useOpenFullPage } from '../orca-port/docked-page'
 import { themedStyleSheet, useMobileColors, useThemedStyles } from '../orca-port/pad-theme'
 import { useSessionWorkspace } from '../orca-port/session-route'
-import { PAD_COPY } from './pad-copy'
+import { usePadCopy } from './pad-copy'
 import { panelStore, usePanelStore, type RightTab } from './panel-store'
 import { PanelTabs, type PanelTab } from './PanelTabs'
 import { SidePanel } from './SidePanel'
-
-const TABS: readonly PanelTab<RightTab>[] = [
-  { id: 'files', name: PAD_COPY.files, icon: FileText },
-  { id: 'source-control', name: PAD_COPY.sourceControl, icon: GitBranch },
-  { id: 'agent-history', name: PAD_COPY.agentHistory, icon: History }
-]
 
 const dockFocused = () => panelStore.read().focus === 'right'
 const closeDock = () => panelStore.setOpen('right', false)
@@ -26,9 +20,15 @@ export function DockedOrcaPage() {
   const tab = usePanelStore((state) => state.right.tab)
   const workspace = useSessionWorkspace()
   const openFullPage = useOpenFullPage()
+  const copy = usePadCopy()
   if (!open || !workspace) {
     return null
   }
+  const tabs: readonly PanelTab<RightTab>[] = [
+    { id: 'files', name: copy.files, icon: FileText },
+    { id: 'source-control', name: copy.sourceControl, icon: GitBranch },
+    { id: 'agent-history', name: copy.agentHistory, icon: History }
+  ]
   const select = (next: RightTab) => {
     panelStore.setRightTab(next)
     if (DOCK_MODE === 'full') {
@@ -40,12 +40,12 @@ export function DockedOrcaPage() {
     <SidePanel side="right">
       <View style={styles.header}>
         <View style={styles.tabs}>
-          <PanelTabs tabs={TABS} selected={tab} onSelect={select} />
+          <PanelTabs tabs={tabs} selected={tab} onSelect={select} />
         </View>
         <Pressable
           focusable={false}
           accessibilityRole="button"
-          accessibilityLabel={PAD_COPY.closePanel}
+          accessibilityLabel={copy.closePanel}
           style={({ pressed }) => [styles.close, pressed && pressedStyle]}
           onPress={closeDock}
         >

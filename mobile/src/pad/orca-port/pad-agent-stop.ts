@@ -6,12 +6,12 @@ import {
   callAgentSession,
   requestStructuredAgentSessionMutation
 } from '../../session/native-chat/agent-session/mobile-structured-agent-session-rpc'
+import { wheelCopy } from '../wheels/wheel-copy'
 import type { PadScreenTab } from './pad-screen-tab'
 import { sendPadTerminalBytes } from './pad-terminal-input'
 import type { PadScreen } from './use-pad-screen-tab'
 
 const ESCAPE = '\u001b'
-const UNCONFIRMED = 'Stop unconfirmed. Check the chat before retrying.'
 
 /** Whether Orca's own Stop can be spelled from here; a chat on an old host needs its turn id. */
 export function canStopFromPad(screen: PadScreen, tab: PadScreenTab): boolean {
@@ -38,7 +38,7 @@ export async function stopPadAgent(screen: PadScreen, tab: PadScreenTab): Promis
   )
   const fence = history.page.fence ?? (history.ok ? undefined : history.fence)
   if (fence === undefined) {
-    return 'Stop not sent.'
+    return wheelCopy().stopNotSent
   }
   const result = await requestStructuredAgentSessionMutation({
     client: screen.client,
@@ -51,6 +51,6 @@ export async function stopPadAgent(screen: PadScreen, tab: PadScreenTab): Promis
   return result.status === 'accepted'
     ? null
     : result.status === 'unknown'
-      ? UNCONFIRMED
+      ? wheelCopy().stopUnconfirmed
       : result.message
 }

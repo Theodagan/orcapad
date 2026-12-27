@@ -3,7 +3,7 @@ import { launchPadAgent } from '../orca-port/pad-agent-launch'
 import { placeKey } from './launch-data'
 import type { PadWheels } from './use-pad-wheels'
 import type { WheelEnvironment } from './wheel-actions'
-import { WHEEL_COPY } from './wheel-copy'
+import { wheelCopy } from './wheel-copy'
 
 /** The launch form's answer: one agent, then the session it opened. */
 export function createWheelLaunch({
@@ -20,14 +20,14 @@ export function createWheelLaunch({
     )
     const link = workspace && env().data.links.get(workspace.hostId)
     if (!workspace || !link?.connected || !agent) {
-      notify(WHEEL_COPY.noLaunch)
+      notify(wheelCopy().noLaunch)
       return
     }
     if (launching) {
       return
     }
     launching = true
-    notify(WHEEL_COPY.launching)
+    notify(wheelCopy().launching)
     void launchPadAgent(link.client, worktreeId, agent)
       .then(
         (result) => {
@@ -43,7 +43,7 @@ export function createWheelLaunch({
             paneKey: result.paneKey
           })
         },
-        () => notify(WHEEL_COPY.launchFailed)
+        () => notify(wheelCopy().launchFailed)
       )
       .finally(() => {
         launching = false

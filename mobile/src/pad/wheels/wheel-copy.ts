@@ -1,5 +1,9 @@
-// The pad layer is English only: translating it would mean editing Orca's catalogs.
-export const WHEEL_COPY = {
+// The pad carries its own words: adding them to Orca's catalogs would mean editing upstream files.
+import type { PadLocale } from '../../../modules/pocketdeck-pad/pad-protocol'
+import { padLocale, usePadLocale } from '../orca-port/pad-locale'
+import { WHEEL_COPY_FR } from './wheel-copy-fr'
+
+const EN = {
   needsYou: 'Needs you',
   nothingWaiting: 'Nothing is waiting on you.',
   home: 'Home',
@@ -61,5 +65,55 @@ export const WHEEL_COPY = {
   requestChanged: 'Cancelled: the request changed.',
   agentChanged: 'Cancelled: the agent changed or stopped.',
   screenChanged: 'Cancelled: the session on screen changed.',
-  unreadable: "Couldn't read the session. Nothing was sent."
-} as const
+  unreadable: "Couldn't read the session. Nothing was sent.",
+  decisionNote: (agent: string) => `${agent} asks · only this request's decisions`,
+  now: 'now',
+  minutesAgo: (n: number) => `${n}m ago`,
+  hoursAgo: (n: number) => `${n}h ago`,
+  daysAgo: (n: number) => `${n}d ago`,
+  needCount: (n: number) => `${n} ${n === 1 ? 'needs' : 'need'} you`,
+  workingCount: (n: number) => `${n} working`,
+  workspaceCount: (n: number) => `${n} workspace${n === 1 ? '' : 's'}`,
+  agent: 'Agent',
+  agentUnavailable: 'That agent is not available.',
+  launchNeedsUpdate: 'Update Orca on this host to start an agent from your phone.',
+  answerNotSent: 'Answer not sent.',
+  answerUnconfirmed: 'Answer unconfirmed. Check the chat before retrying.',
+  stopNotSent: 'Stop not sent.',
+  stopUnconfirmed: 'Stop unconfirmed. Check the chat before retrying.',
+  keyNotSent: 'Key not sent.',
+  keyBusy: 'Key not sent: the terminal is busy.',
+  keyUnconfirmed: 'Key unconfirmed. Check the terminal before retrying.',
+  keyEscape: 'Escape',
+  keyHelp: 'Help',
+  keyStatus: 'Status',
+  keyInterrupt: 'Interrupt key',
+  keyEnter: 'Enter',
+  keyPreviousField: 'Previous field',
+  keyClearDisplay: 'Clear display',
+  keyUp: '↑ Up',
+  keyDown: '↓ Down',
+  editMove: 'Move',
+  editPin: 'Pin',
+  editUnpin: 'Unpin',
+  editHide: 'Hide',
+  editDone: 'Done',
+  editStart: 'Edit',
+  undo: 'Undo',
+  hiddenEntry: (item: string) => `“${item}” hidden`,
+  hideRefused: 'A wheel keeps at least 2 entries',
+  destructive: 'DESTRUCTIVE',
+  destructiveNote: 'This command can delete or overwrite work.',
+  yourKeys: 'Your keys (Settings › Terminal)'
+}
+
+export type WheelCopy = Readonly<typeof EN>
+
+/** Read at call time; a component uses `useWheelCopy` so a language change re-renders it. */
+export function wheelCopy(locale: PadLocale = padLocale()): WheelCopy {
+  return locale === 'fr' ? WHEEL_COPY_FR : EN
+}
+
+export function useWheelCopy(): WheelCopy {
+  return wheelCopy(usePadLocale())
+}

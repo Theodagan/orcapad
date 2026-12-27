@@ -1,5 +1,5 @@
 import type { Armable } from './safety-latch'
-import { WHEEL_COPY } from './wheel-copy'
+import { wheelCopy } from './wheel-copy'
 
 type Option = Readonly<{ key: string; label: string }>
 type Request = Readonly<{
@@ -33,9 +33,9 @@ export function armedDecision(
         (candidate) => candidate.key === option.key && candidate.label === option.label
       )
       if (!now || now.id !== request.id || !same) {
-        return WHEEL_COPY.requestChanged
+        return wheelCopy().requestChanged
       }
-      return async () => (await now.answer(same.key)) ?? WHEEL_COPY.sent
+      return async () => (await now.answer(same.key)) ?? wheelCopy().sent
     }
   }
 }
@@ -50,13 +50,13 @@ export function armedStop<TAgent extends Agent>(
   stop: (agent: TAgent) => Promise<string | null>
 ): Armable {
   return {
-    view: { id: `stop:${agent.key}`, title: WHEEL_COPY.stopAgent, detail: name },
+    view: { id: `stop:${agent.key}`, title: wheelCopy().stopAgent, detail: name },
     recheck: async () => {
       const now = await read()
       if (!now || now.key !== agent.key || now.state !== 'working') {
-        return WHEEL_COPY.agentChanged
+        return wheelCopy().agentChanged
       }
-      return async () => (await stop(now)) ?? WHEEL_COPY.stopped
+      return async () => (await stop(now)) ?? wheelCopy().stopped
     }
   }
 }

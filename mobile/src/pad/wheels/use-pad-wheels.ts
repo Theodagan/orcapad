@@ -19,6 +19,7 @@ import { usePadScreenTab, type PadScreen } from '../orca-port/use-pad-screen-tab
 import { usePadSessions, type PadSessions } from '../orca-port/use-pad-sessions'
 import { launchData, launchPlaces } from './launch-data'
 import { createSafetyLatch } from './safety-latch'
+import { useWheelCopy } from './wheel-copy'
 import { createWheelActions, type Summoned, type WheelEnvironment } from './wheel-actions'
 import { doItems, goItems, type WheelSession } from './wheel-items'
 
@@ -62,6 +63,7 @@ export type PadWheels = Readonly<{
 const NOTICE_MS = 3500
 
 export function usePadWheels({ page, focusMode, toggleFocusMode }: PadWheelsInput): PadWheels {
+  const copy = useWheelCopy()
   const data = usePadSessions()
   const routes = usePadRoutes()
   const workspace = useSessionWorkspace()
@@ -146,7 +148,8 @@ export function usePadWheels({ page, focusMode, toggleFocusMode }: PadWheelsInpu
       sessions,
       workspaces: data.workspaces,
       onSession,
-      focusMode
+      focusMode,
+      copy
     })
   )
   const doWheel = useStable(
@@ -155,7 +158,8 @@ export function usePadWheels({ page, focusMode, toggleFocusMode }: PadWheelsInpu
       onSession,
       inTui,
       requestFocused,
-      canCreateWorkspace: data.connectedHostIds.length > 0
+      canCreateWorkspace: data.connectedHostIds.length > 0,
+      copy
     })
   )
   const launch = useStable(

@@ -12,7 +12,7 @@ import { pressedStyle, radii, spacing, type } from '../../theme/mobile-theme'
 import { usePadRoutes } from '../orca-port/open-route'
 import { themedStyleSheet, useMobileColors, useThemedStyles } from '../orca-port/pad-theme'
 import { useSessionWorkspace } from '../orca-port/session-route'
-import { PAD_COPY } from './pad-copy'
+import { usePadCopy } from './pad-copy'
 import { panelStore } from './panel-store'
 import { PanelRows } from './PanelRows'
 
@@ -22,34 +22,35 @@ export function QuickMenu({ connectedHostIds }: { connectedHostIds: readonly str
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
   const routes = usePadRoutes()
+  const copy = usePadCopy()
   const workspace = useSessionWorkspace()
   // The workspace list of the computer on screen, else of the one most recently connected.
   const hostId = workspace?.hostId ?? connectedHostIds[0]
   const entries: Entry[] = [
-    { id: 'back', name: PAD_COPY.back, icon: ArrowLeft, run: routes.goBack },
-    { id: 'home', name: PAD_COPY.home, icon: House, run: routes.openHome },
+    { id: 'back', name: copy.back, icon: ArrowLeft, run: routes.goBack },
+    { id: 'home', name: copy.home, icon: House, run: routes.openHome },
     {
       id: 'workspaces',
-      name: PAD_COPY.workspaces,
+      name: copy.workspaces,
       icon: Folder,
       disabled: !hostId,
       run: () => hostId && routes.openWorkspaces(hostId)
     },
     {
       id: 'new-workspace',
-      name: PAD_COPY.newWorkspace,
+      name: copy.newWorkspace,
       icon: Plus,
       disabled: connectedHostIds.length === 0,
       run: () => routes.openNewWorkspace(connectedHostIds)
     },
     {
       id: 'dock',
-      name: PAD_COPY.workspacePanel,
+      name: copy.workspacePanel,
       icon: PanelRight,
       disabled: !workspace,
       run: () => panelStore.toggle('right')
     },
-    { id: 'settings', name: PAD_COPY.settings, icon: Settings, run: routes.openSettings }
+    { id: 'settings', name: copy.settings, icon: Settings, run: routes.openSettings }
   ]
   return (
     <PanelRows

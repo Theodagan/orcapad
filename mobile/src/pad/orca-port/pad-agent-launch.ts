@@ -3,11 +3,9 @@ import { isTuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agen
 import { makePaneKey } from '../../../../src/shared/workspace-layout/stable-pane-id'
 import { randomV4Uuid } from '../../platform/random-v4-uuid'
 import { reserveMobileAgentLaunch } from '../../session/agent-launch/mobile-agent-launch-reservation'
-import {
-  AGENT_LAUNCH_UPDATE_REQUIRED_MESSAGE,
-  launchAgentInExistingWorkspace
-} from '../../session/agent-launch/mobile-existing-agent-launch'
+import { launchAgentInExistingWorkspace } from '../../session/agent-launch/mobile-existing-agent-launch'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
+import { wheelCopy } from '../wheels/wheel-copy'
 import { readPadHostCapabilities } from './pad-host-capabilities'
 
 export type PadLaunchResult = Readonly<{ paneKey: string } | { notice: string }>
@@ -19,7 +17,7 @@ export async function launchPadAgent(
   agent: string
 ): Promise<PadLaunchResult> {
   if (!isTuiAgent(agent)) {
-    return { notice: 'That agent is not available.' }
+    return { notice: wheelCopy().agentUnavailable }
   }
   const hostCapabilities = await readPadHostCapabilities(client)
   const reservation = reserveMobileAgentLaunch(agent, hostCapabilities, randomV4Uuid)
@@ -31,7 +29,7 @@ export async function launchPadAgent(
     reservation
   })
   if (launched.kind === 'unsupported') {
-    return { notice: AGENT_LAUNCH_UPDATE_REQUIRED_MESSAGE }
+    return { notice: wheelCopy().launchNeedsUpdate }
   }
   if (launched.kind !== 'launched') {
     return { notice: launched.message }

@@ -1,7 +1,7 @@
 import { panelStore, type LeftTab, type RightTab } from '../panels/panel-store'
 import type { PadSession } from '../orca-port/pad-sessions'
 import type { WheelEnvironment } from './wheel-actions'
-import { WHEEL_COPY } from './wheel-copy'
+import { wheelCopy } from './wheel-copy'
 
 /** The entries that only move around the app, and the ones that hand over to another action. */
 export function createWheelNavigation({
@@ -19,7 +19,7 @@ export function createWheelNavigation({
 }) {
   const show = (session: PadSession | undefined) => {
     if (!session || session.offline) {
-      notify(WHEEL_COPY.noSession)
+      notify(wheelCopy().noSession)
       return
     }
     env().data.markRead(session.id)
@@ -48,7 +48,7 @@ export function createWheelNavigation({
       if (ask) {
         show(ask.session)
       } else {
-        notify(WHEEL_COPY.nothingWaiting)
+        notify(wheelCopy().nothingWaiting)
       }
     },
     'go:home': () => env().routes.openHome(),
@@ -57,7 +57,7 @@ export function createWheelNavigation({
       if (hostId) {
         env().routes.openWorkspaces(hostId)
       } else {
-        notify(WHEEL_COPY.noComputer)
+        notify(wheelCopy().noComputer)
       }
     },
     'go:settings': () => env().routes.openSettings(),
@@ -69,7 +69,7 @@ export function createWheelNavigation({
     'do:panel-right-source-control': () => showRight('source-control'),
     'do:panel-right-agent-history': () => showRight('agent-history'),
     // Reached only when the form had nothing to offer.
-    'do:launch-agent': () => notify(WHEEL_COPY.noLaunch),
+    'do:launch-agent': () => notify(wheelCopy().noLaunch),
     'do:new-workspace': newWorkspace,
     'do:review-session': openDecisions,
     'do:terminal-keys': () => openTerminalKeys('right'),

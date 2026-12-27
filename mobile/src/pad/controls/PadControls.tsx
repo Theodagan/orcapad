@@ -4,9 +4,11 @@ import { usePathname } from 'expo-router'
 import type { PocketdeckPad } from '../../../modules/pocketdeck-pad'
 import type { PadIntent } from '../../../modules/pocketdeck-pad/pad-protocol'
 import { usePadRoutes } from '../orca-port/open-route'
+import { usePadLocale } from '../orca-port/pad-locale'
 import { useSessionWorkspace } from '../orca-port/session-route'
 import { padPageScript } from '../page/page-agent-script'
 import { leftCursor } from '../panels/left-cursor'
+import { padCopy } from '../panels/pad-copy'
 import { panelStore, usePanelStore } from '../panels/panel-store'
 import { usePadWheels } from '../wheels/use-pad-wheels'
 import { HintStrip } from './HintStrip'
@@ -52,6 +54,7 @@ export function PadControls({ pad }: { pad: PocketdeckPad }) {
   const { height } = useWindowDimensions()
   const foreground = useForeground()
   const reduceMotion = useReduceMotion()
+  const locale = usePadLocale()
   const keyboardShown = useKeyboardShown()
   const pane = shownPane(panels, onSession)
   const { pages, refresh } = usePageState(pad, { foreground, readDocked: pane === 'right' })
@@ -126,7 +129,8 @@ export function PadControls({ pad }: { pad: PocketdeckPad }) {
       panels,
       onSession,
       hasTextTarget,
-      reduceMotion
+      reduceMotion,
+      locale
     })
     const text = JSON.stringify(context)
     if (text !== sent.current) {
@@ -186,7 +190,8 @@ export function PadControls({ pad }: { pad: PocketdeckPad }) {
         hasTextTarget,
         overTerminal: !!pages.main?.overTerminal,
         armed: wheels.armed,
-        notice: wheels.notice
+        notice: wheels.notice,
+        copy: padCopy(locale)
       })}
     />
   )

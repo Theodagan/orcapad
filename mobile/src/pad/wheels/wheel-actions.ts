@@ -12,7 +12,7 @@ import { armedDecision, armedStop } from './armed-actions'
 import type { SafetyLatch } from './safety-latch'
 import { ENTER, ESCAPE, terminalKeyBytes, terminalKeyItems } from './terminal-keys'
 import type { PadWheels } from './use-pad-wheels'
-import { WHEEL_COPY } from './wheel-copy'
+import { wheelCopy } from './wheel-copy'
 import { createWheelLaunch } from './wheel-launch'
 import { createWheelNavigation } from './wheel-navigation'
 
@@ -59,7 +59,7 @@ export type WheelActions = Pick<
 
 export function createWheelActions({ env, latch, summoned, notify }: Deps): WheelActions {
   let typing: Promise<void> = Promise.resolve()
-  const noScreen = (otherwise: string) => (env().unsureScreen ? WHEEL_COPY.wideLayout : otherwise)
+  const noScreen = (otherwise: string) => (env().unsureScreen ? wheelCopy().wideLayout : otherwise)
 
   // The tab is read again and must be the one being watched; anything else is not sure enough.
   const freshTarget = async (): Promise<Target | null> => {
@@ -86,11 +86,11 @@ export function createWheelActions({ env, latch, summoned, notify }: Deps): Whee
   const answerableRequest = async (): Promise<{ target: Target; request: PadRequest } | string> => {
     const target = await freshTarget()
     if (!target) {
-      return noScreen(WHEEL_COPY.openSessionFirst)
+      return noScreen(wheelCopy().openSessionFirst)
     }
     const read = await readPadRequest(target.screen, target.tab)
     if (read.kind !== 'request') {
-      return read.kind === 'none' ? WHEEL_COPY.noRequest : WHEEL_COPY.openSessionToAnswer
+      return read.kind === 'none' ? wheelCopy().noRequest : wheelCopy().openSessionToAnswer
     }
     return { target, request: read.request }
   }
@@ -108,7 +108,7 @@ export function createWheelActions({ env, latch, summoned, notify }: Deps): Whee
           kind: 'decision',
           side: 'right',
           title: request.title,
-          note: `${padAgentName(target.tab.agent)} asks · only this request's decisions`,
+          note: wheelCopy().decisionNote(padAgentName(target.tab.agent)),
           items: request.options.map((option, index) => ({
             id: `decision:${index}`,
             label: option.label,
@@ -118,14 +118,14 @@ export function createWheelActions({ env, latch, summoned, notify }: Deps): Whee
           }))
         })
       },
-      () => notify(WHEEL_COPY.unreadable)
+      () => notify(wheelCopy().unreadable)
     )
   }
 
   const chooseDecision = (index: number) => {
     const wheel = summoned.current
     if (wheel?.kind !== 'decision' || wheel.scope !== env().screen?.tab?.key) {
-      notify(WHEEL_COPY.requestChanged)
+      notify(wheelCopy().requestChanged)
       return
     }
     const option = wheel.request.options[index]
@@ -138,13 +138,13 @@ export function createWheelActions({ env, latch, summoned, notify }: Deps): Whee
     void latch.arm(async () => {
       const target = await freshTarget()
       if (!target) {
-        return noScreen(WHEEL_COPY.openSessionFirst)
+        return noScreen(wheelCopy().openSessionFirst)
       }
       if (target.tab.state !== 'working') {
-        return WHEEL_COPY.noAgentToStop
+        return wheelCopy().noAgentToStop
       }
       if (!canStopFromPad(target.screen, target.tab)) {
-        return WHEEL_COPY.openSessionToStop
+        return wheelCopy().openSessionToStop
       }
       const name = [padAgentName(target.tab.agent), target.screen.workspace.name]
         .filter(Boolean)
@@ -164,7 +164,7 @@ export function createWheelActions({ env, latch, summoned, notify }: Deps): Whee
       .then(async () => {
         const target = env().page?.inTerminal ? await freshTarget() : null
         if (target?.tab.kind !== 'terminal' || target.tab.key !== scope) {
-          notify(noScreen(WHEEL_COPY.noTerminal))
+          notify(noScreen(wheelCopy().noTerminal))
           return
         }
         const refused = await sendPadTerminalBytes(target.screen, target.tab.handle, bytes)
@@ -172,7 +172,7 @@ export function createWheelActions({ env, latch, summoned, notify }: Deps): Whee
           notify(refused)
         }
       })
-      .catch(() => notify(WHEEL_COPY.noTerminal))
+      .catch(() => notify(wheelCopy().noTerminal))
   }
 
   // Orca lists a session's tabs in a sheet, so the page has no strip to step through.
@@ -185,7 +185,7 @@ export function createWheelActions({ env, latch, summoned, notify }: Deps): Whee
     void readTabBeside(client, workspace, delta).then(
       (paneKey) => {
         if (!paneKey) {
-          notify(WHEEL_COPY.onlyTab)
+          notify(wheelCopy().onlyTab)
         } else if (env().screen?.workspace === workspace) {
           env().routes.openSession({
             hostId: workspace.hostId,
@@ -196,22 +196,22 @@ export function createWheelActions({ env, latch, summoned, notify }: Deps): Whee
           })
         }
       },
-      () => notify(WHEEL_COPY.unreadable)
+      () => notify(wheelCopy().unreadable)
     )
   }
 
   const openTerminalKeys: PadWheels['openTerminalKeys'] = (side) => {
     const tab = env().screen?.tab
     if (!env().page?.inTerminal || tab?.kind !== 'terminal') {
-      notify(noScreen(WHEEL_COPY.noTerminal))
+      notify(noScreen(wheelCopy().noTerminal))
       return
     }
     summoned.current = { kind: 'tui', scope: tab.key }
     pocketdeckPad?.summon({
       kind: 'tui',
       side,
-      title: side === 'left' ? WHEEL_COPY.keysLeft : WHEEL_COPY.keysRight,
-      note: WHEEL_COPY.keysNote,
+      title: side === 'left' ? wheelCopy().keysLeft : wheelCopy().keysRight,
+      note: wheelCopy().keysNote,
       items: terminalKeyItems(side)
     })
   }

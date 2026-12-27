@@ -1,5 +1,5 @@
 import type { ArmedAction } from './use-pad-wheels'
-import { WHEEL_COPY } from './wheel-copy'
+import { wheelCopy } from './wheel-copy'
 
 /** Runs what was armed; resolves with what to tell the user. */
 type Perform = () => Promise<string>
@@ -37,7 +37,7 @@ export function createSafetyLatch(events: {
       drop()
       confirming = false
       const mine = generation
-      const prepared = await prepare().catch(() => WHEEL_COPY.unreadable)
+      const prepared = await prepare().catch(() => wheelCopy().unreadable)
       if (mine !== generation || prepared === null) {
         return
       }
@@ -58,7 +58,7 @@ export function createSafetyLatch(events: {
       confirming = true
       events.onArmed(null)
       const mine = generation
-      const checked = await armed.recheck().catch(() => WHEEL_COPY.unreadable)
+      const checked = await armed.recheck().catch(() => wheelCopy().unreadable)
       if (mine !== generation) {
         return
       }
@@ -67,7 +67,7 @@ export function createSafetyLatch(events: {
         events.onNotice(checked)
         return
       }
-      events.onNotice(await checked().catch(() => WHEEL_COPY.unreadable))
+      events.onNotice(await checked().catch(() => wheelCopy().unreadable))
     },
     cancel(): void {
       confirming = false
@@ -80,7 +80,7 @@ export function createSafetyLatch(events: {
       }
       scope = next
       if (held || confirming) {
-        events.onNotice(WHEEL_COPY.screenChanged)
+        events.onNotice(wheelCopy().screenChanged)
       }
       confirming = false
       drop()
@@ -88,7 +88,7 @@ export function createSafetyLatch(events: {
     /** The request now pending on screen, or null when none is. */
     pendingRequest(id: string | null): void {
       if (held?.requestId !== undefined && held.requestId !== id) {
-        events.onNotice(WHEEL_COPY.requestChanged)
+        events.onNotice(wheelCopy().requestChanged)
         drop()
       }
     }

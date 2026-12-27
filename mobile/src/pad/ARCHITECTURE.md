@@ -212,6 +212,13 @@ or Y + X end. Nothing runs meanwhile. The decision wheel is never edited.
 - `transient` entries (sessions) are not arranged. At least two entries stay.
 - A hidden entry can be brought back for 5 s with Y + X, also after the wheel closed.
 
+## Language
+
+The pad speaks French when Orca's UI is French, English otherwise; `orca-port/pad-locale.ts` is the only place that asks.
+Its words live in `wheels/wheel-copy*.ts` and `panels/pad-copy*.ts`, the French table typed by the English one. A
+component takes `useWheelCopy()` / `usePadCopy()` and passes the table down: the React Compiler may keep the result of a
+bare `wheelCopy()` across a language change. The core gets `locale` in the context. Ids and terminal bytes never change.
+
 ## Wheel look
 
 The wheel follows Orca's light and dark tokens. `orca-port/pad-dial-theme.ts` is the only place a token becomes a wheel
