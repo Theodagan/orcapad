@@ -9,6 +9,7 @@ import type { PadWorkspace } from './session-route'
 import type { PadHostLink } from './use-pad-sessions'
 
 const REREAD_GAP_MS = 250
+const RETRY_MS = 2000
 
 export type PadScreen = Readonly<{
   workspace: PadWorkspace
@@ -18,6 +19,20 @@ export type PadScreen = Readonly<{
   deviceToken: string
   tab: PadScreenTab | null
 }>
+
+/** Status notices arrive often; an unchanged screen keeps its identity. */
+function sharedScreen(previous: PadScreen | null, next: PadScreen): PadScreen {
+  // Callers compare the workspace and client by identity, so only the tab may be an older equal copy.
+  const tab = replaceEqualDeep(previous?.tab, next.tab)
+  const unchanged =
+    previous !== null &&
+    previous.workspace === next.workspace &&
+    previous.client === next.client &&
+    previous.capabilities === next.capabilities &&
+    previous.deviceToken === next.deviceToken &&
+    previous.tab === tab
+  return unchanged ? previous : { ...next, tab }
+}
 
 function watchScreenTab(
   {
@@ -50,10 +65,20 @@ function watchScreenTab(
       }
       reading = true
       dirty = false
-      await readScreenTab(scoped, workspace).then(publish, () => publish(null))
+      const landed = await readScreenTab(scoped, workspace).then(
+        (tab) => {
+          publish(tab)
+          return true
+        },
+        () => {
+          publish(null)
+          return false
+        }
+      )
       reading = false
-      if (dirty && !stopped) {
-        timer = setTimeout(() => void read(), REREAD_GAP_MS)
+      if (!stopped && stopStream && (dirty || !landed)) {
+        clearTimeout(timer)
+        timer = setTimeout(() => void read(), landed ? REREAD_GAP_MS : RETRY_MS)
       }
     }
     // The host counts this stream as the phone viewing the workspace, so only hold it in front.
@@ -77,11 +102,27 @@ function watchScreenTab(
       stopStream?.()
     }
   }
-  const release = start().catch(() => undefined)
+  let release: (() => void) | undefined
+  const begin = () => {
+    start().then(
+      (stop) => {
+        release = stop
+        if (stopped) {
+          stop?.()
+        }
+      },
+      () => {
+        if (!stopped) {
+          timer = setTimeout(begin, RETRY_MS)
+        }
+      }
+    )
+  }
+  begin()
   return () => {
     stopped = true
     clearTimeout(timer)
-    void release.then((stop) => stop?.())
+    release?.()
   }
 }
 
@@ -98,8 +139,7 @@ export function usePadScreenTab(
       return
     }
     return watchScreenTab({ workspace, client, deviceToken }, (next) =>
-      // Status notices arrive often; an unchanged screen keeps its identity.
-      setScreen((previous) => replaceEqualDeep(previous, next))
+      setScreen((previous) => sharedScreen(previous, next))
     )
   }, [workspace, client, deviceToken])
   // A screen read for another workspace or connection is not this one.
