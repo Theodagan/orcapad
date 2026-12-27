@@ -366,7 +366,7 @@ function nestedScripts(name: string, args: readonly string[]): string[] {
   return []
 }
 
-const requote = (word: string): string =>
+export const requote = (word: string): string =>
   /[\s;&|]/.test(word) ? `'${word.replaceAll("'", `'\\''`)}'` : word
 
 function findDeletes(args: readonly string[]): boolean {

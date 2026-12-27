@@ -17,6 +17,8 @@ export type NoticeSnapshot = Readonly<{
   hosts: readonly Readonly<{ id: string; name: string; connected: boolean }>[]
   onScreen: string | null
   now: number
+  /** The app is behind another one. */
+  away?: boolean
 }>
 
 type Computer = Readonly<{
@@ -36,6 +38,9 @@ export type NoticeState = Readonly<{
   seen: ReadonlyMap<string, Seen>
   journal: readonly PadNotice[]
   made: number
+  away: boolean
+  /** Drops are believed again from then on. */
+  settledAt: number
 }>
 
 export type NoticeResult = Readonly<{
@@ -55,7 +60,9 @@ export const EMPTY_NOTICE_STATE: NoticeState = {
   computers: new Map(),
   seen: new Map(),
   journal: [],
-  made: 0
+  made: 0,
+  away: false,
+  settledAt: 0
 }
 
 const RANK: Record<PadNoticeKind, number> = {
@@ -64,6 +71,11 @@ const RANK: Record<PadNoticeKind, number> = {
   finished: 2,
   'host-offline': 3,
   'host-back': 3
+}
+
+/** Of two notices, the one to announce: the more urgent, the newer on a tie. */
+export function moreUrgent(held: PadNotice | null, next: PadNotice | null): PadNotice | null {
+  return next && (!held || RANK[next.kind] <= RANK[held.kind]) ? next : held
 }
 
 type Draft = Omit<PadNotice, 'id' | 'at'>
@@ -86,7 +98,11 @@ export function observe(state: NoticeState, snapshot: NoticeSnapshot): NoticeRes
   const computers = new Map(state.computers)
   const seen = new Map(state.seen)
   const drafts: Draft[] = []
-  let changed = false
+  const away = snapshot.away ?? false
+  // Behind other apps the OS cuts sockets, so a drop proves nothing until a while after the return.
+  const settledAt = state.away && !away ? now + HOST_DROP_GRACE_MS : state.settledAt
+  const doubted = away || now < settledAt
+  let changed = away !== state.away || settledAt !== state.settledAt
 
   const putComputer = (id: string, computer: Computer): void => {
     computers.set(id, computer)
@@ -116,6 +132,8 @@ export function observe(state: NoticeState, snapshot: NoticeSnapshot): NoticeRes
         }
         putComputer(id, { connected, since: now, listed: false, announcedOffline: false })
       }
+    } else if (doubted) {
+      continue
     } else if (before?.connected) {
       putComputer(id, { ...before, connected, since: now })
       seen.forEach((entry, key) => {
@@ -194,12 +212,18 @@ export function observe(state: NoticeState, snapshot: NoticeSnapshot): NoticeRes
       .filter((notice) => !notice.session || notice.session.id !== snapshot.onScreen)
       .sort((a, b) => RANK[a.kind] - RANK[b.kind])[0] ?? null
 
-  const pending = [...computers.values()]
-    .filter((computer) => !computer.connected && !computer.announcedOffline)
-    .map((computer) => computer.since + HOST_DROP_GRACE_MS)
+  const pending = [...computers].flatMap(([id, computer]) => {
+    const dropped = !hosts.get(id)!.connected && !computer.announcedOffline
+    if (away || !dropped) {
+      return []
+    }
+    return now < settledAt ? [settledAt] : [computer.since + HOST_DROP_GRACE_MS]
+  })
 
   return {
-    state: changed ? { computers, seen, journal, made: state.made + fresh.length } : state,
+    state: changed
+      ? { computers, seen, journal, made: state.made + fresh.length, away, settledAt }
+      : state,
     journal,
     announce,
     nextCheckAt: pending.length ? Math.min(...pending) : null

@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react'
 
 export type PadSide = 'left' | 'right'
 export type PadPane = PadSide | 'main'
-export type LeftTab = 'quick' | 'sessions' | 'needs-you'
+export type LeftTab = 'quick' | 'sessions' | 'needs-you' | 'recent'
 export type RightTab = 'files' | 'source-control' | 'agent-history'
 
 export type PanelSide<TTab> = Readonly<{ open: boolean; width: number; tab: TTab }>

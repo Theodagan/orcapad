@@ -17,7 +17,10 @@ export type HintState = Readonly<{
   wheelCopy: WheelCopy
 }>
 
-export type HintLine = Readonly<{ kind: 'armed' | 'notice' | 'bindings'; text: string }>
+export type HintLine = Readonly<{
+  kind: 'armed' | 'danger' | 'notice' | 'bindings'
+  text: string
+}>
 
 const hint = (glyphs: string, label: string) => `${glyphs} ${label}`
 
@@ -26,7 +29,11 @@ export function padHintLine(state: HintState): HintLine {
   const { armed, copy, edit, notice, pane, wheelCopy } = state
   if (armed) {
     const answer = `${hint('A', copy.hintConfirm)} · ${hint('B', copy.hintCancel)}`
-    return { kind: 'armed', text: `${armed.title} · ${armed.detail}   ${answer}` }
+    // The strip is one line: a command's line breaks would cut it there.
+    const what = `${armed.title} · ${armed.detail.replace(/\s+/g, ' ')}   ${answer}`
+    return armed.danger
+      ? { kind: 'danger', text: `${wheelCopy.destructive} · ${what}` }
+      : { kind: 'armed', text: what }
   }
   const undo = edit.undo === null ? null : hint('Y+X', wheelCopy.undo)
   if (edit.wheel === 'editing') {

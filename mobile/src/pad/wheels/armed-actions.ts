@@ -1,9 +1,12 @@
+import { isDestructiveRequest } from './request-risk'
 import type { Armable } from './safety-latch'
 import { wheelCopy } from './wheel-copy'
 
-type Option = Readonly<{ key: string; label: string }>
+type Option = Readonly<{ key: string; label: string; decision?: 'allowOnce' | 'deny' }>
 type Request = Readonly<{
   id: string
+  kind: 'approval' | 'question'
+  tool?: string
   title: string
   detail: string
   options: readonly Option[]
@@ -25,7 +28,8 @@ export function armedDecision(
     view: {
       id: `decision:${request.id}:${option.key}`,
       title: option.label,
-      detail: request.detail ? `${request.title} — ${request.detail}` : request.title
+      detail: request.detail ? `${request.title} — ${request.detail}` : request.title,
+      danger: option.decision !== 'deny' && isDestructiveRequest(request)
     },
     recheck: async () => {
       const now = await read()

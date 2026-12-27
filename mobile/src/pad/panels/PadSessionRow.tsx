@@ -9,10 +9,11 @@ export function PadSessionRow({
   selected,
   onPress
 }: {
-  session: PadSession
+  session: Pick<PadSession, 'title' | 'tone' | 'offline'>
   detail: string
   selected: boolean
-  onPress: () => void
+  /** Absent on a row that only informs. */
+  onPress?: () => void
 }) {
   const styles = useThemedStyles(stylesSheet)
   const toneStyle: Record<PadTone, object> = {
@@ -25,9 +26,9 @@ export function PadSessionRow({
   return (
     <Pressable
       focusable={false}
-      accessibilityRole="button"
+      accessibilityRole={onPress ? 'button' : 'text'}
       accessibilityState={{ disabled: session.offline, selected }}
-      disabled={session.offline}
+      disabled={session.offline || !onPress}
       style={({ pressed }) => [
         styles.row,
         selected && styles.selected,

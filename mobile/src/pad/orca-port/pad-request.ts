@@ -35,6 +35,9 @@ export type PadRequestOption = Readonly<{
 export type PadRequest = Readonly<{
   /** Equal only for the same pending request. */
   id: string
+  kind: 'approval' | 'question'
+  /** The tool an approval is for, where the agent names it. */
+  tool?: string
   title: string
   detail: string
   options: readonly PadRequestOption[]
@@ -84,6 +87,9 @@ function terminalRequest(
     kind: 'request',
     request: {
       id: `${tab.paneKey}|${tab.stateStartedAt}|${tab.interactivePrompt}`,
+      kind: 'approval',
+      // A plan is prose about commands, not one.
+      tool: approval.subject ? 'plan' : envelope?.tool,
       title: approval.title,
       detail: approval.detail ?? approval.description ?? '',
       options: approval.options.map((option) => ({
@@ -160,6 +166,12 @@ async function readChatRequest(screen: PadScreen, sessionId: string): Promise<Pa
       kind: 'request',
       request: {
         id,
+        kind: 'approval',
+        // Codex's file change names no tool, and its detail is the diff.
+        tool: approval.subject
+          ? 'plan'
+          : (approval.toolName ??
+            (body.title === 'Apply file changes?' ? 'apply_patch' : undefined)),
         title: approval.title,
         detail: approval.detail ?? approval.description ?? '',
         options: approval.options.map((option) => ({
@@ -188,6 +200,7 @@ async function readChatRequest(screen: PadScreen, sessionId: string): Promise<Pa
     kind: 'request',
     request: {
       id,
+      kind: 'question',
       title: question.question,
       detail: '',
       options: question.options.map((option) => ({ key: option.id, label: option.label })),

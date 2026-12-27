@@ -9,6 +9,8 @@ import type {
   WheelItem
 } from '../../../modules/pocketdeck-pad/pad-protocol'
 import type { PadPageState } from '../page/page-agent-script'
+import type { PadNotice } from '../notices/notice-journal'
+import { useNoticeFeed } from '../notices/use-notice-feed'
 import { padCopy } from '../panels/pad-copy'
 import { usePadRoutes } from '../orca-port/open-route'
 import { usePadCustomKeys } from '../orca-port/pad-custom-keys'
@@ -27,13 +29,21 @@ import { createWheelActions, type Summoned, type WheelEnvironment } from './whee
 import { doItems, goItems, type WheelSession } from './wheel-items'
 
 /** Something the pad prepared and only A may carry out (SAFE-1). */
-export type ArmedAction = Readonly<{ id: string; title: string; detail: string }>
+export type ArmedAction = Readonly<{
+  id: string
+  title: string
+  detail: string
+  /** It lets a destructive command run: shown, never a gate. */
+  danger?: boolean
+}>
 
 export type PadWheelsInput = Readonly<{
   /** The main pane's Orca page; null on native screens. */
   page: PadPageState | null
   focusMode: boolean
   toggleFocusMode: () => void
+  /** Something an agent or computer did that the user should hear of. */
+  announce: (notice: PadNotice) => void
 }>
 
 /** Everything the wheels show and do. The controls feed it intents and never look inside. */
@@ -65,7 +75,8 @@ export type PadWheels = Readonly<{
 
 const NOTICE_MS = 3500
 
-export function usePadWheels({ page, focusMode, toggleFocusMode }: PadWheelsInput): PadWheels {
+export function usePadWheels(input: PadWheelsInput): PadWheels {
+  const { page, focusMode, toggleFocusMode, announce } = input
   const copy = useWheelCopy()
   const data = usePadSessions()
   const routes = usePadRoutes()
@@ -75,6 +86,11 @@ export function usePadWheels({ page, focusMode, toggleFocusMode }: PadWheelsInpu
   const screen = usePadScreenTab(target, target ? data.links.get(target.hostId) : undefined)
   const tab = screen?.tab ?? null
   const customKeys = usePadCustomKeys()
+  const onScreen =
+    data.sessions.find(
+      (session) => session.hostId === workspace?.hostId && session.paneKey === tab?.paneKey
+    )?.id ?? null
+  useNoticeFeed({ sessions: data.sessions, hosts: data.hosts, onScreen, announce })
   const [armed, setArmed] = useState<ArmedAction | null>(null)
   const [notice, setNotice] = useState<{ text: string } | null>(null)
   const [notify] = useState(() => (text: string) => setNotice({ text }))

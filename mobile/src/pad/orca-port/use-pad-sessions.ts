@@ -30,6 +30,8 @@ export type PadSessions = Readonly<{
   sessions: readonly PadSession[]
   asks: readonly PadAsk[]
   connectedHostIds: readonly string[]
+  /** Desktops some screen holds a connection to: one Orca let go of is not offline. */
+  hosts: readonly Readonly<{ id: string; name: string; connected: boolean }>[]
   /** Workspaces of the connected desktops. */
   workspaces: readonly PadWorkspaceEntry[]
   /** The connections other screens hold, by desktop. */
@@ -140,6 +142,13 @@ export function usePadSessions(): PadSessions {
     () => hostIds.filter((hostId) => hostStates[hostId] === 'connected'),
     [hostIds, hostStates]
   )
+  const namedHosts = useMemo(
+    () =>
+      hosts
+        .filter(({ id }) => id in hostStates)
+        .map(({ id, name }) => ({ id, name, connected: hostStates[id] === 'connected' })),
+    [hosts, hostStates]
+  )
   const markRead = useCallback(
     (sessionId: string) => {
       const row = rows.find((candidate) => candidate.key === sessionId)
@@ -170,5 +179,13 @@ export function usePadSessions(): PadSessions {
     [clients, hosts]
   )
 
-  return { sessions, asks, connectedHostIds, workspaces, links, markRead }
+  return {
+    sessions,
+    asks,
+    connectedHostIds,
+    hosts: namedHosts,
+    workspaces,
+    links,
+    markRead
+  }
 }

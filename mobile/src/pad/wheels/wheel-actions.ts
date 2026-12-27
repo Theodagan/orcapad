@@ -10,6 +10,7 @@ import { sendPadTerminalBytes } from '../orca-port/pad-terminal-input'
 import type { PadScreen } from '../orca-port/use-pad-screen-tab'
 import type { PadSessions } from '../orca-port/use-pad-sessions'
 import { armedDecision, armedStop } from './armed-actions'
+import { isDestructiveRequest } from './request-risk'
 import type { SafetyLatch } from './safety-latch'
 import { ENTER, ESCAPE, terminalKeyBytes, terminalKeyItems } from './terminal-keys'
 import type { PadWheels } from './use-pad-wheels'
@@ -106,11 +107,16 @@ export function createWheelActions({ env, latch, summoned, notify }: Deps): Whee
         }
         const { target, request } = found
         summoned.current = { kind: 'decision', scope: target.tab.key, request }
+        const danger = isDestructiveRequest(request)
         pocketdeckPad?.summon({
           kind: 'decision',
           side: 'right',
           title: request.title,
-          note: wheelCopy().decisionNote(padAgentName(target.tab.agent)),
+          // The banner's line has no room for who asks as well as the warning.
+          note: danger
+            ? wheelCopy().destructiveNote
+            : wheelCopy().decisionNote(padAgentName(target.tab.agent)),
+          ...(danger ? { danger: wheelCopy().destructive } : {}),
           items: request.options.map((option, index) => ({
             id: `decision:${index}`,
             label: option.label,

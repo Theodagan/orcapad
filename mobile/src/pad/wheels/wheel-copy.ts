@@ -103,7 +103,7 @@ const EN = {
   hiddenEntry: (item: string) => `“${item}” hidden`,
   hideRefused: 'A wheel keeps at least 2 entries',
   destructive: 'DESTRUCTIVE',
-  destructiveNote: 'This command can delete or overwrite work.',
+  destructiveNote: 'Can delete or overwrite work.',
   yourKeys: 'Your keys (Settings › Terminal)'
 }
 

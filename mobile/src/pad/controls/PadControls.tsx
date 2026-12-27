@@ -3,6 +3,7 @@ import { useWindowDimensions } from 'react-native'
 import { usePathname } from 'expo-router'
 import type { PocketdeckPad } from '../../../modules/pocketdeck-pad'
 import type { PadIntent, WheelEditStatus } from '../../../modules/pocketdeck-pad/pad-protocol'
+import { useAnnouncement, useAnnouncementText } from '../notices/use-announcement'
 import { usePadRoutes } from '../orca-port/open-route'
 import { usePadLocale } from '../orca-port/pad-locale'
 import { useSessionWorkspace } from '../orca-port/session-route'
@@ -62,12 +63,23 @@ export function PadControls({ pad }: { pad: PocketdeckPad }) {
   const keyboardShown = useKeyboardShown()
   const pane = shownPane(panels, onSession)
   const { pages, refresh } = usePageState(pad, { foreground, readDocked: pane === 'right' })
+  const [announcement, announce] = useAnnouncement()
   const wheels = usePadWheels({
     page: pages.main,
     focusMode,
-    toggleFocusMode
+    toggleFocusMode,
+    announce
   })
   const [edit, setEdit] = useState(NO_EDIT)
+  const editing = edit.wheel === 'editing' || edit.undo !== null
+  // The user's own action, what it armed and an edit all come before an announcement.
+  const news = useAnnouncementText(
+    announcement,
+    !!wheels.armed || !!wheels.notice || editing,
+    announce,
+    padCopy(locale)
+  )
+  const notice = wheels.notice ?? news
   const [router] = useState(() => new PadRouter())
   const [scroll] = useState(() => createScroll(pad))
   const hasTextTarget =
@@ -189,7 +201,7 @@ export function PadControls({ pad }: { pad: PocketdeckPad }) {
     return () => void pad.setImmersive(false)
   }, [pad, focusMode])
 
-  const alert = !!wheels.armed || !!wheels.notice || edit.wheel === 'editing' || edit.undo !== null
+  const alert = !!wheels.armed || !!notice || editing
   useLayoutEffect(() => panelStore.setStripAlert(alert), [alert])
 
   if (focusMode && !alert) {
@@ -204,7 +216,7 @@ export function PadControls({ pad }: { pad: PocketdeckPad }) {
         hasTextTarget,
         overTerminal: !!pages.main?.overTerminal,
         armed: wheels.armed,
-        notice: wheels.notice,
+        notice,
         copy: padCopy(locale),
         edit,
         wheelCopy: wheelCopy(locale)

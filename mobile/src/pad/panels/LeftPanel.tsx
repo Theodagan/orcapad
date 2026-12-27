@@ -1,4 +1,4 @@
-import { Bell, List, Zap } from 'lucide-react-native'
+import { Bell, History, List, Zap } from 'lucide-react-native'
 import { usePadRoutes } from '../orca-port/open-route'
 import type { PadSession } from '../orca-port/pad-sessions'
 import { usePadSessions } from '../orca-port/use-pad-sessions'
@@ -8,6 +8,7 @@ import { panelStore, usePanelStore, type LeftTab } from './panel-store'
 import { PanelRows } from './PanelRows'
 import { PanelTabs, type PanelTab } from './PanelTabs'
 import { QuickMenu } from './QuickMenu'
+import { RecentRows } from './RecentRows'
 import { SidePanel } from './SidePanel'
 
 export function LeftPanel() {
@@ -23,7 +24,8 @@ function LeftPanelContent() {
   const tabs: readonly PanelTab<LeftTab>[] = [
     { id: 'quick', name: copy.quickMenu, icon: Zap },
     { id: 'sessions', name: copy.sessions, icon: List },
-    { id: 'needs-you', name: copy.needsYou, icon: Bell }
+    { id: 'needs-you', name: copy.needsYou, icon: Bell },
+    { id: 'recent', name: copy.recent, icon: History }
   ]
   const open = (session: PadSession) => {
     data.markRead(session.id)
@@ -76,6 +78,7 @@ function LeftPanelContent() {
           )}
         />
       ) : null}
+      {tab === 'recent' ? <RecentRows sessions={data.sessions} open={open} /> : null}
     </SidePanel>
   )
 }

@@ -170,6 +170,19 @@ describe('notice journal', () => {
     expect(observe(dropped.state, snapshot([15, false, ''])).nextCheckAt).toBeNull()
   })
 
+  it('does not call a computer lost and back when it reconnects on return', () => {
+    let state = observe(EMPTY_NOTICE_STATE, snapshot([0, true, 'a:busy'])).state
+    for (const [step, away] of [
+      [[1, false, ''], true],
+      [[600, false, ''], true],
+      [[601, false, ''], false],
+      [[605, true, 'a:ok'], false]
+    ] as const) {
+      state = observe(state, { ...snapshot(step), away }).state
+    }
+    expect(state.journal.map((notice) => notice.kind)).toEqual(['finished'])
+  })
+
   it('keeps its references when the input does not change', () => {
     const first = observe(EMPTY_NOTICE_STATE, snapshot([0, true, 'a:busy b:neutral']))
     const second = observe(first.state, snapshot([1, true, 'a:attention b:neutral']))

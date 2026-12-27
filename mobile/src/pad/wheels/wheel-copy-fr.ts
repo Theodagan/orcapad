@@ -102,6 +102,6 @@ export const WHEEL_COPY_FR: WheelCopy = {
   hiddenEntry: (item) => `«\u00a0${item}\u00a0» masqué`,
   hideRefused: 'Une roue garde au moins 2 entrées',
   destructive: 'DESTRUCTIF',
-  destructiveNote: 'Cette commande peut supprimer ou écraser du travail.',
+  destructiveNote: 'Peut supprimer ou écraser du travail.',
   yourKeys: 'Vos touches (Paramètres › Terminal)'
 }

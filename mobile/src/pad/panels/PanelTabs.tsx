@@ -12,6 +12,8 @@ export function PanelTabs<TId extends string>(props: {
 }) {
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
+  // Four names do not fit a narrow panel: only the selected one is written.
+  const crowded = props.tabs.length > 3
   return (
     <View style={styles.bar} accessibilityRole="tablist">
       {props.tabs.map(({ id, name, icon: Icon }) => {
@@ -25,15 +27,18 @@ export function PanelTabs<TId extends string>(props: {
             accessibilityLabel={name}
             style={({ pressed }) => [
               styles.tab,
+              crowded && !selected && styles.iconOnly,
               selected && styles.selected,
               pressed && pressedStyle
             ]}
             onPress={() => props.onSelect(id)}
           >
             <Icon size={16} color={selected ? colors.textPrimary : colors.textMuted} />
-            <Text numberOfLines={1} style={[styles.name, selected && styles.nameSelected]}>
-              {name}
-            </Text>
+            {crowded && !selected ? null : (
+              <Text numberOfLines={1} style={[styles.name, selected && styles.nameSelected]}>
+                {name}
+              </Text>
+            )}
           </Pressable>
         )
       })}
@@ -52,10 +57,12 @@ const stylesSheet = themedStyleSheet((colors) => ({
   tab: {
     flex: 1,
     alignItems: 'center',
+    justifyContent: 'center',
     gap: spacing.xxs,
     paddingVertical: spacing.xs,
     borderRadius: radii.tile
   },
+  iconOnly: { flex: 0, paddingHorizontal: spacing.sm },
   selected: { backgroundColor: colors.bgRaised },
   name: { ...type.tabLabel, color: colors.textMuted },
   nameSelected: { color: colors.textPrimary }

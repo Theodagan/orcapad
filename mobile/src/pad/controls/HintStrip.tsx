@@ -33,5 +33,6 @@ const stylesSheet = themedStyleSheet((colors) => ({
     paddingVertical: spacing.xxs
   },
   armed: { color: colors.statusAmberText },
+  danger: { color: colors.answerCardDestructiveText },
   notice: { color: colors.textPrimary }
 }))

@@ -16,7 +16,7 @@ export type PadCommandPorts = Readonly<{
   height: number
 }>
 
-const LEFT_TABS: readonly LeftTab[] = ['quick', 'sessions', 'needs-you']
+const LEFT_TABS: readonly LeftTab[] = ['quick', 'sessions', 'needs-you', 'recent']
 const RIGHT_TABS: readonly RightTab[] = ['files', 'source-control', 'agent-history']
 // A full pull moves two pane heights a second, as Pocketdeck does.
 const PANES_PER_SECOND = 2

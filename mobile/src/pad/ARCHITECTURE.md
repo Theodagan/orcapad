@@ -219,6 +219,21 @@ or Y + X end. Nothing runs meanwhile. The decision wheel is never edited.
   visible ones follow the right key wheel's defaults as `tui-key:custom:<key id>`. A wheel sends the bytes it was
   summoned with.
 
+## Notices
+
+`notices/notice-journal.ts` turns snapshots of the computers into notices: a session that needs you, finished or
+failed, a computer lost or back. `notice-store.ts` holds the journal, in memory only; the left panel's Recent tab
+lists it.
+
+- One feed, `use-notice-feed.ts`, mounted with the pad's controls. No pad, no observation: on attach it forgets what
+  it had seen, so what changed meanwhile is neither listed nor announced.
+- In the background nothing is announced and no drop is believed, nor for 10 s after the return (the OS cuts sockets).
+  The most urgent notice made meanwhile is announced on return.
+- The hint strip shows one announcement. The user's own results, an armed action and a wheel edit come first; it waits.
+
+A destructive command (`wheels/request-risk.ts`, `command-risk.ts`) is marked on the decision wheel and on the armed
+line. It is a warning read from the request's text, never a gate, and text the host cut short can hide one.
+
 ## Language
 
 The pad speaks French when Orca's UI is French, English otherwise; `orca-port/pad-locale.ts` is the only place that asks.
