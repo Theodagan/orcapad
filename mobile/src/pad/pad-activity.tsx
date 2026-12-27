@@ -4,6 +4,7 @@ import { padEvents } from './controls/pad-events'
 import { dialTheme } from './orca-port/pad-dial-theme'
 import { useMobileColors, useMobileColorScheme } from './orca-port/pad-theme'
 import { PAD_DOCK_SPIKE } from './panels/panel-store'
+import { wheelArrangements } from './wheels/wheel-arrangement-store'
 
 export type PadActivity = Readonly<{ active: boolean }>
 
@@ -33,8 +34,19 @@ export function PadActivityProvider({ children }: { children: ReactNode }) {
       pad.addListener('onPadIntent', padEvents.intent),
       pad.addListener('onPadWheel', padEvents.wheel)
     ]
-    pad.start()
+    let stopped = false
+    // Started only once the arrangement is read, so none can be made over an unread one.
+    void wheelArrangements.load().then((stored) => {
+      if (stopped) {
+        return
+      }
+      pad.start()
+      if (stored) {
+        pad.arrange(stored)
+      }
+    })
     return () => {
+      stopped = true
       subscriptions.forEach((subscription) => subscription.remove())
       pad.stop()
       setAttached(false)

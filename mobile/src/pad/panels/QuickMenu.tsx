@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  Eye,
   Folder,
   House,
   PanelRight,
@@ -7,11 +8,14 @@ import {
   Settings,
   type LucideIcon
 } from 'lucide-react-native'
+import { useSyncExternalStore } from 'react'
 import { Pressable, Text } from 'react-native'
+import { pocketdeckPad } from '../../../modules/pocketdeck-pad'
 import { pressedStyle, radii, spacing, type } from '../../theme/mobile-theme'
 import { usePadRoutes } from '../orca-port/open-route'
 import { themedStyleSheet, useMobileColors, useThemedStyles } from '../orca-port/pad-theme'
 import { useSessionWorkspace } from '../orca-port/session-route'
+import { wheelArrangements } from '../wheels/wheel-arrangement-store'
 import { usePadCopy } from './pad-copy'
 import { panelStore } from './panel-store'
 import { PanelRows } from './PanelRows'
@@ -24,6 +28,7 @@ export function QuickMenu({ connectedHostIds }: { connectedHostIds: readonly str
   const routes = usePadRoutes()
   const copy = usePadCopy()
   const workspace = useSessionWorkspace()
+  const hasHidden = useSyncExternalStore(wheelArrangements.subscribe, wheelArrangements.hasHidden)
   // The workspace list of the computer on screen, else of the one most recently connected.
   const hostId = workspace?.hostId ?? connectedHostIds[0]
   const entries: Entry[] = [
@@ -52,6 +57,14 @@ export function QuickMenu({ connectedHostIds }: { connectedHostIds: readonly str
     },
     { id: 'settings', name: copy.settings, icon: Settings, run: routes.openSettings }
   ]
+  if (hasHidden) {
+    entries.push({
+      id: 'show-hidden',
+      name: copy.showHiddenEntries,
+      icon: Eye,
+      run: () => pocketdeckPad?.arrange(wheelArrangements.showAll())
+    })
+  }
   return (
     <PanelRows
       tab="quick"

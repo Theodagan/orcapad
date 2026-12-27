@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useWindowDimensions } from 'react-native'
 import { usePathname } from 'expo-router'
 import type { PocketdeckPad } from '../../../modules/pocketdeck-pad'
-import type { PadIntent } from '../../../modules/pocketdeck-pad/pad-protocol'
+import type { PadIntent, WheelEditStatus } from '../../../modules/pocketdeck-pad/pad-protocol'
 import { usePadRoutes } from '../orca-port/open-route'
 import { usePadLocale } from '../orca-port/pad-locale'
 import { useSessionWorkspace } from '../orca-port/session-route'
@@ -11,6 +11,8 @@ import { leftCursor } from '../panels/left-cursor'
 import { padCopy } from '../panels/pad-copy'
 import { panelStore, usePanelStore } from '../panels/panel-store'
 import { usePadWheels } from '../wheels/use-pad-wheels'
+import { wheelArrangements } from '../wheels/wheel-arrangement-store'
+import { wheelCopy } from '../wheels/wheel-copy'
 import { HintStrip } from './HintStrip'
 import { runPadCommand } from './pad-command-runner'
 import { buildPadContext, shownPane } from './pad-context'
@@ -22,6 +24,8 @@ import { useForeground, useKeyboardShown, useReduceMotion } from './use-pad-envi
 import { usePageState } from './use-page-state'
 
 const toggleFocusMode = () => panelStore.setFocusMode(!panelStore.read().focusMode)
+
+const NO_EDIT: WheelEditStatus = { wheel: null, pinned: false, undo: null, hideRefused: false }
 
 function createScroll(pad: PocketdeckPad): PadScroll {
   return new PadScroll({
@@ -63,6 +67,7 @@ export function PadControls({ pad }: { pad: PocketdeckPad }) {
     focusMode,
     toggleFocusMode
   })
+  const [edit, setEdit] = useState(NO_EDIT)
   const [router] = useState(() => new PadRouter())
   const [scroll] = useState(() => createScroll(pad))
   const hasTextTarget =
@@ -77,6 +82,15 @@ export function PadControls({ pad }: { pad: PocketdeckPad }) {
 
   const onIntent = useCallback(
     (intent: PadIntent) => {
+      // State, not commands: taken in the background too, and they neither disarm nor re-read.
+      if (intent.type === 'wheel.arranged') {
+        void wheelArrangements.save(intent.arrangements)
+        return
+      }
+      if (intent.type === 'wheel.edit') {
+        setEdit(intent.status)
+        return
+      }
       const now = latest.current
       if (!now.foreground) {
         return
@@ -175,7 +189,7 @@ export function PadControls({ pad }: { pad: PocketdeckPad }) {
     return () => void pad.setImmersive(false)
   }, [pad, focusMode])
 
-  const alert = !!wheels.armed || !!wheels.notice
+  const alert = !!wheels.armed || !!wheels.notice || edit.wheel === 'editing' || edit.undo !== null
   useLayoutEffect(() => panelStore.setStripAlert(alert), [alert])
 
   if (focusMode && !alert) {
@@ -191,7 +205,9 @@ export function PadControls({ pad }: { pad: PocketdeckPad }) {
         overTerminal: !!pages.main?.overTerminal,
         armed: wheels.armed,
         notice: wheels.notice,
-        copy: padCopy(locale)
+        copy: padCopy(locale),
+        edit,
+        wheelCopy: wheelCopy(locale)
       })}
     />
   )

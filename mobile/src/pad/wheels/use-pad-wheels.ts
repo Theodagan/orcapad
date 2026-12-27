@@ -9,7 +9,9 @@ import type {
   WheelItem
 } from '../../../modules/pocketdeck-pad/pad-protocol'
 import type { PadPageState } from '../page/page-agent-script'
+import { padCopy } from '../panels/pad-copy'
 import { usePadRoutes } from '../orca-port/open-route'
+import { usePadCustomKeys } from '../orca-port/pad-custom-keys'
 import { padAgentName } from '../orca-port/pad-agent-name'
 import { usePadSessionRouteIsSure } from '../orca-port/pad-layout'
 import { readPadRequest, type PadRequestRead } from '../orca-port/pad-request'
@@ -19,6 +21,7 @@ import { usePadScreenTab, type PadScreen } from '../orca-port/use-pad-screen-tab
 import { usePadSessions, type PadSessions } from '../orca-port/use-pad-sessions'
 import { launchData, launchPlaces } from './launch-data'
 import { createSafetyLatch } from './safety-latch'
+import { wheelArrangements } from './wheel-arrangement-store'
 import { useWheelCopy } from './wheel-copy'
 import { createWheelActions, type Summoned, type WheelEnvironment } from './wheel-actions'
 import { doItems, goItems, type WheelSession } from './wheel-items'
@@ -71,6 +74,7 @@ export function usePadWheels({ page, focusMode, toggleFocusMode }: PadWheelsInpu
   const target = sure ? workspace : null
   const screen = usePadScreenTab(target, target ? data.links.get(target.hostId) : undefined)
   const tab = screen?.tab ?? null
+  const customKeys = usePadCustomKeys()
   const [armed, setArmed] = useState<ArmedAction | null>(null)
   const [notice, setNotice] = useState<{ text: string } | null>(null)
   const [notify] = useState(() => (text: string) => setNotice({ text }))
@@ -110,6 +114,10 @@ export function usePadWheels({ page, focusMode, toggleFocusMode }: PadWheelsInpu
     },
     [latch]
   )
+  useEffect(
+    () => wheelArrangements.onShownAll(() => notify(padCopy().hiddenEntriesShown)),
+    [notify]
+  )
   useEffect(() => {
     if (!notice) {
       return
@@ -127,6 +135,7 @@ export function usePadWheels({ page, focusMode, toggleFocusMode }: PadWheelsInpu
       screen,
       unsureScreen: workspace !== null && !sure,
       page,
+      customKeys,
       toggleFocusMode
     }
   })

@@ -1,6 +1,7 @@
 import { pocketdeckPad } from '../../../modules/pocketdeck-pad'
 import type { PadPageState } from '../page/page-agent-script'
 import type { usePadRoutes } from '../orca-port/open-route'
+import type { PadCustomKey } from '../orca-port/pad-custom-keys'
 import { padAgentName } from '../orca-port/pad-agent-name'
 import { canStopFromPad, stopPadAgent } from '../orca-port/pad-agent-stop'
 import { readPadRequest, type PadRequest } from '../orca-port/pad-request'
@@ -25,13 +26,14 @@ export type WheelEnvironment = Readonly<{
   /** A session is routed but the layout can't say it is the one shown. */
   unsureScreen: boolean
   page: PadPageState | null
+  customKeys: readonly PadCustomKey[]
   toggleFocusMode: () => void
 }>
 
 /** The wheel TypeScript summoned, and the screen it was summoned for. */
 export type Summoned =
   | { kind: 'decision'; scope: string; request: PadRequest }
-  | { kind: 'tui'; scope: string }
+  | { kind: 'tui'; scope: string; customKeys: readonly PadCustomKey[] }
 
 type Deps = Readonly<{
   env: () => WheelEnvironment
@@ -206,13 +208,14 @@ export function createWheelActions({ env, latch, summoned, notify }: Deps): Whee
       notify(noScreen(wheelCopy().noTerminal))
       return
     }
-    summoned.current = { kind: 'tui', scope: tab.key }
+    const { customKeys } = env()
+    summoned.current = { kind: 'tui', scope: tab.key, customKeys }
     pocketdeckPad?.summon({
       kind: 'tui',
       side,
       title: side === 'left' ? wheelCopy().keysLeft : wheelCopy().keysRight,
       note: wheelCopy().keysNote,
-      items: terminalKeyItems(side)
+      items: terminalKeyItems(side, customKeys)
     })
   }
 
@@ -226,15 +229,14 @@ export function createWheelActions({ env, latch, summoned, notify }: Deps): Whee
 
   return {
     run: (id) => {
-      const [group, first, second] = id.split(':')
-      if (group === 'decision') {
-        chooseDecision(Number(first))
+      if (id.startsWith('decision:')) {
+        chooseDecision(Number(id.slice('decision:'.length)))
         return
       }
-      if (group === 'tui-key') {
-        const bytes = terminalKeyBytes(id)
+      if (id.startsWith('tui-key:')) {
         const wheel = summoned.current
-        if (bytes !== null && second !== undefined && wheel?.kind === 'tui') {
+        const bytes = wheel?.kind === 'tui' ? terminalKeyBytes(id, wheel.customKeys) : null
+        if (wheel?.kind === 'tui' && bytes !== null) {
           type(bytes, wheel.scope)
         }
         return

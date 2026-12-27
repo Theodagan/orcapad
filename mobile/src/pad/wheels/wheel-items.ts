@@ -57,6 +57,7 @@ function sessionItem(session: WheelSession, now: number, copy: WheelCopy): Wheel
     id: `go:session:${session.id}`,
     label: `${session.agentName} · ${session.title}`,
     kind: 'session',
+    transient: true,
     preview: {
       mark: brand ? 'brand' : 'dot',
       ...(brand ? { glyph: brand } : {}),
