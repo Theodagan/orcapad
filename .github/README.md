@@ -19,7 +19,15 @@ They use Orca's own colours, type and corners, and follow its light and dark the
 | **Launch agent**<br>Agent, project and options, one ring at a time.                                                        | <picture><source media="(prefers-color-scheme: dark)" srcset="readme/wheel-launch-dark.png"><img src="readme/wheel-launch-light.png" alt="The Launch agent form as nested rings" width="440"></picture>                          |
 | **Decision** · X on a request<br>Shows exactly what the agent wants to run. Choosing only prepares the answer; A sends it. | <picture><source media="(prefers-color-scheme: dark)" srcset="readme/wheel-decision-dark.png"><img src="readme/wheel-decision-light.png" alt="The decision wheel for a Bash command, with Allow and Deny" width="440"></picture> |
 
-In a terminal, X opens a fifth wheel with the keys a gamepad lacks, such as Tab and Clear.
+In a terminal, X opens a fifth wheel with the keys a gamepad lacks, such as Tab and Clear. Your own keys from Orca's Terminal settings → Key row are in it too, up to 12.
+
+### Make them yours
+
+With GO, DO or a key wheel open, press Y + X to edit it. ↑ and ↓ move the entry, A pins it, X hides it and B finishes. Y + X again, within a few seconds, brings back what you just hid. To bring back everything, choose **Show hidden** in the Menu panel.
+
+## Notices
+
+While the app is open, the strip at the bottom tells you when an agent finishes, fails or needs you, and when a computer goes offline or comes back. The **Recent** tab of the left panel keeps the latest ones until you close the app.
 
 ## Controls
 
@@ -32,6 +40,7 @@ In a terminal, X opens a fifth wheel with the keys a gamepad lacks, such as Tab 
 | L1 / R1                  | Previous / next tab                                                     |
 | L2 / R2                  | Scroll                                                                  |
 | X                        | Decisions on a request, key wheel in a terminal                         |
+| Y + X in a wheel         | Edit the wheel; again to undo a hide                                    |
 | Start                    | Show or hide the keyboard                                               |
 | Select                   | Focus mode: hide the panels and hints                                   |
 | Y + B                    | Back                                                                    |
@@ -62,7 +71,8 @@ It installs beside Orca as **Orcapad Lite**. Then, in Orca on your computer, ope
 ## Good to know
 
 - This is a test version. It has been tried on one device, a Retroid Pocket Flip 2 (Android 13).
-- The pad's own labels are in English only. The rest of the app follows your language.
+- The pad's own labels are in English and French, following Orca's language. Any other language shows English.
+- The decision wheel warns about commands that look destructive, such as `rm` or a force push. It is a reminder, not a guarantee: long commands reach the pad cut short, and no list is complete. Read the command before you allow it.
 - Orca's push notifications are not set up for this app.
 - Dictation cannot be started from the pad.
 
