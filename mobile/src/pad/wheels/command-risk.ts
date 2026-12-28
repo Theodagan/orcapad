@@ -35,6 +35,7 @@ const newFrame = (closer: string): Frame => ({
 })
 
 /** One pass over the text into simple commands; substitutions use a stack, not recursion. */
+// oxlint-disable-next-line complexity -- one state machine: the order of its cases is the shell's grammar.
 function split(text: string, readQuotes: boolean): Split {
   const commands: Command[] = []
   const stack: Frame[] = []

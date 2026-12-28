@@ -93,15 +93,8 @@ function route(intent: PadIntent, state: RouterState): PadCommand[] {
   const { pane } = state
   const toMain: PadCommand = { type: 'focusPane', pane: 'main' }
   switch (intent.type) {
-    case 'nav.move': {
-      const vertical = intent.dir === 'up' || intent.dir === 'down'
-      if (pane !== 'left') {
-        return [{ type: 'pageMove', target: pageOf(pane), dir: intent.dir }]
-      }
-      return vertical
-        ? [{ type: 'leftMove', delta: stepOf(intent.dir === 'down') }]
-        : [{ type: 'leftTab', delta: stepOf(intent.dir === 'right') }]
-    }
+    case 'nav.move':
+      return [move(pane, intent.dir)]
     case 'act.primary':
       return pane === 'left'
         ? [{ type: 'leftRun' }]
@@ -180,6 +173,15 @@ function route(intent: PadIntent, state: RouterState): PadCommand[] {
         ? [{ type: 'leftEnd' }]
         : [{ type: 'pageJump', target: pageOf(pane), where: 'end' }]
   }
+}
+
+function move(pane: PadPane, dir: Direction): PadCommand {
+  if (pane !== 'left') {
+    return { type: 'pageMove', target: pageOf(pane), dir }
+  }
+  return dir === 'up' || dir === 'down'
+    ? { type: 'leftMove', delta: stepOf(dir === 'down') }
+    : { type: 'leftTab', delta: stepOf(dir === 'right') }
 }
 
 /** One step along left <-> main <-> right, stopping at the ends; a closed panel stepped onto opens. */

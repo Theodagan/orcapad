@@ -20,7 +20,7 @@ export function useNoticeFeed({ sessions, hosts, onScreen, announce }: Feed): vo
       shown.current = onScreen
     }
     const now = Date.now()
-    const result = noticeStore.observe({
+    const result = noticeStore.record({
       sessions,
       hosts,
       onScreen: shown.current,

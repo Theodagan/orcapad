@@ -18,6 +18,7 @@ export const PAD_COPY_FR: PadCopy = {
   noSessions: 'Aucune session pour l’instant.',
   nothingWaiting: 'Rien ne vous attend.',
   hintOpen: 'Ouvrir',
+  agent: 'Agent',
   hintSelect: 'Choisir',
   hintTabs: 'Onglets',
   hintMain: 'Principal',

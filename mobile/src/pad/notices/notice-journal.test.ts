@@ -28,6 +28,7 @@ function parse(listing: string, offline: boolean): PadSession[] {
     .split(' ')
     .filter(Boolean)
     .map((part) => {
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every listing in this file is written as `id:tone`.
       const [id, tone] = part.split(':') as [string, PadTone]
       return session(id, tone, { offline })
     })

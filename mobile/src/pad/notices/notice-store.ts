@@ -17,7 +17,7 @@ export const noticeStore = {
     return () => listeners.delete(listener)
   },
   journal: (): readonly PadNotice[] => state.journal,
-  observe(snapshot: NoticeSnapshot): NoticeResult {
+  record(snapshot: NoticeSnapshot): NoticeResult {
     const before = state.journal
     const result = observe(state, snapshot)
     state = result.state

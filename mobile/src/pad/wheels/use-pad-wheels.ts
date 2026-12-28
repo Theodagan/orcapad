@@ -11,7 +11,7 @@ import type {
 import type { PadPageState } from '../page/page-agent-script'
 import type { PadNotice } from '../notices/notice-journal'
 import { useNoticeFeed } from '../notices/use-notice-feed'
-import { padCopy } from '../panels/pad-copy'
+import { usePadCopy } from '../panels/pad-copy'
 import { usePadRoutes } from '../orca-port/open-route'
 import { usePadCustomKeys } from '../orca-port/pad-custom-keys'
 import { padAgentName } from '../orca-port/pad-agent-name'
@@ -78,6 +78,7 @@ const NOTICE_MS = 3500
 export function usePadWheels(input: PadWheelsInput): PadWheels {
   const { page, focusMode, toggleFocusMode, announce } = input
   const copy = useWheelCopy()
+  const { hiddenEntriesShown } = usePadCopy()
   const data = usePadSessions()
   const routes = usePadRoutes()
   const workspace = useSessionWorkspace()
@@ -131,8 +132,8 @@ export function usePadWheels(input: PadWheelsInput): PadWheels {
     [latch]
   )
   useEffect(
-    () => wheelArrangements.onShownAll(() => notify(padCopy().hiddenEntriesShown)),
-    [notify]
+    () => wheelArrangements.onShownAll(() => notify(hiddenEntriesShown)),
+    [notify, hiddenEntriesShown]
   )
   useEffect(() => {
     if (!notice) {
@@ -159,10 +160,17 @@ export function usePadWheels(input: PadWheelsInput): PadWheels {
     createWheelActions({ env: () => env.current!, latch, summoned, notify })
   )
 
-  const sessions = useMemo(() => data.sessions.map(wheelSession), [data.sessions])
+  const sessions = useMemo(
+    () => data.sessions.map((session) => wheelSession(session, copy.agent)),
+    [data.sessions, copy]
+  )
   const asks = useMemo(
-    () => data.asks.map((ask) => ({ question: ask.question, session: wheelSession(ask.session) })),
-    [data.asks]
+    () =>
+      data.asks.map((ask) => ({
+        question: ask.question,
+        session: wheelSession(ask.session, copy.agent)
+      })),
+    [data.asks, copy]
   )
   const places = useStable(launchPlaces(data.workspaces))
   const agents = usePadHostAgents(places, data.links)
@@ -251,6 +259,6 @@ function useStable<T>(value: T): T {
   return next
 }
 
-function wheelSession(session: PadSessions['sessions'][number]): WheelSession {
-  return { ...session, agentName: padAgentName(session.agent) }
+function wheelSession(session: PadSessions['sessions'][number], unnamed: string): WheelSession {
+  return { ...session, agentName: padAgentName(session.agent, unnamed) }
 }

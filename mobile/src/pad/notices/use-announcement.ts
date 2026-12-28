@@ -31,16 +31,19 @@ export function useAnnouncementText(
 }
 
 function noticeText({ kind, session, host }: PadNotice, copy: PadCopy): string {
-  if (!session) {
-    return kind === 'host-back'
-      ? copy.noticeHostBack(host!.name)
-      : copy.noticeHostOffline(host!.name)
+  const agent = padAgentName(session?.agent ?? '', copy.agent)
+  const title = session?.title ?? ''
+  const computer = host?.name ?? ''
+  switch (kind) {
+    case 'needs-you':
+      return copy.noticeNeedsYou(agent, title)
+    case 'finished':
+      return copy.noticeFinished(agent, title)
+    case 'failed':
+      return copy.noticeFailed(agent, title)
+    case 'host-offline':
+      return copy.noticeHostOffline(computer)
+    case 'host-back':
+      return copy.noticeHostBack(computer)
   }
-  const words = {
-    'needs-you': copy.noticeNeedsYou,
-    failed: copy.noticeFailed,
-    finished: copy.noticeFinished
-  }
-  const say = words[kind as keyof typeof words]
-  return say(padAgentName(session.agent), session.title)
 }

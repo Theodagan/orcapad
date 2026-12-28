@@ -1,5 +1,5 @@
 import type { Tone, WheelItem } from '../../../modules/pocketdeck-pad/pad-protocol'
-import { wheelCopy, type WheelCopy } from './wheel-copy'
+import type { WheelCopy } from './wheel-copy'
 
 export type WheelSession = Readonly<{
   id: string
@@ -16,15 +16,23 @@ export type WheelAsk = Readonly<{ question: string; session: WheelSession }>
 
 const SESSIONS_SHOWN = 6
 const BRANDS: ReadonlySet<string> = new Set(['claude', 'codex', 'opencode'])
-const STATUS = {
-  attention: 'waiting',
-  error: 'failed',
-  busy: 'working',
-  ok: 'done',
-  neutral: 'idle'
-} as const satisfies Record<Tone, keyof WheelCopy>
 
-export function ago(at: number, now: number, copy: WheelCopy = wheelCopy()): string {
+function statusWord(tone: Tone, copy: WheelCopy): string {
+  switch (tone) {
+    case 'attention':
+      return copy.waiting
+    case 'error':
+      return copy.failed
+    case 'busy':
+      return copy.working
+    case 'ok':
+      return copy.done
+    case 'neutral':
+      return copy.idle
+  }
+}
+
+export function ago(at: number, now: number, copy: WheelCopy): string {
   const minutes = Math.floor((now - at) / 60_000)
   if (!(minutes >= 1)) {
     return copy.now
@@ -63,7 +71,7 @@ function sessionItem(session: WheelSession, now: number, copy: WheelCopy): Wheel
       ...(brand ? { glyph: brand } : {}),
       tone: session.tone,
       lead: session.project,
-      detail: `${session.agentName} · ${copy[STATUS[session.tone]]} · ${ago(session.lastActivityAt, now, copy)}`
+      detail: `${session.agentName} · ${statusWord(session.tone, copy)} · ${ago(session.lastActivityAt, now, copy)}`
     }
   }
 }

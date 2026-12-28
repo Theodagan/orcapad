@@ -1,6 +1,6 @@
 // The pad carries its own words: adding them to Orca's catalogs would mean editing upstream files.
 import type { PadLocale } from '../../../modules/pocketdeck-pad/pad-protocol'
-import { padLocale, usePadLocale } from '../orca-port/pad-locale'
+import { usePadLocale } from '../orca-port/pad-locale'
 import { PAD_COPY_FR } from './pad-copy-fr'
 
 const EN = {
@@ -20,6 +20,7 @@ const EN = {
   noSessions: 'No sessions yet.',
   nothingWaiting: 'Nothing is waiting on you.',
   hintOpen: 'Open',
+  agent: 'Agent',
   hintSelect: 'Select',
   hintTabs: 'Tabs',
   hintMain: 'Main',
@@ -52,11 +53,10 @@ const EN = {
 
 export type PadCopy = Readonly<typeof EN>
 
-/** Read at call time; a component uses `usePadCopy` so a language change re-renders it. */
-export function padCopy(locale: PadLocale = padLocale()): PadCopy {
+export function padCopyIn(locale: PadLocale): PadCopy {
   return locale === 'fr' ? PAD_COPY_FR : EN
 }
 
 export function usePadCopy(): PadCopy {
-  return padCopy(usePadLocale())
+  return padCopyIn(usePadLocale())
 }

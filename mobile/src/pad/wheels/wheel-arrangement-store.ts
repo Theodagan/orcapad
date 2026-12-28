@@ -7,8 +7,8 @@ const MAX_ID_LENGTH = 256
 
 type Storage = Pick<typeof AsyncStorage, 'getItem' | 'setItem'>
 
-function record(value: unknown): Record<string, unknown> {
-  return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {}
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
 }
 
 function parseIds(value: unknown): string[] | null {
@@ -21,7 +21,7 @@ function parseIds(value: unknown): string[] | null {
 
 /** A wheel that is not exactly three lists of ids is one the user never arranged. */
 function parseArrangement(value: unknown): Arrangement {
-  const wheel = record(value)
+  const wheel = isRecord(value) ? value : {}
   const order = parseIds(wheel.order)
   const pinned = parseIds(wheel.pinned)
   const hidden = parseIds(wheel.hidden)
@@ -31,7 +31,7 @@ function parseArrangement(value: unknown): Arrangement {
 }
 
 function parseArrangements(value: unknown): Arrangements {
-  const wheels = record(value)
+  const wheels = isRecord(value) ? value : {}
   return {
     go: parseArrangement(wheels.go),
     do: parseArrangement(wheels.do),

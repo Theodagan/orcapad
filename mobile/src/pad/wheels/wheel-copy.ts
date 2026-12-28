@@ -109,11 +109,15 @@ const EN = {
 
 export type WheelCopy = Readonly<typeof EN>
 
-/** Read at call time; a component uses `useWheelCopy` so a language change re-renders it. */
-export function wheelCopy(locale: PadLocale = padLocale()): WheelCopy {
+export function wheelCopyIn(locale: PadLocale): WheelCopy {
   return locale === 'fr' ? WHEEL_COPY_FR : EN
 }
 
+/** Read at call time; a component uses `useWheelCopy` so a language change re-renders it. */
+export function wheelCopy(): WheelCopy {
+  return wheelCopyIn(padLocale())
+}
+
 export function useWheelCopy(): WheelCopy {
-  return wheelCopy(usePadLocale())
+  return wheelCopyIn(usePadLocale())
 }

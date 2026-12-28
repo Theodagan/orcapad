@@ -9,11 +9,11 @@ import { usePadLocale } from '../orca-port/pad-locale'
 import { useSessionWorkspace } from '../orca-port/session-route'
 import { padPageScript } from '../page/page-agent-script'
 import { leftCursor } from '../panels/left-cursor'
-import { padCopy } from '../panels/pad-copy'
+import { padCopyIn } from '../panels/pad-copy'
 import { panelStore, usePanelStore } from '../panels/panel-store'
 import { usePadWheels } from '../wheels/use-pad-wheels'
 import { wheelArrangements } from '../wheels/wheel-arrangement-store'
-import { wheelCopy } from '../wheels/wheel-copy'
+import { wheelCopyIn } from '../wheels/wheel-copy'
 import { HintStrip } from './HintStrip'
 import { runPadCommand } from './pad-command-runner'
 import { buildPadContext, shownPane } from './pad-context'
@@ -77,7 +77,7 @@ export function PadControls({ pad }: { pad: PocketdeckPad }) {
     announcement,
     !!wheels.armed || !!wheels.notice || editing,
     announce,
-    padCopy(locale)
+    padCopyIn(locale)
   )
   const notice = wheels.notice ?? news
   const [router] = useState(() => new PadRouter())
@@ -217,9 +217,9 @@ export function PadControls({ pad }: { pad: PocketdeckPad }) {
         overTerminal: !!pages.main?.overTerminal,
         armed: wheels.armed,
         notice,
-        copy: padCopy(locale),
+        copy: padCopyIn(locale),
         edit,
-        wheelCopy: wheelCopy(locale)
+        wheelCopy: wheelCopyIn(locale)
       })}
     />
   )

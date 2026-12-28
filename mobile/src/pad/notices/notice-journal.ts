@@ -93,6 +93,28 @@ function changeKind(before: PadTone, after: PadTone): PadNoticeKind | null {
   return before === 'busy' && after === 'ok' ? 'finished' : null
 }
 
+/** A session first seen counts as having been idle, once its computer is listed. */
+function sessionNews(
+  before: Seen | undefined,
+  tone: PadTone,
+  seeded: boolean
+): PadNoticeKind | null {
+  if (!before) {
+    return seeded ? changeKind('neutral', tone) : null
+  }
+  return before.tone === null ? null : changeKind(before.tone, tone)
+}
+
+/** Whatever order the snapshot came in. */
+function newestFirst(drafts: readonly Draft[], now: number): Draft[] {
+  const activity = (draft: Draft): number => draft.session?.lastActivityAt ?? now
+  const key = (draft: Draft): string => draft.session?.id ?? draft.host!.id
+  return [...drafts].sort(
+    (a, b) =>
+      activity(b) - activity(a) || RANK[a.kind] - RANK[b.kind] || key(a).localeCompare(key(b))
+  )
+}
+
 export function observe(state: NoticeState, snapshot: NoticeSnapshot): NoticeResult {
   const { now } = snapshot
   const computers = new Map(state.computers)
@@ -177,12 +199,7 @@ export function observe(state: NoticeState, snapshot: NoticeSnapshot): NoticeRes
         continue
       }
       putSeen(session.id, { hostId, tone: session.tone })
-      let kind: PadNoticeKind | null = null
-      if (before) {
-        kind = before.tone === null ? null : changeKind(before.tone, session.tone)
-      } else if (seeded) {
-        kind = changeKind('neutral', session.tone)
-      }
+      const kind = sessionNews(before, session.tone, seeded)
       if (kind) {
         drafts.push({ kind, session })
       }
@@ -192,14 +209,7 @@ export function observe(state: NoticeState, snapshot: NoticeSnapshot): NoticeRes
     }
   }
 
-  // Newest first, whatever order the snapshot came in.
-  const activity = (draft: Draft): number => draft.session?.lastActivityAt ?? now
-  const key = (draft: Draft): string => draft.session?.id ?? draft.host!.id
-  drafts.sort(
-    (a, b) =>
-      activity(b) - activity(a) || RANK[a.kind] - RANK[b.kind] || key(a).localeCompare(key(b))
-  )
-  const fresh = drafts.map((draft, index): PadNotice => ({
+  const fresh = newestFirst(drafts, now).map((draft, index): PadNotice => ({
     ...draft,
     id: `notice-${state.made + drafts.length - index}`,
     at: now
