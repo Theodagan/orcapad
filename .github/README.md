@@ -1,60 +1,125 @@
-# Orcapad Lite
-
-[Orca](https://github.com/stablyai/orca)'s Android app, driven by a gamepad. Push a stick to open a wheel, pull a trigger to choose: jump between sessions, answer your agents and start new ones without touching the screen.
-
-It is a thin layer on top of Orca's own app, made for Android handhelds, and it works with the official Orca desktop app. With no gamepad connected, it looks and behaves like Orca.
-
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="readme/wheel-go-dark.png"><img src="readme/wheel-go-light.png" alt="The GO wheel open on Needs you, with one session waiting for an answer" width="800"></picture>
+  <img src="readme/icon.png" alt="Orcapad Lite icon" width="128">
 </p>
 
-## The wheels
+<h1 align="center">Orcapad Lite</h1>
 
-They use Orca's own colours, type and corners, and follow its light and dark themes.
+<p align="center">
+  <b>Your coding agents, on a gamepad.</b><br>
+  <a href="https://github.com/stablyai/orca">Orca</a>’s Android app, made for handhelds.
+</p>
 
-|                                                                                                                            |                                                                                                                                                                                                                                  |
-| -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **GO** · left stick<br>Where to go: what needs you, sessions, workspaces, settings.                                        | <picture><source media="(prefers-color-scheme: dark)" srcset="readme/wheel-go-dark.png"><img src="readme/wheel-go-light.png" alt="The GO wheel" width="440"></picture>                                                           |
-| **DO** · right stick<br>What to do here: launch or stop an agent, open its files, source control or history.               | <picture><source media="(prefers-color-scheme: dark)" srcset="readme/wheel-do-dark.png"><img src="readme/wheel-do-light.png" alt="The DO wheel open on Launch agent" width="440"></picture>                                      |
-| **Launch agent**<br>Agent, project and options, one ring at a time.                                                        | <picture><source media="(prefers-color-scheme: dark)" srcset="readme/wheel-launch-dark.png"><img src="readme/wheel-launch-light.png" alt="The Launch agent form as nested rings" width="440"></picture>                          |
-| **Decision** · X on a request<br>Shows exactly what the agent wants to run. Choosing only prepares the answer; A sends it. | <picture><source media="(prefers-color-scheme: dark)" srcset="readme/wheel-decision-dark.png"><img src="readme/wheel-decision-light.png" alt="The decision wheel for a Bash command, with Allow and Deny" width="440"></picture> |
+<p align="center">
+  <a href="#get-it"><img src="readme/get.png" alt="Get Orcapad Lite" width="96"></a><br>
+  <sub>Free · Open source</sub>
+</p>
 
-In a terminal, X opens a fifth wheel with the keys a gamepad lacks, such as Tab and Clear. Your own keys from Orca's Terminal settings → Key row are in it too, up to 12.
+<div align="center">
 
-### Make them yours
+|   VERSION    |    PRICE    |         WORKS WITH         |      LANGUAGES      |   SIZE    |
+| :----------: | :---------: | :------------------------: | :-----------------: | :-------: |
+|  **0.0.85**  |  **Free**   |       **Android 7+**       | **English, French** | **50 MB** |
+| Test version | MIT licence | 64-bit ARM, with a gamepad |    Follows Orca     |    APK    |
 
-With GO, DO or a key wheel open, press Y + X to edit it. ↑ and ↓ move the entry, A pins it, X hides it and B finishes. Y + X again, within a few seconds, brings back what you just hid. To bring back everything, choose **Show hidden** in the Menu panel.
+</div>
 
-## Notices
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="readme/hero-dark.png"><img src="readme/hero-light.png" alt="A handheld with its left stick pushed: the GO wheel is open on Needs you" width="100%"></picture>
+</p>
 
-While the app is open, the strip at the bottom tells you when an agent finishes, fails or needs you, and when a computer goes offline or comes back. The **Recent** tab of the left panel keeps the latest ones until you close the app.
+## About
+
+Your agents don’t need a keyboard. They need a yes, a no, or somewhere to go next.
+
+Orcapad Lite puts Orca under your thumbs. Push a stick to open a wheel, turn to what you want, pull a trigger. Jump between sessions, answer a request, start a new agent, all without touching the screen.
+
+It works with the official Orca app on your computer. Unplug the gamepad, and it looks and behaves like Orca.
+
+## Preview
+
+<table>
+  <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/decision-dark.png"><img src="readme/decision-light.png" alt="See it before it runs: the decision wheel warns that rm -rf is destructive" width="100%"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/launch-dark.png"><img src="readme/launch-light.png" alt="New agent, no typing: agent, project and options as nested rings" width="100%"></picture></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/notices-dark.png"><img src="readme/notices-light.png" alt="Know who needs you: the Recent list, and a notice in the bottom strip" width="100%"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/panels-dark.png"><img src="readme/panels-light.png" alt="Everything in reach: sessions on the left, files on the right" width="100%"></picture></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="readme/edit-dark.png"><img src="readme/edit-light.png" alt="Make it yours: move, pin or hide entries on the wheel" width="100%"></picture></td>
+    <td width="50%" valign="middle">
+      <h3>Light. Dark. Yours.</h3>
+      The wheels use Orca’s own colours, type and corners, and follow its theme.<br><br>
+      <sub>Real screens from a Retroid Pocket Flip 2, with demo projects.</sub>
+    </td>
+  </tr>
+</table>
+
+## Features
+
+**GO, on the left stick.** What needs you, your sessions, workspaces and settings.
+
+**DO, on the right stick.** Launch or stop an agent. Open its files, source control or history.
+
+**Decisions.** Press X on a request to read exactly what the agent wants to run. Choosing only prepares the answer. Nothing is sent until you press A.
+
+**Terminal keys.** Press X in a terminal for the keys a gamepad lacks, such as Tab and Clear. Add up to 12 of your own from Orca’s Terminal settings → Key row.
+
+**Notices.** While the app is open, a line at the bottom tells you when an agent finishes, fails or needs you, or when a computer goes offline or comes back. **Recent**, in the left panel, keeps the latest ones until you close the app.
+
+**Your order.** Press Y + X on an open wheel to move, pin or hide what’s on it.
+
+## What’s New
+
+**Version 0.0.85**
+
+- Built on Orca’s Android release 0.0.85.
+- French, following Orca’s language.
+- Edit your wheels: move, pin or hide any entry.
+- Your own keys on the terminal key wheel.
+- Notices, and a Recent list.
+- A warning on commands that look destructive.
+- Fixed: X could stop opening the wheels when you came back to a session.
 
 ## Controls
 
-| Input                    | What it does                                                            |
-| ------------------------ | ----------------------------------------------------------------------- |
-| Left / right stick, held | Open GO / DO. Rotate to turn, let go to close.                          |
-| L2 / R2 in a wheel       | The trigger away from the wheel chooses; the one on its side goes back. |
-| D-pad, A                 | Move and select                                                         |
-| B                        | Leave a dialog, a mode or a side panel                                  |
-| L1 / R1                  | Previous / next tab                                                     |
-| L2 / R2                  | Scroll                                                                  |
-| X                        | Decisions on a request, key wheel in a terminal                         |
-| Y + X in a wheel         | Edit the wheel; again to undo a hide                                    |
-| Start                    | Show or hide the keyboard                                               |
-| Select                   | Focus mode: hide the panels and hints                                   |
-| Y + B                    | Back                                                                    |
-| Y + L1 / R1              | Move to the left / right panel; hold to open or close it                |
-| Y + ← / →                | Resize the focused panel                                                |
-| Y + ↓                    | Jump to the end                                                         |
-| Y + L2 / R2              | Deny / allow a request (A confirms); Esc / Enter in a terminal          |
-| Y + Select, held         | Stop the agent (A confirms)                                             |
+| Press                        | To                                                                      |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| **Left / right stick**, held | Open GO / DO. Rotate to turn, let go to close.                          |
+| **L2 / R2** in a wheel       | The trigger away from the wheel chooses. The one on its side goes back. |
+| **X**                        | Open decisions on a request, or keys in a terminal                      |
+| **D-pad**, then **A**        | Move, then select                                                       |
+| **B**                        | Leave a dialog, a mode or a side panel                                  |
+| **Y + B**                    | Go back                                                                 |
+| **L1 / R1**                  | Previous / next tab                                                     |
+| **L2 / R2**                  | Scroll                                                                  |
+| **Start**                    | Show or hide the keyboard                                               |
+| **Select**                   | Focus mode: hide the panels and hints                                   |
 
-The strip at the bottom of the screen shows what works right now. You can also open a wheel by swiping in from the screen's edge.
+<details>
+<summary><b>All the shortcuts</b></summary>
+<br>
 
-## Install
+| Press                              | To                                                                     |
+| ---------------------------------- | ---------------------------------------------------------------------- |
+| **Y + L1 / R1**                    | Go to the left / right panel. Hold to open or close it.                |
+| **Y + ← / →**                      | Resize the focused panel                                               |
+| **Y + ↓**                          | Jump to the end                                                        |
+| **Y + L2 / R2**                    | Deny / allow a request, then A to confirm. In a terminal: Esc / Enter. |
+| **Y + Select**, held               | Stop the agent, then A to confirm                                      |
+| **Y + X** on GO, DO or a key wheel | Edit it: ↑ ↓ moves, A pins, X hides, B finishes                        |
+| **Y + X** right after hiding       | Bring the entry back                                                   |
 
-There is no release to download yet: build it from source. You need Node.js 24, pnpm, JDK 17 or later, the Android SDK and NDK, Rust with the `aarch64-linux-android` target, and `cargo-ndk`.
+To bring back every hidden entry, choose **Show hidden** in the left panel’s Menu tab. You can also open a wheel by swiping in from the edge of the screen.
+
+</details>
+
+The strip at the bottom of the screen always shows what works right now.
+
+## Get it
+
+There is no download yet: you build it from source. You need Node.js 24, pnpm, JDK 17 or later, the Android SDK and NDK, Rust with the `aarch64-linux-android` target, and `cargo-ndk`.
 
 ```sh
 pnpm install
@@ -66,20 +131,29 @@ cd android
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
-It installs beside Orca as **Orcapad Lite**. Then, in Orca on your computer, open Settings → Mobile and scan the code.
+Then, in Orca on your computer, open **Settings → Mobile** and scan the code. Orcapad Lite installs beside Orca and doesn’t replace it.
 
-## Good to know
+## Before you start
 
-- This is a test version. It has been tried on one device, a Retroid Pocket Flip 2 (Android 13).
-- The pad's own labels are in English and French, following Orca's language. Any other language shows English.
-- The decision wheel warns about commands that look destructive, such as `rm` or a force push. It is a reminder, not a guarantee: long commands reach the pad cut short, and no list is complete. Read the command before you allow it.
-- Orca's push notifications are not set up for this app.
-- Dictation cannot be started from the pad.
+- **It’s a test version.** It has been tried on one device, a Retroid Pocket Flip 2 with Android 13.
+- **Read before you allow.** The destructive warning is a reminder, not a guarantee. Long commands reach the pad cut short, and no list is complete.
+- **No push notifications.** Notices only appear while the app is open.
+- **No dictation from the gamepad.** Use the microphone button on the screen.
 
-## How it stays up to date
+## Information
 
-Nearly everything lives in two folders, `mobile/src/pad` and `mobile/modules/pocketdeck-pad`, and only four of Orca's own files are changed. A script re-applies the layer on each new Orca Android release and reports what broke. The design and its rules are in [ARCHITECTURE.md](../mobile/src/pad/ARCHITECTURE.md).
+|                     |                                                                                                             |
+| ------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Made for**        | Android handhelds and phones with a gamepad                                                                 |
+| **Requires**        | Android 7 or later on 64-bit ARM, and Orca on your computer                                                 |
+| **Pad languages**   | English and French. Any other language shows English.                                                       |
+| **Privacy**         | The gamepad layer makes no connections of its own and adds no tracking. Everything goes through Orca’s app. |
+| **Staying current** | A script puts the gamepad layer back on each new Orca Android release and reports what broke.               |
+| **How it’s built**  | [Architecture and rules](../mobile/src/pad/ARCHITECTURE.md)                                                 |
+| **Licence**         | [MIT](../LICENSE)                                                                                           |
 
-## Credits
+---
 
-[Orca](https://github.com/stablyai/orca) is made by its contributors and released under the [MIT licence](../LICENSE); its own README is [here](../README.md). The wheels come from PocketDeck. Orcapad Lite is an independent project, not an official Orca app.
+<p align="center">
+  <sub>Orcapad Lite is an independent project, not an official Orca app. <a href="https://github.com/stablyai/orca">Orca</a> is made by its contributors; its own README is <a href="../README.md">here</a>. The wheels come from PocketDeck.</sub>
+</p>
