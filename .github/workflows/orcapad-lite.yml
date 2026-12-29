@@ -1,4 +1,4 @@
-name: Orcapad Lite
+name: Orcapad
 
 on:
   workflow_dispatch:
@@ -138,7 +138,7 @@ jobs:
           umask 077
           printf '%s' "$ORCAPAD_LITE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/orcapad-lite.keystore"
           echo "keystore=$RUNNER_TEMP/orcapad-lite.keystore" >> "$GITHUB_OUTPUT"
-          echo 'Signed with the Orcapad Lite key.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Signed with the Orcapad key.' >> "$GITHUB_STEP_SUMMARY"
 
       # plugins/android-release-signing.js reads these and falls back to the debug key when all are empty.
       - name: Build APK

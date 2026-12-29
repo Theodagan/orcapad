@@ -106,7 +106,7 @@ impl Locale {
         }
     }
 
-    /// Orcapad Lite's own: hidden entries come back from the left panel's Menu.
+    /// Orcapad's own: hidden entries come back from the left panel's Menu.
     pub fn wheel_edit_done(self, hidden: usize) -> String {
         match (self, hidden) {
             (Self::En, 0) => "B Done".to_owned(),

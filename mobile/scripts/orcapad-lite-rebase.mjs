@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Re-applies Orcapad Lite on an upstream `android-v*` tag; upstream rewrites main, so there is no merging.
+// Re-applies Orcapad on an upstream `android-v*` tag; upstream rewrites main, so there is no merging.
 
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -281,10 +281,10 @@ function main() {
   const failed = applyUpstreamEdits(base, edited, worktree)
   if (failed.length > 0) {
     console.error(`\nNothing was committed. Resolve in ${worktree}:\n  ${failed.join('\n  ')}`)
-    console.error(`Then: git add -A && git commit -m "feat(pad): Orcapad Lite on ${onto.tag}"`)
+    console.error(`Then: git add -A && git commit -m "feat(pad): Orcapad on ${onto.tag}"`)
     process.exitCode = 1
   } else {
-    git(['commit', '--quiet', '-m', `feat(pad): Orcapad Lite on ${onto.tag}`], worktree)
+    git(['commit', '--quiet', '-m', `feat(pad): Orcapad on ${onto.tag}`], worktree)
     console.log(`\nCreated branch ${branch} in ${worktree}`)
   }
   printReport(base, onto)

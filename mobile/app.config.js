@@ -3,12 +3,12 @@
 const APS_ENVIRONMENT =
   process.env.ORCA_IOS_APS_ENVIRONMENT === 'production' ? 'production' : 'development'
 
-// Orcapad Lite installs beside Orca; Orca's Firebase project does not know this package.
+// Orcapad installs beside Orca; Orca's Firebase project does not know this package.
 const { googleServicesFile: _orcaFirebase, ...orcaAndroid } = require('./app.json').expo.android
 
 module.exports = ({ config }) => ({
   ...config,
-  name: 'Orcapad Lite',
+  name: 'Orcapad',
   android: { ...orcaAndroid, package: 'com.theodagan.orcapad.lite' },
   // `expo run` installs a dev-client build cached for the current native fingerprint instead of
   // rebuilding; scripts/native-client.mjs populates the cache.

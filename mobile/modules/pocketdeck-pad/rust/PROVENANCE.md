@@ -20,7 +20,7 @@ Lifted from Pocketdeck, commit `70c148b5d4fcdc95017241cf04703b0406c5b60c`. Paths
 | `pad-core/src/view/frame.rs`                 | `core/app/src/view/frame.rs`                                                                            | Dial and rim structs and constants, `s`, `est_w`, `stack_scale`, `dial`, `form_rims` only; `dial` is `pub`.                                                                                                                                                                               |
 | `pad-core/src/navigation/ui.rs`              | `core/app/src/navigation/ui.rs`                                                                         | See below.                                                                                                                                                                                                                                                                                |
 | `pad-core/src/pad_core.rs`                   | `core/app/src/app/mod.rs` (`input_event`, `apply_intent`), `adapters/driving/ffi/src/{runtime,json}.rs` | Rewritten around the JSON protocol.                                                                                                                                                                                                                                                       |
-| `pad-core/src/locale.rs`                     | `core/app/locales/{en,fr}/pocketdeck.ftl`                                                               | The strings used, copied, behind a `Locale` with one method per message. The edit note is the Lite's own.                                                                                                                                                                                 |
+| `pad-core/src/locale.rs`                     | `core/app/locales/{en,fr}/pocketdeck.ftl`                                                               | The strings used, copied, behind a `Locale` with one method per message. The edit note is Orcapad's own.                                                                                                                                                                                  |
 | `pad-core/src/{context,protocol,jni,lib}.rs` | new                                                                                                     | The contract's types and the JNI surface.                                                                                                                                                                                                                                                 |
 
 ## Java
@@ -45,7 +45,7 @@ from `DialTheme` (see `src/pad/ARCHITECTURE.md`, "Wheel look"). The stripes, glo
   ring's drag.
 - No touch Edit / Up / Down / Pin / Hide buttons on the card. Its title and note say which buttons edit, and the undo
   offer or refused hide, because the open wheel covers the hint strip.
-- A decision on a destructive command has a `danger` banner (the Lite's own).
+- A decision on a destructive command has a `danger` banner (Orcapad's own).
 - `scroll.stop` passes through an open wheel (Pocketdeck swallows it, which would leave the app scrolling), and
   `reset` sends it for a scroll still running.
 - One haptic pulse, not two, when a request decision is armed.

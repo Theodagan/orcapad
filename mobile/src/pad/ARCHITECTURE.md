@@ -1,4 +1,4 @@
-# Orcapad Lite: the pad layer
+# Orcapad: the pad layer
 
 A controller layer on top of an unmodified Orca mobile app. It ships inside the APK and must work with
 an **official** Orca desktop: the session page is downloaded from the desktop, so nothing here may
@@ -211,7 +211,7 @@ or Y + X end. Nothing runs meanwhile. The decision wheel is never edited.
 - `wheels/wheel-arrangement-store.ts` keeps the stored copy. The pad starts after it is read. If the read fails, the
   pad starts unarranged and nothing is written until a later read succeeds: that run's edits are not kept.
 - Entries are named by id, so an id is never reused or renamed: an entry not on screen keeps its place, and an unknown
-  one follows its default neighbour. That is how a new Orca Lite entry shows up in an arranged wheel.
+  one follows its default neighbour. That is how a new Orcapad entry shows up in an arranged wheel.
 - `transient` entries (sessions) are not arranged. At least two entries stay; a screen whose every entry was hidden
   elsewhere shows them all.
 - The core writes the edit buttons on the wheel's own card: an open wheel covers the hint strip.

@@ -1,6 +1,6 @@
 [package]
 name = "pad-core"
-description = "Orcapad Lite pad layer: Pocketdeck's wheels, launch form, dial geometry and panel widths."
+description = "Orcapad pad layer: Pocketdeck's wheels, launch form, dial geometry and panel widths."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

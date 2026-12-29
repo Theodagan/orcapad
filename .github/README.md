@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="readme/icon.png" alt="Orcapad Lite icon" width="128">
+  <img src="readme/icon.png" alt="Orcapad icon" width="128">
 </p>
 
-<h1 align="center">Orcapad Lite</h1>
+<h1 align="center">Orcapad</h1>
 
 <p align="center">
   <b>Your coding agents, on a gamepad.</b><br>
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="#get-it"><img src="readme/get.png" alt="Get Orcapad Lite" width="96"></a><br>
+  <a href="#get-it"><img src="readme/get.png" alt="Get Orcapad" width="96"></a><br>
   <sub>Free · Open source</sub>
 </p>
 
@@ -31,7 +31,7 @@
 
 Your agents don’t need a keyboard. They need a yes, a no, or somewhere to go next.
 
-Orcapad Lite puts Orca under your thumbs. Push a stick to open a wheel, turn to what you want, pull a trigger. Jump between sessions, answer a request, start a new agent, all without touching the screen.
+Orcapad puts Orca under your thumbs. Push a stick to open a wheel, turn to what you want, pull a trigger. Jump between sessions, answer a request, start a new agent, all without touching the screen.
 
 It works with the official Orca app on your computer. Unplug the gamepad, and it looks and behaves like Orca.
 
@@ -131,7 +131,11 @@ cd android
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
-Then, in Orca on your computer, open **Settings → Mobile** and scan the code. Orcapad Lite installs beside Orca and doesn’t replace it.
+Then, in Orca on your computer, open **Settings → Mobile** and scan the code. Orcapad installs beside Orca and doesn’t replace it.
+
+## Coming soon: PocketDeck
+
+Orcapad’s wheels come from **PocketDeck**, our full gamepad app for coding agents. It will be released soon.
 
 ## Before you start
 
@@ -155,5 +159,5 @@ Then, in Orca on your computer, open **Settings → Mobile** and scan the code. 
 ---
 
 <p align="center">
-  <sub>Orcapad Lite is an independent project, not an official Orca app. <a href="https://github.com/stablyai/orca">Orca</a> is made by its contributors; its own README is <a href="../README.md">here</a>. The wheels come from PocketDeck.</sub>
+  <sub>Orcapad is an independent project, not an official Orca app. <a href="https://github.com/stablyai/orca">Orca</a> is made by its contributors; its own README is <a href="../README.md">here</a>.</sub>
 </p>
